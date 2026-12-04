@@ -21,6 +21,14 @@ function ns.InitOptions()
 	Settings.CreateDropdown(category, rank, RankOptions,
 		"Members at or above this guild rank can edit everyone's entries and read officer notes. Everyone in the guild should use the same setting.")
 
+	-- Minimap button: LibDBIcon keeps "hide" in IemonCrewDB.minimap; the checkbox shows the inverse.
+	if Settings.RegisterProxySetting and ns.MinimapButton and ns.MinimapButton.object then
+		local minimap = Settings.RegisterProxySetting(category, "IEMONCREW_MINIMAP", Settings.VarType.Boolean,
+			"Show minimap button", true, ns.MinimapButton.IsShown, ns.MinimapButton.SetShown)
+		Settings.CreateCheckbox(category, minimap,
+			"The button can also be collected by minimap addons such as Leatrix Plus or MinimapButtonButton. /iemon minimap toggles it.")
+	end
+
 	local polls = Settings.RegisterAddOnSetting(category, "IEMONCREW_POLL_NOTIFY", "pollNotify", ns.db,
 		Settings.VarType.Boolean, "Announce new polls in chat", true)
 	Settings.CreateCheckbox(category, polls, "Print a chat line when a guild member starts a poll or raid sign-up.")

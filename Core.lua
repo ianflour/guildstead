@@ -451,6 +451,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		ev:UnregisterEvent("ADDON_LOADED")
 	elseif event == "PLAYER_LOGIN" then
 		ns.Comm.Init()
+		if ns.MinimapButton then ns.MinimapButton.Init() end
 		ns.InitOptions()
 		if ns.Chars then ns.Chars.Init() end
 		if ns.Polls then ns.Polls.Init() end
@@ -481,12 +482,16 @@ SlashCmdList.IEMONCREW = function(msg)
 		if ns.g then ns.Comm.RequestSync(true); ns.Print("Comparing data with online guild members.") end
 	elseif msg == "options" or msg == "config" then
 		ns.OpenOptions()
+	elseif msg == "minimap" then
+		local show = not ns.MinimapButton.IsShown()
+		ns.MinimapButton.SetShown(show)
+		ns.Print(show and "Minimap button shown." or "Minimap button hidden. /iemon minimap brings it back.")
 	elseif msg == "tabard" then
 		ns.UI:TabardSnapshot()
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	else
-		ns.Print("/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon options: settings.")
+		ns.Print("/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon options: settings.")
 	end
 end
 

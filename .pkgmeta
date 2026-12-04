@@ -6,6 +6,10 @@ externals:
   Libs/CallbackHandler-1.0: https://repos.wowace.com/wow/ace3/trunk/CallbackHandler-1.0
   Libs/AceComm-3.0: https://repos.wowace.com/wow/ace3/trunk/AceComm-3.0
   Libs/AceSerializer-3.0: https://repos.wowace.com/wow/ace3/trunk/AceSerializer-3.0
+  # Minimap button: the standard LibDBIcon button, which Leatrix Plus, MinimapButtonButton,
+  # SexyMap, ElvUI and other minimap/button-bag addons recognise and manage.
+  Libs/LibDataBroker-1.1: https://github.com/tekkub/libdatabroker-1-1
+  Libs/LibDBIcon-1.0: https://repos.wowace.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0
 
 # Installed automatically by the CurseForge app; loaded on demand at runtime.
 required-dependencies:
