@@ -36,6 +36,8 @@ Events.lua
 Polls.lua
 GambleRules.lua
 Gamble.lua
+Keybind.lua
+CharInfo.lua
 Options.lua
 UI.lua
 MinimapButton.lua

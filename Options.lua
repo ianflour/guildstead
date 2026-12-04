@@ -4,7 +4,7 @@ local L = ns.L
 -- Stock Settings panel (Esc > Options > AddOns > Iemon Crew).
 function ns.InitOptions()
 	if not (Settings and Settings.RegisterVerticalLayoutCategory) then return end
-	local category = Settings.RegisterVerticalLayoutCategory(ns.NAME)
+	local category, layout = Settings.RegisterVerticalLayoutCategory(ns.NAME)
 
 	local rank = Settings.RegisterAddOnSetting(category, "IEMONCREW_OFFICER_RANK", "officerRank", ns.db,
 		Settings.VarType.Number, L["Officer ranks"], 1)
@@ -37,8 +37,37 @@ function ns.InitOptions()
 		Settings.VarType.Boolean, L["Announce new gambling games in chat"], true)
 	Settings.CreateCheckbox(category, gamble, L["Print a chat line when a guild member opens a death roll or cross roll."])
 
+	-- Key binding: the game's own binding row when this client has it, else a button that
+	-- opens the addon's "press a key" dialog. Both write the same binding as Esc > Key Bindings.
+	local KB = ns.Keybind
+	if KB then
+		local index
+		for i = 1, tonumber(GetNumBindings and GetNumBindings()) or 0 do
+			if GetBinding(i) == KB.COMMAND then index = i break end
+		end
+		local added = false
+		if index and layout and type(CreateKeybindingEntryInitializer) == "function" then
+			added = pcall(function() layout:AddInitializer(CreateKeybindingEntryInitializer(index, true)) end)
+		end
+		if not added and layout and type(CreateSettingsButtonInitializer) == "function" then
+			pcall(function()
+				layout:AddInitializer(CreateSettingsButtonInitializer(L["Key to open Iemon Crew"], L["Set key"],
+					function() KB:Show(false) end,
+					L["Press a key or key combination to open the window. Also under Esc > Options > Key Bindings > AddOns."], true))
+			end)
+		end
+		local ask = Settings.RegisterAddOnSetting(category, "IEMONCREW_KEYBIND_ASK", "keybindAsk", ns.db,
+			Settings.VarType.Boolean, L["Ask for a key at login"], true)
+		Settings.CreateCheckbox(category, ask, L["At login or reload, offer to set a key when none opens Iemon Crew."])
+	end
+
 	Settings.RegisterAddOnCategory(category)
 	ns.settingsCategory = category
+
+	-- Subpage: Character details (hidden values of the current character).
+	if ns.CharInfo and Settings.RegisterCanvasLayoutSubcategory then
+		pcall(Settings.RegisterCanvasLayoutSubcategory, category, ns.CharInfo.BuildPanel(), L["Character details"])
+	end
 end
 
 function ns.OpenOptions()

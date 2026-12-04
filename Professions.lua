@@ -348,6 +348,18 @@ function Profs:Build(page)
 		root:CreateRadio(L["Learned by me"], Is, Set, "mine")
 		root:CreateRadio(L["Missing for me"], Is, Set, "missing")
 		root:CreateRadio(L["Nobody in the guild"], Is, Set, "nobody")
+		-- One guild character's recipes: everyone who has shared raid recipes.
+		local who = root:CreateButton(L["Learned by ..."])
+		local index = self.index or R.BuildIndex()
+		local names = {}
+		for name, n in pairs(index.counts) do if n > 0 and ns.roster[name] then names[#names + 1] = name end end
+		table.sort(names, ByName)
+		local function IsWho(v) return self.learn == "who" and self.learnWho == v end
+		local function SetWho(v) self.learn, self.learnWho = "who", v; self:Refresh() end
+		for _, name in ipairs(names) do
+			who:CreateRadio(("%s (%d)"):format(ns.ColoredName(name, true), index.counts[name]), IsWho, SetWho, name)
+		end
+		if #names == 0 then who:CreateTitle(L["Nobody has shared recipes yet."]) end
 	end)
 	self.learnDropdown = learn
 
@@ -518,6 +530,13 @@ local function Matches(text, search) return search == "" or text:lower():find(se
 -- Learned / missing filter. "Missing for me" only counts professions this character has.
 function Profs:LearnFilter(index)
 	if not self.learn then return function() return true end end
+	if self.learn == "who" then
+		local who = self.learnWho
+		return function(_, crafters)
+			for _, n in ipairs(crafters or {}) do if n == who then return true end end
+			return false
+		end
+	end
 	local me = ns.Me()
 	local myLines = {}
 	local c = ns.g.chars[me]

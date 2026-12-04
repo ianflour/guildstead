@@ -1,5 +1,15 @@
 # Iemon Crew
 
+## 1.2.0
+
+- **Key binding:** open Iemon Crew with a key of your choice.
+  - At login or reload, if no key is set, a small window offers to set one: click "Set key" and press the key (Shift, Ctrl and Alt combinations work). If the key already does something else, it tells you what, and you press it again to use it anyway.
+  - "Don't ask again" stops the question. The setting "Ask for a key at login" turns it back on.
+  - Set or change the key any time in the settings, under Esc > Options > Key Bindings > AddOns, or with `/iemon key`.
+- **Settings:** everything is in the game's own options window (Esc > Options > AddOns > Iemon Crew), like other addons.
+- **Character details:** a new page in the settings shows values the game knows about your character but the character pane doesn't: hit and spell hit bonus, weapon skill, defense, dodge, parry and block, armor reduction against a raid boss, resistances, mana regeneration while casting, run speed, durability and more. It updates live while open.
+- **Professions:** the learned/missing filter can now show the recipes of any guild character ("Learned by ...").
+
 ## 1.1.0
 
 - **Minimap button:** left-click opens the window, right-click opens the settings. The tooltip shows who's online, open polls and running games.

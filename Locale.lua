@@ -32,6 +32,20 @@ local GAME = {
 	["Professions"] = "TRADE_SKILLS",
 	["Raid Lockouts"] = "RAID_INFO",
 	["Start"] = "START",
+	-- Character details
+	["Melee"] = "MELEE",
+	["Ranged"] = "RANGED",
+	["Spells"] = "SPELLS",
+	["Defense"] = "DEFENSE",
+	["Resistances"] = "RESISTANCE_LABEL",
+	["Other"] = "OTHER",
+	["Durability"] = "DURABILITY",
+	["Attack power"] = "STAT_ATTACK_POWER",
+	["Haste"] = "STAT_HASTE",
+	["Expertise"] = "STAT_EXPERTISE",
+	["Dodge chance"] = "STAT_DODGE",
+	["Parry chance"] = "STAT_PARRY",
+	["Block chance"] = "STAT_BLOCK",
 }
 ns.L_GAME = GAME -- tests
 
@@ -74,8 +88,8 @@ T["Toggle Iemon Crew"] = "Iemon Crew öffnen/schließen"
 T["Comparing data with online guild members."] = "Daten werden mit den Gildenmitgliedern online abgeglichen."
 T["Minimap button shown."] = "Minikartenknopf wird angezeigt."
 T["Minimap button hidden. /iemon minimap brings it back."] = "Minikartenknopf ausgeblendet. /iemon minimap holt ihn zurück."
-T["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon options: settings."] =
-	"/iemon: Fenster öffnen. /iemon sync: alles neu abgleichen. /iemon roll: in deinem Glücksspiel würfeln. /iemon minimap: Minikartenknopf ein/aus. /iemon options: Einstellungen."
+T["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings."] =
+	"/iemon: Fenster öffnen. /iemon sync: alles neu abgleichen. /iemon roll: in deinem Glücksspiel würfeln. /iemon minimap: Minikartenknopf ein/aus. /iemon key: Taste zum Öffnen festlegen. /iemon options: Einstellungen."
 T["Left-click to open"] = "Linksklick zum Öffnen"
 T["Right-click for settings"] = "Rechtsklick für Einstellungen"
 T["|cffffd200Left-click|r to open"] = "|cffffd200Linksklick|r zum Öffnen"
@@ -352,6 +366,65 @@ T[". Sign-ups are counted by role (from the Roster tab or the active spec)."] =
 T["Allow more than one answer"] = "Mehr als eine Antwort erlauben"
 T["Start poll"] = "Umfrage starten"
 T["%s by %s   %s   %d voted"] = "%s von %s   %s   %d abgestimmt"
+
+-- Key binding
+T["Key bindings can't be changed in combat."] = "Tastenbelegungen lassen sich im Kampf nicht ändern."
+T["The game refused that key."] = "Das Spiel hat diese Taste abgelehnt."
+T["Set key"] = "Taste festlegen"
+T["Not now"] = "Jetzt nicht"
+T["Don't ask again"] = "Nicht mehr fragen"
+T["You won't be asked again. Settings: /iemon options."] = "Du wirst nicht mehr gefragt. Einstellungen: /iemon options."
+T["Remove key"] = "Taste entfernen"
+T["Press the key (or key combination with Shift, Ctrl or Alt) that should open Iemon Crew. Escape cancels."] =
+	"Drücke die Taste (oder Tastenkombination mit Umschalt, Strg oder Alt), die Iemon Crew öffnen soll. Escape bricht ab."
+T["Iemon Crew opens with %s."] = "Iemon Crew öffnet sich mit %s."
+T["Set another key or remove it here."] = "Hier kannst du eine andere Taste festlegen oder sie entfernen."
+T["No key opens Iemon Crew yet. Set one now? It can be changed later in the settings (/iemon options) or under Key Bindings."] =
+	"Noch keine Taste öffnet Iemon Crew. Jetzt eine festlegen? Später änderbar in den Einstellungen (/iemon options) oder unter Tastaturbelegung."
+T["%s is used for '%s'. Press it again to use it for Iemon Crew anyway, or press another key."] =
+	"%s ist mit '%s' belegt. Drücke sie erneut, um sie trotzdem für Iemon Crew zu nutzen, oder drücke eine andere Taste."
+T["Key to open Iemon Crew"] = "Taste zum Öffnen von Iemon Crew"
+T["Press a key or key combination to open the window. Also under Esc > Options > Key Bindings > AddOns."] =
+	"Eine Taste oder Tastenkombination zum Öffnen des Fensters. Auch unter Esc > Optionen > Tastaturbelegung > AddOns."
+T["Ask for a key at login"] = "Beim Einloggen nach einer Taste fragen"
+T["At login or reload, offer to set a key when none opens Iemon Crew."] = "Beim Einloggen oder Neuladen anbieten, eine Taste festzulegen, wenn noch keine Iemon Crew öffnet."
+
+-- Character details
+T["Character details"] = "Charakterdetails"
+T["Values the game knows about this character but doesn't show on the character pane. Hover a line for details. They update while this page is open."] =
+	"Werte, die das Spiel über diesen Charakter kennt, aber im Charakterfenster nicht zeigt. Für Details mit der Maus über eine Zeile fahren. Sie aktualisieren sich, solange diese Seite offen ist."
+T["Hit chance bonus"] = "Trefferchance-Bonus"
+T["From gear, talents and buffs. Lowers the chance to miss."] = "Aus Ausrüstung, Talenten und Buffs. Senkt die Chance zu verfehlen."
+T["Critical strike chance"] = "Chance auf kritische Treffer"
+T["Weapon skill"] = "Waffenfertigkeit"
+T["Main hand / off hand. Higher weapon skill means fewer misses and weaker glancing blows against higher-level enemies."] =
+	"Waffenhand / Schildhand. Höhere Waffenfertigkeit bedeutet weniger Fehlschläge und schwächere Streifschläge gegen höherstufige Gegner."
+T["Attack speed"] = "Angriffstempo"
+T["Armor penetration"] = "Rüstungsdurchschlag"
+T["Spell hit chance bonus"] = "Zaubertrefferchance-Bonus"
+T["From gear, talents and buffs. Lowers the chance that a spell misses or is resisted."] =
+	"Aus Ausrüstung, Talenten und Buffs. Senkt die Chance, dass ein Zauber verfehlt oder widerstanden wird."
+T["Spell critical strike chance"] = "Chance auf kritische Zaubertreffer"
+T["Highest of all spell schools."] = "Höchster Wert aller Zauberschulen."
+T["Spell damage"] = "Zauberschaden"
+T["Bonus healing"] = "Bonusheilung"
+T["Spell penetration"] = "Zauberdurchschlag"
+T["Mana regeneration"] = "Manaregeneration"
+T["%d per 5 s (%d while casting)"] = "%d pro 5 Sek. (%d beim Zaubern)"
+T["'While casting' is what you get inside the five-second rule."] = "'Beim Zaubern' ist, was du innerhalb der Fünf-Sekunden-Regel bekommst."
+T["Higher defense lowers the chance that enemies hit you or land critical strikes."] =
+	"Höhere Verteidigung senkt die Chance, dass Gegner dich treffen oder kritisch treffen."
+T["Armor reduction vs. level 63"] = "Rüstungsminderung gegen Stufe 63"
+T["Estimate with the classic armor formula: physical damage from a level 63 boss is reduced by this much (%d armor)."] =
+	"Schätzung mit der klassischen Rüstungsformel: körperlicher Schaden eines Stufe-63-Bosses wird um so viel verringert (%d Rüstung)."
+T["Run speed"] = "Laufgeschwindigkeit"
+T["Item level (equipped / best in bags)"] = "Gegenstandsstufe (angelegt / beste in Taschen)"
+T["%d%% average, lowest item %d%%"] = "%d%% im Schnitt, niedrigster Gegenstand %d%%"
+T["Rested experience"] = "Erholungserfahrung"
+
+-- Professions: learned by a guild character
+T["Learned by ..."] = "Gelernt von ..."
+T["Nobody has shared recipes yet."] = "Noch niemand hat Rezepte geteilt."
 
 -- Gambling (German players use the English game names too)
 T["Death Roll"] = "Death Roll"
