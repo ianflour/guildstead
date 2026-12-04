@@ -80,6 +80,7 @@ local function Broadcast(g)
 end
 
 local function Chat(text)
+	if (ns.Demo and ns.Demo.active) then return end
 	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
 	if send then pcall(send, "[" .. ns.NAME .. "] " .. text, "GUILD") end
 end
@@ -145,6 +146,7 @@ function G.Roll()
 	local g = G.ActiveGameOf(ns.Me())
 	local max = g and Rules.CanRoll(g, ns.Me())
 	if not max then ns.Print(L["It isn't your turn to roll."]); return end
+	if (ns.Demo and ns.Demo.active) then ns.Print(L["Demo mode: nothing is rolled or sent."]); return end
 	RandomRoll(1, max)
 end
 

@@ -36,6 +36,7 @@ Events.lua
 Polls.lua
 GambleRules.lua
 Gamble.lua
+Demo.lua
 Keybind.lua
 CharInfo.lua
 Options.lua

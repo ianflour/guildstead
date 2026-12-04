@@ -247,6 +247,7 @@ end
 
 -- Returns how many invites were queued.
 function Polls.Invite(id, withMaybe)
+	if (ns.Demo and ns.Demo.active) then ns.Print(L["Demo mode: nothing is rolled or sent."]); return 0 end
 	if not CanInvite() then
 		ns.Print(L["Only the group leader or a raid assistant can invite."])
 		return 0

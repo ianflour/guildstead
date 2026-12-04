@@ -257,6 +257,7 @@ function UI:UpdateGuild()
 		lines[#lines + 1] = (L["Online: |cffffffff%d|r / %d"]):format(online, total)
 		lines[#lines + 1] = (L["With %s: |cffffffff%d|r"]):format(ns.NAME, ns.Comm.OnlinePeers() + 1)
 		local _, rank = GetGuildInfo("player")
+		if (ns.Demo and ns.Demo.active) then rank = ns.Demo.RANK end
 		if rank then lines[#lines + 1] = (L["Rank: |cffffffff%s|r"]):format(rank) end
 	end
 	self.sideInfo:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(table.concat(lines, "\n")))

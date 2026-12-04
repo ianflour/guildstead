@@ -1,5 +1,11 @@
 # Iemon Crew
 
+## 1.6.0
+
+- **Demo mode:** `/iemon demo` fills the window with an invented guild (members, characters, professions, raid sign-ups, polls, calendar events and gambling results), for screenshots without real players in them.
+  - While it runs nothing is sent or saved: no sync, no guild chat, no invites, no rolls, and your guild's real data is left as it was.
+  - `/iemon demo` again reloads the UI and everything is back.
+
 ## 1.5.0
 
 - **Polls:** raid sign-ups have an **Invite** button. It invites everyone who answered "Coming" and is online, tanks first, then healers, then damage.

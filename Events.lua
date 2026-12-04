@@ -74,6 +74,7 @@ end
 -- Reading the calendar
 ---------------------------------------------------------------------------
 local function ReadCalendar()
+	if (ns.Demo and ns.Demo.active) then return ns.Demo.Calendar() end
 	local list, seen = {}, {}
 	if not (C_Calendar and C_DateAndTime) or Locked() then return list end
 	local today = C_DateAndTime.GetCurrentCalendarTime()
@@ -111,6 +112,7 @@ local function ReadCalendar()
 end
 
 local function ReadLockouts()
+	if (ns.Demo and ns.Demo.active) then return ns.Demo.Lockouts() end
 	local out = {}
 	if not GetNumSavedInstances then return out end
 	for i = 1, GetNumSavedInstances() do
@@ -339,7 +341,9 @@ function Events:Select(data)
 	if self.openedEvent then C_Calendar.CloseEvent(); self.openedEvent = nil end
 	if data.kind == "calendar" and data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT" then
 		self.selectedEvent = data
-		if not BlizzardCalendarOpen() and C_Calendar.OpenEvent(data.offset, data.day, data.index) then
+		if data.demo then
+			-- demo event: details come with it, the real calendar is not opened
+		elseif not BlizzardCalendarOpen() and C_Calendar.OpenEvent(data.offset, data.day, data.index) then
 			self.openedEvent = data
 		end
 	else
@@ -361,7 +365,7 @@ function Events:RenderEvent()
 	v.title:SetText(data.title)
 	v.when:SetText(When(data.t) .. L[" (server time)"])
 
-	local info = self.openedEvent and C_Calendar.GetEventInfo()
+	local info = data.demo or (self.openedEvent and C_Calendar.GetEventInfo())
 	if not (info and Readable(info)) then
 		v.by:SetText(SHOWN_TYPES[data.ctype])
 		v.desc:SetText("")
@@ -378,8 +382,9 @@ function Events:RenderEvent()
 	v.desc:SetText(info.description or "")
 
 	local rows, counts = {}, { TANK = 0, HEALER = 0, DAMAGER = 0, yes = 0 }
-	for i = 1, (C_Calendar.GetNumInvites() or 0) do
-		local inv = C_Calendar.EventGetInvite(i)
+	local count = data.demo and #data.demo.invites or (C_Calendar.GetNumInvites() or 0)
+	for i = 1, count do
+		local inv = data.demo and data.demo.invites[i] or C_Calendar.EventGetInvite(i)
 		if inv and Readable(inv) and inv.name then
 			local rec = ns.GetMember(ns.FullName(inv.name))
 			local role = rec and rec.role ~= "" and rec.role or nil
@@ -407,7 +412,7 @@ function Events:RenderEvent()
 	v.accept:SetScript("OnClick", function()
 		self:Respond(announcement and C_Calendar.EventSignUp or C_Calendar.EventAvailable)
 	end)
-	local canRespond = announcement or info.inviteStatus ~= nil
+	local canRespond = not data.demo and (announcement or info.inviteStatus ~= nil)
 	for _, b in ipairs({ v.accept, v.tentative, v.decline }) do b:SetEnabled(canRespond) end
 end
 

@@ -88,6 +88,7 @@ local buffers = {}
 
 local function Transmit(dist, target, list, prio)
 	if #list == 0 or not ns.g then return end -- left the guild while it was buffered
+	if (ns.Demo and ns.Demo.active) then return end -- demo mode: invented data never leaves the client
 	Comm:SendCommMessage(PREFIX, AceSerializer:Serialize(list), dist, target, prio or "NORMAL")
 end
 
@@ -198,6 +199,7 @@ end
 
 -- Online guild members (other than me) heard from recently, i.e. running the addon.
 function Comm.OnlinePeers()
+	if (ns.Demo and ns.Demo.active) then return ns.Demo.PEERS end
 	local me, now, n = ns.Me(), GetTime(), 0
 	for name, seen in pairs(peers) do
 		local info = ns.roster[name]
@@ -429,7 +431,7 @@ local function Process(text, dist, sender)
 end
 
 function Comm:OnCommReceived(_, text, dist, sender)
-	if not ns.g then return end
+	if not ns.g or (ns.Demo and ns.Demo.active) then return end
 	sender = ns.FullName(sender)
 	if sender == ns.Me() or not ns.roster[sender] then return end -- guild members only
 	if Busy() then

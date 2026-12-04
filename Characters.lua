@@ -368,6 +368,7 @@ local function Fingerprint(c)
 end
 
 function Chars.Broadcast(force)
+	if (ns.Demo and ns.Demo.active) then return end
 	local me = ns.Me()
 	if not (ns.g and me) then return end
 	local att, prog = CollectAttunements()

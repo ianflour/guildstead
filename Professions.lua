@@ -153,6 +153,7 @@ end
 local function Scan()
 	local T = C_TradeSkillUI
 	if not (ns.g and T and T.GetAllRecipeIDs and T.GetRecipeInfo) or InCombatLockdown() then return end
+	if ns.Demo and ns.Demo.active then return end -- nothing saved under the invented name
 	-- Someone else's profession (chat link, guild list) or an NPC crafting window.
 	for _, f in ipairs({ "IsTradeSkillLinked", "IsTradeSkillGuild", "IsTradeSkillGuildMember", "IsNPCCrafting", "IsRuneforging" }) do
 		if T[f] and T[f]() then return end

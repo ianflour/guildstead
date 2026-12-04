@@ -145,6 +145,7 @@ end
 ns.roster, ns.rosterList = {}, {}
 
 function ns.RefreshRoster()
+	if (ns.Demo and ns.Demo.active) then return end -- the invented roster stays
 	wipe(ns.roster); wipe(ns.rosterList)
 	for i = 1, GetNumGuildMembers() do
 		local name, rankName, rankIndex, level, _, zone, note, _, online, _, classFile, _, _, isMobile = GetGuildRosterInfo(i)
@@ -541,6 +542,8 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /iemon minimap brings it back."])
 	elseif msg == "key" or msg == "keybind" then
 		ns.Keybind:Show(false)
+	elseif msg == "demo" then
+		ns.Demo.Toggle() -- invented guild for screenshots; again: reload
 	elseif msg == "tabard" then
 		ns.UI:TabardSnapshot()
 	elseif msg == "roll" then
