@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Main window, laid out like the stock Guild & Communities window: the guild's tabard
 -- as the portrait, the guild on a green button in the left panel, and icon tabs down
@@ -17,14 +18,14 @@ local BLUEMENU = "Interface\\Common\\bluemenu-main"
 local GUILDFRAME = "Interface\\GuildFrame\\GuildFrame"
 
 local TABS = {
-	{ label = "Roster", page = "Roster", icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend" },
-	{ label = "Characters", page = "Chars", icon = "Interface\\Icons\\INV_Helmet_03" },
-	{ label = "Professions", page = "Profs", icon = "Interface\\Icons\\Trade_BlackSmithing" },
-	{ label = "Raid Prep", page = "Prep", icon = "Interface\\Icons\\INV_Potion_62" },
-	{ label = "Classes & Roles", page = "Comp", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
-	{ label = "Raids & Events", page = "Events", icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
-	{ label = "Polls", page = "Polls", icon = "Interface\\Icons\\INV_Misc_Note_01" },
-	{ label = "Gambling", page = "Gamble", icon = "Interface\\Icons\\INV_Misc_Dice_01" },
+	{ label = L["Roster"], page = "Roster", icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend" },
+	{ label = L["Characters"], page = "Chars", icon = "Interface\\Icons\\INV_Helmet_03" },
+	{ label = L["Professions"], page = "Profs", icon = "Interface\\Icons\\Trade_BlackSmithing" },
+	{ label = L["Raid Prep"], page = "Prep", icon = "Interface\\Icons\\INV_Potion_62" },
+	{ label = L["Classes & Roles"], page = "Comp", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
+	{ label = L["Raids & Events"], page = "Events", icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
+	{ label = L["Polls"], page = "Polls", icon = "Interface\\Icons\\INV_Misc_Note_01" },
+	{ label = L["Gambling"], page = "Gamble", icon = "Interface\\Icons\\INV_Misc_Dice_01" },
 }
 UI.TABS = TABS
 
@@ -252,10 +253,10 @@ function UI:UpdateGuild()
 			total = total + 1
 			if info.online then online = online + 1 end
 		end
-		lines[#lines + 1] = ("Online: |cffffffff%d|r / %d"):format(online, total)
-		lines[#lines + 1] = ("With %s: |cffffffff%d|r"):format(ns.NAME, ns.Comm.OnlinePeers() + 1)
+		lines[#lines + 1] = (L["Online: |cffffffff%d|r / %d"]):format(online, total)
+		lines[#lines + 1] = (L["With %s: |cffffffff%d|r"]):format(ns.NAME, ns.Comm.OnlinePeers() + 1)
 		local _, rank = GetGuildInfo("player")
-		if rank then lines[#lines + 1] = ("Rank: |cffffffff%s|r"):format(rank) end
+		if rank then lines[#lines + 1] = (L["Rank: |cffffffff%s|r"]):format(rank) end
 	end
 	self.sideInfo:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(table.concat(lines, "\n")))
 end
@@ -269,7 +270,7 @@ end
 UI.SNAPSHOT_PANEL = 540 -- each half is 540x540 screen pixels, together 1080x540, centred
 
 function UI:TabardSnapshot()
-	if not IsInGuild() or InCombatLockdown() then ns.Print("Only out of combat, in the guild."); return end
+	if not IsInGuild() or InCombatLockdown() then ns.Print(L["Only out of combat, in the guild."]); return end
 	local f = self.snapshot
 	if not f then
 		-- On WorldFrame, so it stays visible while the interface (UIParent) is hidden
@@ -455,7 +456,7 @@ end
 function UI:Toggle()
 	if not ns.db then return end
 	if ns.access == "denied" or ns.access == "noguild" then
-		ns.Print("This addon is only available to members of " .. ns.AllowedGuildNames() .. ".")
+		ns.Print(L["This addon is only available to members of "] .. ns.AllowedGuildNames() .. ".")
 		return
 	end
 	self:Build()

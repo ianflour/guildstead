@@ -6,7 +6,13 @@
   - It's a standard LibDBIcon button, so Leatrix Plus, MinimapButtonButton, SexyMap, ElvUI and similar addons can collect, hide or move it.
   - Turn it off in the settings or with `/iemon minimap`.
   - The button shows the guild tabard.
-- **Professions:** click a category header to open or close it; shift-click opens or closes them all. Which ones are closed is remembered.
+- **Deutsch:** the addon now speaks German on German clients.
+  - Names of items, quests, recipes, professions, classes and raids come from the game itself, in your client's language.
+  - Common words (Close, Tank, Healer, Status and so on) use the game's own translation, so they match the rest of the UI in any language.
+- **Professions:**
+  - Each recipe shows the materials it needs and how many of each you have in your bags and bank.
+  - New filter: learned by me, missing for me (in your own professions), or nobody in the guild has it.
+  - Click a category header to open or close it; shift-click opens or closes them all. Which ones are closed is remembered.
 
 ## 1.0.0
 

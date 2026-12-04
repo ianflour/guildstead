@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Professions tab: who in the guild can craft the raid-relevant recipes (legendary
 -- components, epic gear, raid consumables and enchants), plus everyone's professions.
@@ -12,11 +13,11 @@ local R = {}
 ns.Recipes = R
 
 R.CATEGORIES = {
-	{ key = "LEGENDARY", label = "Legendary" },
-	{ key = "CONSUME", label = "Raid consumables" },
-	{ key = "ENCHANT", label = "Raid enchants" },
-	{ key = "MATS", label = "Key materials" },
-	{ key = "EPIC", label = "Epic gear" },
+	{ key = "LEGENDARY", label = L["Legendary"] },
+	{ key = "CONSUME", label = L["Raid consumables"] },
+	{ key = "ENCHANT", label = L["Raid enchants"] },
+	{ key = "MATS", label = L["Key materials"] },
+	{ key = "EPIC", label = L["Epic gear"] },
 }
 local CAT_LABEL, CAT_ORDER = {}, {}
 for i, c in ipairs(R.CATEGORIES) do CAT_LABEL[c.key], CAT_ORDER[c.key] = c.label, i end
@@ -84,6 +85,30 @@ local function Quality(r, text)
 	return text
 end
 R.Colored = function(r) return Quality(r, R.Name(r)) end
+
+-- Materials of a recipe: { { itemID, count }, ... }, read from the game by recipe ID (works
+-- for recipes nobody has learned too). nil while the game hasn't got the data.
+local reagents = {}
+function R.Reagents(id)
+	if reagents[id] then return reagents[id] end
+	local T = C_TradeSkillUI
+	if not (T and T.GetRecipeSchematic) then return nil end
+	local ok, s = pcall(T.GetRecipeSchematic, id, false)
+	if not (ok and type(s) == "table" and type(s.reagentSlotSchematics) == "table") then return nil end
+	local list = {}
+	for _, slot in ipairs(s.reagentSlotSchematics) do
+		local first = slot.reagents and slot.reagents[1]
+		-- Basic (required) reagents only; optional/finishing slots are not part of the recipe.
+		local basic = slot.reagentType == nil or slot.reagentType == 1
+			or (Enum and Enum.CraftingReagentType and slot.reagentType == Enum.CraftingReagentType.Basic)
+		if basic and first and first.itemID and (slot.quantityRequired or 0) > 0 then
+			list[#list + 1] = { first.itemID, slot.quantityRequired }
+		end
+	end
+	if #list == 0 then return nil end
+	reagents[id] = list
+	return list
+end
 
 ---------------------------------------------------------------------------
 -- Reading the player's own recipes
@@ -233,16 +258,16 @@ ns.Pages = ns.Pages or {}
 ns.Pages.Profs = Profs
 
 local RECIPE_COLS = {
-	{ key = "name", label = "Recipe", width = 262 },
-	{ key = "prof", label = "Profession", width = 100 },
-	{ key = "who", label = "Crafters", width = 78, justify = "CENTER" },
+	{ key = "name", label = L["Recipe"], width = 262 },
+	{ key = "prof", label = L["Profession"], width = 100 },
+	{ key = "who", label = L["Crafters"], width = 78, justify = "CENTER" },
 }
 local CRAFTER_COLS = {
 	{ key = "name", label = NAME or "Name", width = 112 },
-	{ key = "p1", label = "Profession", width = 118 },
-	{ key = "p2", label = "Profession", width = 118 },
-	{ key = "cook", label = "Cook", width = 46, justify = "CENTER" },
-	{ key = "known", label = "Recipes", width = 46, justify = "CENTER" },
+	{ key = "p1", label = L["Profession"], width = 118 },
+	{ key = "p2", label = L["Profession"], width = 118 },
+	{ key = "cook", label = L["Cook"], width = 46, justify = "CENTER" },
+	{ key = "known", label = L["Recipes"], width = 46, justify = "CENTER" },
 }
 
 local function Primary(c, n)
@@ -276,54 +301,67 @@ end
 function Profs:Build(page)
 	self.page = page
 
-	local view = W.Dropdown(page, 130)
+	local view = W.Dropdown(page, 120)
 	view:SetPoint("TOPLEFT", 8, -30)
 	view:SetupMenu(function(_, root)
 		local function Is(v) return self.view == v end
 		local function Set(v) self.view = v; self.selected = nil; self:Refresh() end
-		root:CreateRadio("Raid recipes", Is, Set, "recipes")
-		root:CreateRadio("Crafters", Is, Set, "crafters")
+		root:CreateRadio(L["Raid recipes"], Is, Set, "recipes")
+		root:CreateRadio(L["Crafters"], Is, Set, "crafters")
 	end)
 
 	local search = CreateFrame("EditBox", nil, page, "SearchBoxTemplate")
-	search:SetSize(120, 20)
+	search:SetSize(100, 20)
 	search:SetPoint("LEFT", view, "RIGHT", 10, 0)
 	search:HookScript("OnTextChanged", function() self:Refresh() end)
 	self.search = search
 
-	local prof = W.Dropdown(page, 130)
+	local prof = W.Dropdown(page, 120)
 	prof:SetPoint("LEFT", search, "RIGHT", 8, 0)
 	prof:SetupMenu(function(_, root)
 		local function Is(v) return self.line == v end
 		local function Set(v) self.line = v; self:Refresh() end
-		root:CreateRadio("All professions", Is, Set, nil)
+		root:CreateRadio(L["All professions"], Is, Set, nil)
 		local lines = {}
 		for line in pairs(R.PROFESSIONS) do lines[#lines + 1] = line end
 		table.sort(lines, function(a, b) return R.ProfName(a) < R.ProfName(b) end)
 		for _, line in ipairs(lines) do root:CreateRadio(R.ProfIcon(line) .. " " .. R.ProfName(line), Is, Set, line) end
 	end)
 
-	local cat = W.Dropdown(page, 140)
+	local cat = W.Dropdown(page, 125)
 	cat:SetPoint("LEFT", prof, "RIGHT", 8, 0)
 	cat:SetupMenu(function(_, root)
 		local function Is(v) return self.cat == v end
 		local function Set(v) self.cat = v; self:Refresh() end
-		root:CreateRadio("All categories", Is, Set, nil)
+		root:CreateRadio(L["All categories"], Is, Set, nil)
 		for _, c in ipairs(R.CATEGORIES) do root:CreateRadio(c.label, Is, Set, c.key) end
 	end)
 	self.catDropdown = cat
 
-	self.knownOnly = W.Checkbox(page, "Craftable only", function(cb)
+	-- Learned / missing: by this character, or by nobody in the guild.
+	local learn = W.Dropdown(page, 125)
+	learn:SetPoint("LEFT", cat, "RIGHT", 8, 0)
+	learn:SetupMenu(function(_, root)
+		local function Is(v) return self.learn == v end
+		local function Set(v) self.learn = v; self:Refresh() end
+		root:CreateRadio(L["Learned and missing"], Is, Set, nil)
+		root:CreateRadio(L["Learned by me"], Is, Set, "mine")
+		root:CreateRadio(L["Missing for me"], Is, Set, "missing")
+		root:CreateRadio(L["Nobody in the guild"], Is, Set, "nobody")
+	end)
+	self.learnDropdown = learn
+
+	self.knownOnly = W.Checkbox(page, L["Craftable only"], function(cb)
 		self.onlyKnown = cb:GetChecked()
 		self:Refresh()
 	end)
-	self.knownOnly:SetPoint("LEFT", cat, "RIGHT", 6, 0)
+	self.knownOnly:SetPoint("LEFT", learn, "RIGHT", 6, 0)
 
 	self.recipeList = ListPanel(page, RECIPE_COLS, nil, function(row, data) self:InitRecipeRow(row, data) end)
 	self.crafterList = ListPanel(page, CRAFTER_COLS, function(key) W.ToggleSort(self.sort, key); self:Refresh() end,
 		function(row, data) self:InitCrafterRow(row, data) end)
 
-	self.hint = W.Label(page, "Recipes are read when a member opens their profession window with the addon installed.", "GameFontDisableSmall")
+	self.hint = W.Label(page, L["Recipes are read when a member opens their profession window with the addon installed."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
 
 	-- Detail
@@ -396,8 +434,8 @@ function Profs:InitRecipeRow(row, data)
 		row:SetScript("OnClick", function() self:ToggleCategory(data.cat, IsShiftKeyDown()) end)
 		row:SetScript("OnEnter", function(r)
 			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
-			GameTooltip:SetText(data.collapsed and "Click to open" or "Click to close", 1, 1, 1)
-			GameTooltip:AddLine("Shift-click to open or close all categories.", nil, nil, nil, true)
+			GameTooltip:SetText(data.collapsed and L["Click to open"] or L["Click to close"], 1, 1, 1)
+			GameTooltip:AddLine(L["Shift-click to open or close all categories."], nil, nil, nil, true)
 			GameTooltip:Show()
 		end)
 		row:SetScript("OnLeave", GameTooltip_Hide)
@@ -461,7 +499,15 @@ function Profs:InitDetailRow(row, data)
 	row.text:SetFontObject(GameFontHighlightSmall)
 	row.text:SetText(data.text)
 	row.Stripe:SetShown(data.idx % 2 == 0)
-	row:SetScript("OnEnter", data.r and function(r) RecipeTooltip(r, data.r) end or nil)
+	if data.item then
+		row:SetScript("OnEnter", function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetItemByID(data.item)
+			GameTooltip:Show()
+		end)
+	else
+		row:SetScript("OnEnter", data.r and function(r) RecipeTooltip(r, data.r) end or nil)
+	end
 end
 
 ---------------------------------------------------------------------------
@@ -469,15 +515,36 @@ end
 ---------------------------------------------------------------------------
 local function Matches(text, search) return search == "" or text:lower():find(search, 1, true) ~= nil end
 
+-- Learned / missing filter. "Missing for me" only counts professions this character has.
+function Profs:LearnFilter(index)
+	if not self.learn then return function() return true end end
+	local me = ns.Me()
+	local myLines = {}
+	local c = ns.g.chars[me]
+	for _, p in ipairs(c and c.profs or {}) do
+		local line = R.LineOf(p)
+		if line then myLines[line] = true end
+	end
+	return function(r, crafters)
+		local mine = false
+		for _, n in ipairs(crafters or {}) do if n == me then mine = true break end end
+		if not mine and r.line and myLines[r.line] and IsPlayerSpell and IsPlayerSpell(r.id) then mine = true end
+		if self.learn == "mine" then return mine end
+		if self.learn == "missing" then return not mine and myLines[r.line] == true end
+		return not crafters -- "nobody"
+	end
+end
+
 function Profs:RecipeRows(index, search)
 	local rows = {}
+	local learnOK = self:LearnFilter(index)
 	for _, cat in ipairs(R.CATEGORIES) do
 		if not self.cat or self.cat == cat.key then
 			local group = {}
 			for _, r in ipairs(all) do
 				local crafters = index.crafters[r.id]
 				if r.cat == cat.key and (not self.line or self.line == r.line) and Matches(R.Name(r), search)
-					and (not self.onlyKnown or crafters) then
+					and (not self.onlyKnown or crafters) and learnOK(r, crafters) then
 					group[#group + 1] = { r = r, crafters = crafters }
 				end
 			end
@@ -521,6 +588,7 @@ function Profs:Refresh()
 	self.recipeList:SetShown(recipes)
 	self.crafterList:SetShown(not recipes)
 	self.catDropdown:SetShown(recipes)
+	self.learnDropdown:SetShown(recipes)
 	self.knownOnly:SetShown(recipes)
 	local rows = recipes and self:RecipeRows(index, search) or self:CrafterRows(index, search)
 	for i, r in ipairs(rows) do r.idx = i end
@@ -538,7 +606,7 @@ function Profs:ShowRecipe(index)
 	local d, r = self.detail, byID[self.selected or 0]
 	SetHead(d, r ~= nil)
 	if not r then
-		d.empty:SetText("Select a recipe to see who can craft it.")
+		d.empty:SetText(L["Select a recipe to see who can craft it."])
 		return
 	end
 	local icon = r.item and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(r.item)
@@ -549,11 +617,24 @@ function Profs:ShowRecipe(index)
 	d.head:SetScript("OnEnter", function(h) RecipeTooltip(h, r) end)
 
 	local rows, crafters = {}, SortPeople({ unpack(index.crafters[r.id] or {}) })
-	rows[#rows + 1] = { header = ("Can craft (%d)"):format(#crafters) }
-	if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode("Nobody in the guild yet.") } end
+	-- Materials, from the game by recipe ID (names in the client's language).
+	local mats = R.Reagents(r.id)
+	if mats then
+		rows[#rows + 1] = { header = L["Materials"] }
+		for _, m in ipairs(mats) do
+			local name = ns.ItemName(m[1]) or ("item:" .. m[1])
+			local icon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(m[1]) or 134400
+			local have = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true) or 0
+			local count = have >= m[2] and GREEN_FONT_COLOR:WrapTextInColorCode(("%d/%d"):format(have, m[2]))
+				or ("%d/%d"):format(have, m[2])
+			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(icon, name, count), item = m[1] }
+		end
+	end
+	rows[#rows + 1] = { header = (L["Can craft (%d)"]):format(#crafters) }
+	if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody in the guild yet."]) } end
 	for _, name in ipairs(crafters) do
 		local online = ns.roster[name].online
-		rows[#rows + 1] = { text = ns.ColoredName(name, true) .. (online and "" or GRAY_FONT_COLOR:WrapTextInColorCode("  (offline)")) }
+		rows[#rows + 1] = { text = ns.ColoredName(name, true) .. (online and "" or GRAY_FONT_COLOR:WrapTextInColorCode(L["  (offline)"])) }
 	end
 	-- Members with this profession whose recipes haven't been read yet.
 	local unknown, known = {}, {}
@@ -562,9 +643,9 @@ function Profs:ShowRecipe(index)
 		if not known[name] and not (index.scanned[name] and index.scanned[name][r.line]) then unknown[#unknown + 1] = name end
 	end
 	if #unknown > 0 then
-		rows[#rows + 1] = { header = ("Not checked yet (%d)"):format(#unknown) }
+		rows[#rows + 1] = { header = (L["Not checked yet (%d)"]):format(#unknown) }
 		for _, name in ipairs(SortPeople(unknown)) do
-			rows[#rows + 1] = { text = ns.ColoredName(name, true) .. GRAY_FONT_COLOR:WrapTextInColorCode("  must open " .. R.ProfName(r.line)) }
+			rows[#rows + 1] = { text = ns.ColoredName(name, true) .. GRAY_FONT_COLOR:WrapTextInColorCode(L["  must open "] .. R.ProfName(r.line)) }
 		end
 	end
 	for i, row in ipairs(rows) do row.idx = i end
@@ -576,7 +657,7 @@ function Profs:ShowCrafter(index)
 	local c = name and ns.roster[name] and ns.GetChar(name)
 	SetHead(d, c ~= nil)
 	if not c then
-		d.empty:SetText("Select a character to see their raid recipes.")
+		d.empty:SetText(L["Select a character to see their raid recipes."])
 		return
 	end
 	d.icon:SetTexture((Primary(c, 1) and Primary(c, 1)[4] ~= 0 and Primary(c, 1)[4]) or 134400)
@@ -603,11 +684,11 @@ function Profs:ShowCrafter(index)
 		end
 		rows[#rows + 1] = { text = R.ProfIcon(r.line) .. " " .. R.Colored(r), r = r }
 	end
-	if #mine == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode("No raid recipes known.") } end
+	if #mine == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["No raid recipes known."]) } end
 	for _, p in ipairs(c.profs or {}) do
 		local line = R.LineOf(p)
 		if line and byLine[line] and not scannedLines[line] then
-			rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(p[1] .. ": not checked yet (open the profession window).") }
+			rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(p[1] .. L[": not checked yet (open the profession window)."]) }
 		end
 	end
 	for i, row in ipairs(rows) do row.idx = i end

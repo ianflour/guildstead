@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- Guild sync over AceComm-3.0 (chunking + ChatThrottleLib) and AceSerializer-3.0.
 --
@@ -256,7 +257,7 @@ function Comm.CheckForUpdate()
 		ns.db.newestVersion = nil -- updated in the meantime
 		return false
 	end
-	ns.Print(("A newer version |cffffffff%s|r is available (you have %s). Update it from CurseForge or the CurseForge app.")
+	ns.Print((L["A newer version |cffffffff%s|r is available (you have %s). Update it from CurseForge or the CurseForge app."])
 		:format(newest.v, tostring(ns.VERSION)))
 	return true
 end

@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Roster tab: guild members with addon-shared role, main/alt link, notes and officer notes.
 local Roster = { sort = { key = "name", asc = true } }
@@ -11,7 +12,7 @@ local COLS = {
 	{ key = "name", label = NAME or "Name", width = 132 },
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 36, justify = "CENTER" },
 	{ key = "role", label = ROLE or "Role", width = 44, justify = "CENTER" },
-	{ key = "main", label = "Main", width = 100 },
+	{ key = "main", label = L["Main"], width = 100 },
 	{ key = "note", label = LABEL_NOTE or "Note", width = 124 },
 }
 local GETTERS = {
@@ -24,15 +25,15 @@ local GETTERS = {
 
 local function LastOnline(info)
 	if info.online then
-		return GREEN_FONT_COLOR:WrapTextInColorCode(info.zone or "Online")
+		return GREEN_FONT_COLOR:WrapTextInColorCode(info.zone or L["Online"])
 	end
-	local n, unit
-	if info.lastY > 0 then n, unit = info.lastY, "year"
-	elseif info.lastM > 0 then n, unit = info.lastM, "month"
-	elseif info.lastD > 0 then n, unit = info.lastD, "day"
-	elseif info.lastH > 0 then n, unit = info.lastH, "hour"
-	else return "Offline: less than an hour" end
-	return ("Offline: %d %s%s"):format(n, unit, n == 1 and "" or "s")
+	-- Whole phrases (singular and plural) so they translate.
+	local function Say(n, one, many) return (n == 1 and L[one] or L[many]):format(n) end
+	if info.lastY > 0 then return Say(info.lastY, "Offline: %d year", "Offline: %d years")
+	elseif info.lastM > 0 then return Say(info.lastM, "Offline: %d month", "Offline: %d months")
+	elseif info.lastD > 0 then return Say(info.lastD, "Offline: %d day", "Offline: %d days")
+	elseif info.lastH > 0 then return Say(info.lastH, "Offline: %d hour", "Offline: %d hours")
+	else return L["Offline: less than an hour"] end
 end
 
 ---------------------------------------------------------------------------
@@ -96,7 +97,7 @@ function Roster:BuildDetail(page, list)
 	local d = W.DetailInset(page, list)
 	self.detail = d
 
-	d.empty = W.Label(d, "Select a guild member.", "GameFontDisable", "CENTER")
+	d.empty = W.Label(d, L["Select a guild member."], "GameFontDisable", "CENTER")
 	d.empty:SetPoint("CENTER")
 
 	local body = CreateFrame("Frame", nil, d)
@@ -129,7 +130,7 @@ function Roster:BuildDetail(page, list)
 		for _, r in ipairs(ns.ROLES) do root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r) end
 	end)
 
-	Field("Main character", -156)
+	Field(L["Main character"], -156)
 	d.main = W.EditBox(body, 240, 48)
 	d.main:SetPoint("TOPLEFT", 20, -170)
 
@@ -188,10 +189,10 @@ function Roster:RefreshDetail()
 	if self.loadedFor ~= name or (rec.u ~= self.loadedU and not editing) then self:LoadFields(name) end
 
 	d.name:SetText(ns.ColoredName(name))
-	d.sub:SetText(("%s - Level %d %s"):format(info.rankName or "", info.level or 0,
+	d.sub:SetText((L["%s - Level %d %s"]):format(info.rankName or "", info.level or 0,
 		info.class and (LOCALIZED_CLASS_NAMES_MALE[info.class] or info.class) or ""))
 	d.status:SetText(LastOnline(info))
-	d.gnote:SetText(info.note ~= "" and ("Guild note: " .. info.note) or "")
+	d.gnote:SetText(info.note ~= "" and (L["Guild note: "] .. info.note) or "")
 
 	local canEdit, officer = ns.CanEditMember(name), ns.IAmOfficer()
 	d.role:SetEnabled(canEdit)
@@ -201,7 +202,7 @@ function Roster:RefreshDetail()
 	d.onoteLabel:SetShown(officer)
 	d.onote:SetShown(officer)
 	d.onote:SetEditable(officer)
-	d.hint:SetText(canEdit and "" or "You can only edit your own entry.")
+	d.hint:SetText(canEdit and "" or L["You can only edit your own entry."])
 
 	-- Alts: anyone whose "main" points at this character.
 	local short, alts = ns.Short(name):lower(), {}
@@ -209,10 +210,10 @@ function Roster:RefreshDetail()
 		if other ~= name and (r.main or ""):lower() == short then alts[#alts + 1] = ns.ColoredName(other) end
 	end
 	table.sort(alts)
-	d.alts:SetText(#alts > 0 and (NORMAL_FONT_COLOR:WrapTextInColorCode("Alts: ") .. table.concat(alts, ", ")) or "")
+	d.alts:SetText(#alts > 0 and (NORMAL_FONT_COLOR:WrapTextInColorCode(L["Alts: "]) .. table.concat(alts, ", ")) or "")
 
 	local c = ns.GetChar(name)
-	d.char:SetText(c and ns.Chars.Summary(c) or GRAY_FONT_COLOR:WrapTextInColorCode("No character data shared yet."))
+	d.char:SetText(c and ns.Chars.Summary(c) or GRAY_FONT_COLOR:WrapTextInColorCode(L["No character data shared yet."]))
 end
 
 function Roster:Save()
@@ -254,7 +255,7 @@ function Roster:Refresh()
 	end
 	table.sort(list, W.Sorter(self.sort, GETTERS))
 	for i, d in ipairs(list) do d.idx = i end
-	self.count:SetText(("%d / %d online"):format(online, #ns.rosterList))
+	self.count:SetText((L["%d / %d online"]):format(online, #ns.rosterList))
 	self.box:SetList(list)
 	self:RefreshDetail()
 end

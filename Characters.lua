@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Characters tab: level, item level, GearScore, talent specs and attunements.
 -- (Professions and raid recipes have their own tab: Professions.lua.)
@@ -21,12 +22,27 @@ ns.Pages.Chars = Chars
 ---------------------------------------------------------------------------
 ns.ATTUNEMENTS = {
 	{
-		key = "ONY", short = "Ony", name = "Onyxia's Lair", raid = true,
+		key = "ONY", short = "Ony", name = L["Onyxia's Lair"], raid = true,
 		items = { 16309 },          -- Drakefire Amulet
 		quests = { 6502, 6602 },    -- Alliance "Drakefire Amulet" / Horde "Blood of the Black Dragon Champion"
-		note = "Every raid member needs the Drakefire Amulet in their bags (it does not need to be equipped).",
+		mapID = 249,                -- instance map: its name comes from the game
+		-- %s: the first item's name, from the game by item ID.
+		note = "Every raid member needs %s in their bags (it does not need to be equipped).",
+		noteFallback = "Drakefire Amulet",
 	},
 }
+
+-- Attunement texts with the game's own names: the instance by map ID, items by item ID.
+function ns.AttNote(a)
+	return L[a.note]:format(ns.ItemName(a.items and a.items[1]) or a.noteFallback)
+end
+local function AttNames()
+	for _, a in ipairs(ns.ATTUNEMENTS) do
+		local zone = a.mapID and GetRealZoneText and GetRealZoneText(a.mapID)
+		if type(zone) == "string" and zone ~= "" then a.name = zone end
+	end
+end
+AttNames()
 
 ---------------------------------------------------------------------------
 -- Collecting the player's own data
@@ -376,7 +392,7 @@ Chars.SpecInfo = SpecInfo
 -- "[role] Fury (17/34/0)", optionally marked active.
 local function SpecLine(sp, group, markActive)
 	local name, role, pts = SpecInfo(sp, group)
-	if not name then return GRAY_FONT_COLOR:WrapTextInColorCode("No talents") end
+	if not name then return GRAY_FONT_COLOR:WrapTextInColorCode(L["No talents"]) end
 	local text = ns.RoleIcon(role) .. " " .. name .. " " .. GRAY_FONT_COLOR:WrapTextInColorCode("(" .. pts .. ")")
 	if markActive and sp.a == group then text = text .. " " .. GREEN_FONT_COLOR:WrapTextInColorCode("active") end
 	return text
@@ -415,10 +431,10 @@ local function CurrentText(c, a)
 	local p = c and c.prog and c.prog[a.key]
 	local cur = p and type(p[3]) == "table" and p[3]
 	if not cur then return nil end
-	local title = (type(cur[2]) == "string" and cur[2] ~= "") and cur[2] or ("Quest " .. tostring(cur[1]))
-	local text = "Now: " .. title
+	local title = (type(cur[2]) == "string" and cur[2] ~= "") and cur[2] or (L["Quest "] .. tostring(cur[1]))
+	local text = L["Now: "] .. title
 	if cur[4] then
-		text = text .. " - " .. GREEN_FONT_COLOR:WrapTextInColorCode("ready to turn in")
+		text = text .. " - " .. GREEN_FONT_COLOR:WrapTextInColorCode(L["ready to turn in"])
 	elseif type(cur[3]) == "string" and cur[3] ~= "" then
 		text = text .. " - " .. cur[3]
 	end
@@ -426,18 +442,18 @@ local function CurrentText(c, a)
 end
 
 function Chars.Summary(c)
-	local lines = { ("Level %d, item level %d, GearScore %d"):format(c.level or 0, c.ilvl or 0, c.gs or 0) }
+	local lines = { (L["Level %d, item level %d, GearScore %d"]):format(c.level or 0, c.ilvl or 0, c.gs or 0) }
 	if c.spec then
 		local specs = { SpecLine(c.spec, 1, #c.spec.g > 1) }
 		if c.spec.g[2] ~= nil then specs[2] = SpecLine(c.spec, 2, true) end
-		lines[#lines + 1] = "Spec: " .. table.concat(specs, ",  ")
+		lines[#lines + 1] = L["Spec: "] .. table.concat(specs, ",  ")
 	end
 	local profs = {}
 	for _, p in ipairs(c.profs or {}) do profs[#profs + 1] = ("%s %d"):format(p[1], p[2]) end
 	if #profs > 0 then lines[#lines + 1] = table.concat(profs, ", ") end
 	local att = {}
 	for _, a in ipairs(ns.ATTUNEMENTS) do att[#att + 1] = AttText(c, a) end
-	lines[#lines + 1] = "Attunements: " .. table.concat(att, ", ")
+	lines[#lines + 1] = L["Attunements: "] .. table.concat(att, ", ")
 	for _, a in ipairs(ns.ATTUNEMENTS) do
 		local now = CurrentText(c, a)
 		if now then lines[#lines + 1] = a.short .. " " .. now end
@@ -447,9 +463,9 @@ end
 
 local function Ago(u)
 	local s = ns.Now() - (u or 0)
-	if s < 3600 then return ("%d min ago"):format(math.max(1, math.floor(s / 60))) end
-	if s < 86400 then return ("%d h ago"):format(math.floor(s / 3600)) end
-	return ("%d days ago"):format(math.floor(s / 86400))
+	if s < 3600 then return (L["%d min ago"]):format(math.max(1, math.floor(s / 60))) end
+	if s < 86400 then return (L["%d h ago"]):format(math.floor(s / 3600)) end
+	return (L["%d days ago"]):format(math.floor(s / 86400))
 end
 
 local READY = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
@@ -459,7 +475,7 @@ local NOT_READY = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14:14|t"
 local function AttTooltip(owner, a, name)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetText(a.name)
-	if a.note then GameTooltip:AddLine(a.note, 1, 1, 1, true) end
+	if a.note then GameTooltip:AddLine(ns.AttNote(a), 1, 1, 1, true) end
 	local c = ns.GetChar(name)
 	local isMe = name == ns.Me()
 	if ns.FDB.Get() then
@@ -468,18 +484,18 @@ local function AttTooltip(owner, a, name)
 			if itemName then
 				local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[quality or 1]
 				local text = (icon and ("|T" .. icon .. ":14:14|t ") or "") .. (color and color.hex .. itemName .. "|r" or itemName)
-				GameTooltip:AddLine("Requires: " .. text)
+				GameTooltip:AddLine(L["Requires: "] .. text)
 			end
 		end
 		if isMe then
 			local chain = ChainFor(a, true)
 			if chain and #chain > 0 then
 				GameTooltip:AddLine(" ")
-				GameTooltip:AddLine("Your progress:")
+				GameTooltip:AddLine(L["Your progress:"])
 				local attuned = c and HasAtt(c, a.key)
 				for i, q in ipairs(chain) do
 					local done = attuned or QuestDone(q)
-					GameTooltip:AddLine(("%s %d. %s"):format(done and READY or NOT_READY, i, ns.FDB.QuestName(q) or ("Quest " .. q)),
+					GameTooltip:AddLine(("%s %d. %s"):format(done and READY or NOT_READY, i, ns.FDB.QuestName(q) or (L["Quest "] .. q)),
 						done and 0.6 or 1, done and 0.6 or 1, done and 0.6 or 1)
 				end
 			end
@@ -490,7 +506,7 @@ local function AttTooltip(owner, a, name)
 	end
 	if not isMe and c and c.prog and c.prog[a.key] and not HasAtt(c, a.key) then
 		local p = c.prog[a.key]
-		if p[2] > 0 then GameTooltip:AddLine(("Quest chain progress: %d / %d"):format(p[1], p[2]), 1, 1, 1) end
+		if p[2] > 0 then GameTooltip:AddLine((L["Quest chain progress: %d / %d"]):format(p[1], p[2]), 1, 1, 1) end
 		local now = CurrentText(c, a)
 		if now then GameTooltip:AddLine(now, 1, 1, 1, true) end
 	end
@@ -505,8 +521,8 @@ local COLS = {
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = "Spec", width = 136 },
-	{ key = "att", label = "Attunements", width = 90 },
+	{ key = "spec", label = L["Spec"], width = 136 },
+	{ key = "att", label = L["Attunements"], width = 90 },
 }
 local GETTERS = {
 	name = function(d) return d.short end,
@@ -545,18 +561,18 @@ function Chars:Build(page)
 	self.attFilters = {}
 	local dd = W.Dropdown(page, 170)
 	dd:SetPoint("LEFT", search, "RIGHT", 8, 0)
-	dd:SetDefaultText("All characters")
+	dd:SetDefaultText(L["All characters"])
 	dd:SetupMenu(function(_, root)
 		local function Is(v) return self.filter == v end
 		local function Set(v) self.filter = v; self:Refresh() end
-		root:CreateRadio("All characters", Is, Set, nil)
-		root:CreateTitle("Attunements")
+		root:CreateRadio(L["All characters"], Is, Set, nil)
+		root:CreateTitle(L["Attunements"])
 		for _, a in ipairs(ns.ATTUNEMENTS) do
 			self.attFilters[a.key .. "1"] = self.attFilters[a.key .. "1"] or { att = a.key, has = true }
 			self.attFilters[a.key .. "0"] = self.attFilters[a.key .. "0"] or { att = a.key, has = false }
 			local sub = root:CreateButton(a.name)
-			sub:CreateRadio("Attuned", Is, Set, self.attFilters[a.key .. "1"])
-			sub:CreateRadio("Not attuned", Is, Set, self.attFilters[a.key .. "0"])
+			sub:CreateRadio(L["Attuned"], Is, Set, self.attFilters[a.key .. "1"])
+			sub:CreateRadio(L["Not attuned"], Is, Set, self.attFilters[a.key .. "0"])
 		end
 	end)
 
@@ -573,7 +589,7 @@ function Chars:Build(page)
 	-- Detail
 	local d = W.DetailInset(page, list)
 	self.detail = d
-	d.empty = W.Label(d, "Select a character.", "GameFontDisable", "CENTER")
+	d.empty = W.Label(d, L["Select a character."], "GameFontDisable", "CENTER")
 	d.empty:SetPoint("CENTER")
 
 	local body = CreateFrame("Frame", nil, d)
@@ -587,12 +603,12 @@ function Chars:Build(page)
 	d.gear:SetPoint("TOPLEFT", d.sub, "BOTTOMLEFT", 0, -4)
 	d.updated = W.Label(body, "", "GameFontDisableSmall")
 	d.updated:SetPoint("TOPLEFT", d.gear, "BOTTOMLEFT", 0, -4)
-	local specTitle = W.Label(body, "Specialization", "GameFontNormal")
+	local specTitle = W.Label(body, L["Specialization"], "GameFontNormal")
 	specTitle:SetPoint("TOPLEFT", 14, -98)
 	d.spec = W.Label(body, "", "GameFontHighlightSmall")
 	d.spec:SetPoint("TOPLEFT", specTitle, "BOTTOMLEFT", 0, -6)
 	d.spec:SetSpacing(4)
-	local attTitle = W.Label(body, "Attunements", "GameFontNormal")
+	local attTitle = W.Label(body, L["Attunements"], "GameFontNormal")
 	attTitle:SetPoint("TOPLEFT", d.spec, "BOTTOMLEFT", 0, -16)
 
 	-- One hoverable line per attunement (tooltip = details from ForeverDB).
@@ -632,7 +648,7 @@ function Chars:InitRow(row, data)
 	else
 		f.ilvl:SetText("")
 		f.gs:SetText("")
-		f.spec:SetText(GRAY_FONT_COLOR:WrapTextInColorCode("No addon data"))
+		f.spec:SetText(GRAY_FONT_COLOR:WrapTextInColorCode(L["No addon data"]))
 		f.att:SetText("")
 	end
 	row.Stripe:SetShown(data.idx % 2 == 0)
@@ -650,20 +666,20 @@ function Chars:RefreshDetail()
 	local c = ns.GetChar(name)
 	d.name:SetText(ns.ColoredName(name))
 	local class = info.class and (LOCALIZED_CLASS_NAMES_MALE[info.class] or info.class) or ""
-	d.sub:SetText(("Level %d %s"):format(c and c.level or info.level or 0, class))
-	d.gear:SetText(c and ("Item level %d   GearScore %d"):format(c.ilvl or 0, c.gs or 0) or "")
-	d.updated:SetText(c and ("Updated " .. Ago(c.u)) or "No data shared yet (addon not installed?).")
+	d.sub:SetText((L["Level %d %s"]):format(c and c.level or info.level or 0, class))
+	d.gear:SetText(c and (L["Item level %d   GearScore %d"]):format(c.ilvl or 0, c.gs or 0) or "")
+	d.updated:SetText(c and (L["Updated "] .. Ago(c.u)) or L["No data shared yet (addon not installed?)."])
 
 	local sp = c and c.spec
 	if sp then
 		local dual = sp.g[2] ~= nil
 		local lines = {}
 		for g = 1, dual and 2 or 1 do
-			lines[g] = (dual and ((g == 1 and "Primary: " or "Secondary: ")) or "") .. SpecLine(sp, g, dual)
+			lines[g] = (dual and ((g == 1 and L["Primary: "] or L["Secondary: "])) or "") .. SpecLine(sp, g, dual)
 		end
 		d.spec:SetText(table.concat(lines, "\n"))
 	else
-		d.spec:SetText(GRAY_FONT_COLOR:WrapTextInColorCode(c and "Not shared yet" or (NONE or "None")))
+		d.spec:SetText(GRAY_FONT_COLOR:WrapTextInColorCode(c and L["Not shared yet"] or (NONE or "None")))
 	end
 
 	for _, row in ipairs(d.attRows) do

@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Polls tab: raid sign-ups ("Onyxia Sunday 20:00?") and free-form guild polls
 -- ("Which raid day?", roster questions). Polls and votes are ordinary synced records
@@ -12,9 +13,15 @@ ns.Pages = ns.Pages or {}
 ns.Pages.Polls = Polls
 
 local DAY = 86400
+-- Stored and synced in English (so every client agrees); shown translated.
 Polls.RAID_OPTIONS = { "Coming", "Late / maybe", "Not coming" }
+function Polls.RaidLabels()
+	local t = {}
+	for i, o in ipairs(Polls.RAID_OPTIONS) do t[i] = L[o] end
+	return t
+end
 Polls.DURATIONS = {
-	{ 1 * DAY, "1 day" }, { 3 * DAY, "3 days" }, { 7 * DAY, "1 week" }, { 14 * DAY, "2 weeks" }, { 0, "No end date" },
+	{ 1 * DAY, L["1 day"] }, { 3 * DAY, L["3 days"] }, { 7 * DAY, L["1 week"] }, { 14 * DAY, L["2 weeks"] }, { 0, L["No end date"] },
 }
 local MAX_OPEN_PER_MEMBER = 10
 
@@ -24,10 +31,10 @@ local MAX_OPEN_PER_MEMBER = 10
 local counter = 0
 
 function Polls.Create(q, opts, raid, multi, duration)
-	if not ns.g then return nil, "Not in the guild." end
+	if not ns.g then return nil, L["Not in the guild."] end
 	local me, now = ns.Me(), ns.Now()
 	q = strtrim(q or "")
-	if q == "" then return nil, "Enter a question." end
+	if q == "" then return nil, L["Enter a question."] end
 	if raid then
 		opts, multi = Polls.RAID_OPTIONS, false
 	else
@@ -37,18 +44,18 @@ function Polls.Create(q, opts, raid, multi, duration)
 			if o ~= "" then clean[#clean + 1] = o end
 		end
 		opts = clean
-		if #opts < 2 then return nil, "Enter at least two options." end
+		if #opts < 2 then return nil, L["Enter at least two options."] end
 	end
 	local open = 0
 	for _, p in pairs(ns.g.polls) do if p.owner == me and not ns.PollEnded(p) then open = open + 1 end end
-	if open >= MAX_OPEN_PER_MEMBER then return nil, "You already have " .. open .. " open polls. Close one first." end
+	if open >= MAX_OPEN_PER_MEMBER then return nil, L["You already have "] .. open .. L[" open polls. Close one first."] end
 	counter = counter + 1
 	local id = ("%s-%d-%d"):format(ns.Short(me), now, counter):sub(1, 48)
 	local copy = {}
 	for i, o in ipairs(opts) do copy[i] = o end
 	local rec = { owner = me, q = q, opts = copy, multi = multi and true or false, raid = raid and true or false,
 		ends = (duration or 0) > 0 and now + duration or 0, closed = false, del = false, created = now, u = now, by = me }
-	if not ns.ApplyPoll(id, rec) then return nil, "That poll isn't valid." end
+	if not ns.ApplyPoll(id, rec) then return nil, L["That poll isn't valid."] end
 	ns.Comm.Publish("P", id)
 	ns.Fire("DATA")
 	return id
@@ -149,19 +156,19 @@ local function Remaining(sec)
 end
 
 function Polls.EndText(p)
-	if p.del then return "Deleted" end
-	if p.closed then return "Closed" end
-	if p.ends == 0 then return "Open" end
+	if p.del then return L["Deleted"] end
+	if p.closed then return L["Closed"] end
+	if p.ends == 0 then return L["Open"] end
 	local left = p.ends - ns.Now()
-	if left <= 0 then return "Ended" end
-	return "Ends in " .. Remaining(left)
+	if left <= 0 then return L["Ended"] end
+	return L["Ends in "] .. Remaining(left)
 end
 
 function Polls.Init()
 	ns.On("NEWPOLL", function(id)
 		local p = ns.g and ns.g.polls[id]
 		if p and ns.db.pollNotify ~= false then
-			ns.Print(("New %s by %s: %s  (/iemon, Polls)"):format(p.raid and "raid sign-up" or "poll", ns.Short(p.owner), p.q))
+			ns.Print((L["New %s by %s: %s  (/iemon, Polls)"]):format(p.raid and L["raid sign-up"] or L["poll"], ns.Short(p.owner), p.q))
 		end
 	end)
 end
@@ -170,10 +177,10 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local COLS = {
-	{ key = "q", label = "Question", width = 226 },
-	{ key = "kind", label = "Type", width = 74 },
-	{ key = "votes", label = "Votes", width = 46, justify = "CENTER" },
-	{ key = "ends", label = "Status", width = 96 },
+	{ key = "q", label = L["Question"], width = 226 },
+	{ key = "kind", label = L["Type"], width = 74 },
+	{ key = "votes", label = L["Votes"], width = 46, justify = "CENTER" },
+	{ key = "ends", label = L["Status"], width = 96 },
 }
 
 function Polls:Build(page)
@@ -184,25 +191,25 @@ function Polls:Build(page)
 	filter:SetupMenu(function(_, root)
 		local function Is(v) return self.filter == v end
 		local function Set(v) self.filter = v; self:Refresh() end
-		root:CreateRadio("Open polls", Is, Set, "open")
-		root:CreateRadio("All polls", Is, Set, "all")
-		root:CreateRadio("Raid sign-ups", Is, Set, "raid")
-		root:CreateRadio("Not voted yet", Is, Set, "todo")
+		root:CreateRadio(L["Open polls"], Is, Set, "open")
+		root:CreateRadio(L["All polls"], Is, Set, "all")
+		root:CreateRadio(L["Raid sign-ups"], Is, Set, "raid")
+		root:CreateRadio(L["Not voted yet"], Is, Set, "todo")
 	end)
 
-	self.newButton = W.Button(page, "New poll", 110)
+	self.newButton = W.Button(page, L["New poll"], 110)
 	self.newButton:SetPoint("LEFT", filter, "RIGHT", 10, 0)
 	self.newButton:SetScript("OnClick", function() self.selected = nil; self.creating = true; self:Refresh() end)
 
 	local list = W.ColumnList(page, COLS, nil, 20, function(row, data) self:InitRow(row, data) end)
 	self.box = list.box
 
-	self.hint = W.Label(page, "Votes are visible to the whole guild.", "GameFontDisableSmall")
+	self.hint = W.Label(page, L["Votes are visible to the whole guild."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
 
 	local d = W.DetailInset(page, list)
 	self.detail = d
-	d.empty = W.Label(d, "Select a poll, or start a new one.", "GameFontDisable", "CENTER")
+	d.empty = W.Label(d, L["Select a poll, or start a new one."], "GameFontDisable", "CENTER")
 	d.empty:SetPoint("CENTER")
 	self:BuildPoll(d)
 	self:BuildForm(d)
@@ -225,7 +232,7 @@ function Polls:BuildPoll(d)
 	v.options:SetPoint("RIGHT", -26, 0)
 	v.options:SetHeight(24 * 4)
 
-	v.noteLabel = W.Label(v, "Note", "GameFontHighlightSmall")
+	v.noteLabel = W.Label(v, L["Note"], "GameFontHighlightSmall")
 	v.noteLabel:SetPoint("TOPLEFT", v.options, "BOTTOMLEFT", 6, -10)
 	v.note = W.EditBox(v, 190, 60)
 	v.note:SetPoint("LEFT", v.noteLabel, "RIGHT", 10, 0)
@@ -239,7 +246,7 @@ function Polls:BuildPoll(d)
 	v.voters:SetPoint("TOPLEFT", v.noteLabel, "BOTTOMLEFT", -6, -12)
 	v.voters:SetPoint("BOTTOMRIGHT", -26, 40)
 
-	v.close = W.Button(v, "Close", 90)
+	v.close = W.Button(v, L["Close"], 90)
 	v.close:SetPoint("BOTTOMLEFT", 10, 10)
 	v.close:SetScript("OnClick", function()
 		local p = ns.g.polls[self.selected or ""]
@@ -260,7 +267,7 @@ function Polls:BuildForm(d)
 	d.form = f
 	self.newRaid, self.newDuration = true, 3 * DAY
 
-	f.title = W.Label(f, "New poll", "GameFontNormalLarge")
+	f.title = W.Label(f, L["New poll"], "GameFontNormalLarge")
 	f.title:SetPoint("TOPLEFT", 14, -14)
 
 	local kind = W.Dropdown(f, 130)
@@ -268,8 +275,8 @@ function Polls:BuildForm(d)
 	kind:SetupMenu(function(_, root)
 		local function Is(v) return self.newRaid == v end
 		local function Set(v) self.newRaid = v; self:Refresh() end
-		root:CreateRadio("Raid sign-up", Is, Set, true)
-		root:CreateRadio("Poll", Is, Set, false)
+		root:CreateRadio(L["Raid sign-up"], Is, Set, true)
+		root:CreateRadio(L["Poll"], Is, Set, false)
 	end)
 	local duration = W.Dropdown(f, 120)
 	duration:SetPoint("LEFT", kind, "RIGHT", 8, 0)
@@ -279,12 +286,12 @@ function Polls:BuildForm(d)
 		for _, dd in ipairs(Polls.DURATIONS) do root:CreateRadio(dd[2], Is, Set, dd[1]) end
 	end)
 
-	local qLabel = W.Label(f, "Question", "GameFontHighlightSmall")
+	local qLabel = W.Label(f, L["Question"], "GameFontHighlightSmall")
 	qLabel:SetPoint("TOPLEFT", 16, -76)
 	f.q = W.EditBox(f, 262, 120)
 	f.q:SetPoint("TOPLEFT", 20, -92)
 
-	f.optLabel = W.Label(f, "Options", "GameFontHighlightSmall")
+	f.optLabel = W.Label(f, L["Options"], "GameFontHighlightSmall")
 	f.optLabel:SetPoint("TOPLEFT", 16, -122)
 	f.opts = {}
 	for i = 1, 6 do
@@ -292,20 +299,20 @@ function Polls:BuildForm(d)
 		eb:SetPoint("TOPLEFT", 20, -138 - (i - 1) * 24)
 		f.opts[i] = eb
 	end
-	f.raidText = W.Label(f, "Members answer: " .. table.concat(Polls.RAID_OPTIONS, ", ")
-		.. ". Sign-ups are counted by role (from the Roster tab or the active spec).", "GameFontHighlightSmall")
+	f.raidText = W.Label(f, L["Members answer: "] .. table.concat(Polls.RaidLabels(), ", ")
+		.. L[". Sign-ups are counted by role (from the Roster tab or the active spec)."], "GameFontHighlightSmall")
 	f.raidText:SetPoint("TOPLEFT", 16, -126)
 	f.raidText:SetPoint("RIGHT", -16, 0)
 	f.raidText:SetSpacing(2)
 
-	f.multi = W.Checkbox(f, "Allow more than one answer", function() end)
+	f.multi = W.Checkbox(f, L["Allow more than one answer"], function() end)
 	f.multi:SetPoint("TOPLEFT", 14, -284)
 
 	f.error = W.Label(f, "", "GameFontRedSmall")
 	f.error:SetPoint("BOTTOMLEFT", 16, 40)
 	f.error:SetPoint("RIGHT", -14, 0)
 
-	f.create = W.Button(f, "Start poll", 120)
+	f.create = W.Button(f, L["Start poll"], 120)
 	f.create:SetPoint("BOTTOMLEFT", 10, 10)
 	f.create:SetScript("OnClick", function()
 		local opts = {}
@@ -328,7 +335,7 @@ function Polls:InitRow(row, data)
 	if not row.fields then row.fields = W.RowColumns(row, COLS) end
 	local f, p = row.fields, data.p
 	f.q:SetText(p.q)
-	f.kind:SetText(p.raid and "Raid sign-up" or (p.multi and "Multi choice" or "Poll"))
+	f.kind:SetText(p.raid and L["Raid sign-up"] or (p.multi and L["Multi choice"] or L["Poll"]))
 	f.votes:SetText(data.total)
 	local status = Polls.EndText(p)
 	f.ends:SetText(ns.PollEnded(p) and GRAY_FONT_COLOR:WrapTextInColorCode(status) or status)
@@ -414,7 +421,7 @@ function Polls:ShowPoll(id, p)
 	local counts, voters, total, roles = Polls.Tally(id)
 	local ended = ns.PollEnded(p)
 	v.title:SetText(p.q)
-	v.sub:SetText(("%s by %s   %s   %d voted"):format(p.raid and "Raid sign-up" or "Poll", ns.Short(p.owner), Polls.EndText(p), total))
+	v.sub:SetText((L["%s by %s   %s   %d voted"]):format(p.raid and L["Raid sign-up"] or L["Poll"], ns.Short(p.owner), Polls.EndText(p), total))
 
 	local mine = {}
 	local my = Polls.MyVote(id)
@@ -425,7 +432,7 @@ function Polls:ShowPoll(id, p)
 	local opts, top = {}, 0
 	for i = 1, #p.opts do top = math.max(top, counts[i]) end
 	for i, text in ipairs(p.opts) do
-		opts[i] = { i = i, text = text, count = counts[i], mine = mine[i] == true, ended = ended, share = top > 0 and counts[i] / top or 0 }
+		opts[i] = { i = i, text = p.raid and L[text] or text, count = counts[i], mine = mine[i] == true, ended = ended, share = top > 0 and counts[i] / top or 0 }
 	end
 	v.options:SetHeight(24 * math.min(#opts, 6))
 	v.options:SetList(opts)
@@ -434,7 +441,7 @@ function Polls:ShowPoll(id, p)
 	for i, text in ipairs(p.opts) do
 		if #voters[i] > 0 then
 			table.sort(voters[i], function(a, b) return ns.Short(a.name) < ns.Short(b.name) end)
-			rows[#rows + 1] = { header = ("%s (%d)"):format(text, #voters[i]), extra = p.raid and RoleSummary(roles[i]) or nil }
+			rows[#rows + 1] = { header = ("%s (%d)"):format(p.raid and L[text] or text, #voters[i]), extra = p.raid and RoleSummary(roles[i]) or nil }
 			for _, who in ipairs(voters[i]) do rows[#rows + 1] = who end
 		end
 	end
@@ -444,7 +451,7 @@ function Polls:ShowPoll(id, p)
 	local manage = Polls.CanManage(p)
 	v.close:SetShown(manage)
 	v.delete:SetShown(manage)
-	v.close:SetText(p.closed and "Reopen" or "Close")
+	v.close:SetText(p.closed and L["Reopen"] or L["Close"])
 end
 
 function Polls:Refresh()

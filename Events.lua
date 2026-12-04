@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Raids & Events tab. Everything comes from the Blizzard calendar and the client's raid
 -- lockout info; nothing is stored or synced by the addon. Data is re-read every time
@@ -10,12 +11,12 @@ ns.Pages.Events = Events
 
 local DAYS_AHEAD = 35
 local SHOWN_TYPES = {
-	GUILD_EVENT = "Guild Event",
-	GUILD_ANNOUNCEMENT = "Guild Announcement",
-	PLAYER = "Event",
-	COMMUNITY_EVENT = "Community Event",
-	RAID_RESET = "Raid Reset",
-	RAID_LOCKOUT = "Your Lockout Ends",
+	GUILD_EVENT = L["Guild Event"],
+	GUILD_ANNOUNCEMENT = L["Guild Announcement"],
+	PLAYER = L["Event"],
+	COMMUNITY_EVENT = L["Community Event"],
+	RAID_RESET = L["Raid Reset"],
+	RAID_LOCKOUT = L["Your Lockout Ends"],
 }
 
 -- Enum.CalendarStatus: Invited 0, Available 1, Declined 2, Confirmed 3, Out 4,
@@ -144,7 +145,7 @@ function Events:Build(page)
 	list:SetPoint("BOTTOMLEFT", 4, 26)
 	list:SetWidth(470)
 
-	local header = W.Label(page, "Next " .. DAYS_AHEAD .. " days (server time)", "GameFontNormal")
+	local header = W.Label(page, L["Next "] .. DAYS_AHEAD .. L[" days (server time)"], "GameFontNormal")
 	header:SetPoint("BOTTOMLEFT", list, "TOPLEFT", 8, 12)
 
 	self.box = W.ScrollList(list, 40, function(row, data) self:InitRow(row, data) end)
@@ -155,7 +156,7 @@ function Events:Build(page)
 	self.emptyList:SetPoint("CENTER")
 	self.emptyList:SetWidth(400)
 
-	self.calBtn = W.Button(page, "Open Calendar", 130)
+	self.calBtn = W.Button(page, L["Open Calendar"], 130)
 	self.calBtn:SetPoint("BOTTOMRIGHT", -6, 3)
 	self.calBtn:SetScript("OnClick", function()
 		if ToggleCalendar then ToggleCalendar()
@@ -223,13 +224,13 @@ function Events:InitRow(row, data)
 	end
 	row.icon:SetTexture(data.icon or "Interface\\Icons\\INV_Misc_PocketWatch_01")
 	if data.kind == "weekly" then
-		row.title:SetText("Weekly raid reset")
-		row.when:SetText(When(data.t) .. "  -  in " .. Countdown(data.t - time()))
+		row.title:SetText(L["Weekly raid reset"])
+		row.when:SetText(When(data.t) .. L["  -  in "] .. Countdown(data.t - time()))
 		row.status:SetText("")
 	else
 		local title = data.title
-		if data.ctype == "RAID_RESET" then title = "Raid reset: " .. title
-		elseif data.ctype == "RAID_LOCKOUT" then title = "Lockout ends: " .. title end
+		if data.ctype == "RAID_RESET" then title = L["Raid reset: "] .. title
+		elseif data.ctype == "RAID_LOCKOUT" then title = L["Lockout ends: "] .. title end
 		row.title:SetText(title)
 		local timed = data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT"
 		row.when:SetText(When(data.t, timed) .. "  -  " .. SHOWN_TYPES[data.ctype])
@@ -247,7 +248,7 @@ function Events:BuildLockouts(d)
 	local v = CreateFrame("Frame", nil, d)
 	v:SetAllPoints()
 	self.lockView = v
-	v.title = W.Label(v, "Raid Lockouts", "GameFontNormalLarge")
+	v.title = W.Label(v, L["Raid Lockouts"], "GameFontNormalLarge")
 	v.title:SetPoint("TOPLEFT", 14, -14)
 	v.reset = W.Label(v, "", "GameFontHighlight")
 	v.reset:SetPoint("TOPLEFT", v.title, "BOTTOMLEFT", 0, -6)
@@ -260,17 +261,17 @@ end
 function Events:RenderLockouts()
 	local v = self.lockView
 	local weekly = WeeklyReset()
-	v.reset:SetText(weekly and ("Weekly reset: %s (in %s)"):format(When(weekly), Countdown(weekly - time())) or "")
+	v.reset:SetText(weekly and (L["Weekly reset: %s (in %s)"]):format(When(weekly), Countdown(weekly - time())) or "")
 	local lines = {}
 	for _, l in ipairs(ReadLockouts()) do
 		local name = NORMAL_FONT_COLOR:WrapTextInColorCode(l.name)
 		local extra = l.difficulty and l.difficulty ~= "" and (" (" .. l.difficulty .. ")") or ""
 		local done = l.bosses > 0 and l.killed >= l.bosses
-		local bosses = l.bosses > 0 and ((done and GREEN_FONT_COLOR or HIGHLIGHT_FONT_COLOR):WrapTextInColorCode(("%d/%d bosses"):format(l.killed, l.bosses))) or ""
-		lines[#lines + 1] = ("%s%s  %s\n   ID expires %s%s"):format(name, extra, bosses, When(l.expires),
-			l.extended and GRAY_FONT_COLOR:WrapTextInColorCode(" (extended)") or "")
+		local bosses = l.bosses > 0 and ((done and GREEN_FONT_COLOR or HIGHLIGHT_FONT_COLOR):WrapTextInColorCode((L["%d/%d bosses"]):format(l.killed, l.bosses))) or ""
+		lines[#lines + 1] = (L["%s%s  %s\n   ID expires %s%s"]):format(name, extra, bosses, When(l.expires),
+			l.extended and GRAY_FONT_COLOR:WrapTextInColorCode(L[" (extended)"]) or "")
 	end
-	v.body:SetText(#lines > 0 and table.concat(lines, "\n") or GRAY_FONT_COLOR:WrapTextInColorCode("You are not saved to any raid or dungeon."))
+	v.body:SetText(#lines > 0 and table.concat(lines, "\n") or GRAY_FONT_COLOR:WrapTextInColorCode(L["You are not saved to any raid or dungeon."]))
 end
 
 function Events:BuildEvent(d)
@@ -358,7 +359,7 @@ function Events:RenderEvent()
 	local v, data = self.eventView, self.selectedEvent
 	if not data then return end
 	v.title:SetText(data.title)
-	v.when:SetText(When(data.t) .. " (server time)")
+	v.when:SetText(When(data.t) .. L[" (server time)"])
 
 	local info = self.openedEvent and C_Calendar.GetEventInfo()
 	if not (info and Readable(info)) then
@@ -366,14 +367,14 @@ function Events:RenderEvent()
 		v.desc:SetText("")
 		v.counts:SetText("")
 		v.box:SetList({})
-		v.note:SetText(BlizzardCalendarOpen() and "Close the Blizzard calendar to see details here."
-			or Locked() and "Calendar details are hidden while in an instance."
-			or "Loading...")
+		v.note:SetText(BlizzardCalendarOpen() and L["Close the Blizzard calendar to see details here."]
+			or Locked() and L["Calendar details are hidden while in an instance."]
+			or L["Loading..."])
 		for _, b in ipairs({ v.accept, v.tentative, v.decline }) do b:Disable() end
 		return
 	end
 
-	v.by:SetText(SHOWN_TYPES[data.ctype] .. (info.creator and (" by " .. info.creator) or ""))
+	v.by:SetText(SHOWN_TYPES[data.ctype] .. (info.creator and (L[" by "] .. info.creator) or ""))
 	v.desc:SetText(info.description or "")
 
 	local rows, counts = {}, { TANK = 0, HEALER = 0, DAMAGER = 0, yes = 0 }
@@ -396,8 +397,8 @@ function Events:RenderEvent()
 	end)
 	for i, r in ipairs(rows) do r.idx = i end
 	v.box:SetList(rows)
-	v.note:SetText(#rows == 0 and "No sign-ups yet." or "")
-	v.counts:SetText(("%d coming:  %s %d  %s %d  %s %d"):format(counts.yes,
+	v.note:SetText(#rows == 0 and L["No sign-ups yet."] or "")
+	v.counts:SetText((L["%d coming:  %s %d  %s %d  %s %d"]):format(counts.yes,
 		ns.RoleIcon("TANK"), counts.TANK, ns.RoleIcon("HEALER"), counts.HEALER, ns.RoleIcon("DAMAGER"), counts.DAMAGER))
 
 	-- Announcements take sign-ups; invitations take accept/tentative/decline.
@@ -418,13 +419,13 @@ function Events:Refresh()
 	local list
 	if not C_Calendar then
 		list = {}
-		self.emptyList:SetText("The calendar isn't available on this client.")
+		self.emptyList:SetText(L["The calendar isn't available on this client."])
 	elseif Locked() then
 		list = {}
-		self.emptyList:SetText("The calendar is hidden while in a dungeon, raid or PvP match.")
+		self.emptyList:SetText(L["The calendar is hidden while in a dungeon, raid or PvP match."])
 	else
 		list = ReadCalendar()
-		self.emptyList:SetText("No upcoming events in the calendar.")
+		self.emptyList:SetText(L["No upcoming events in the calendar."])
 	end
 
 	local hasReset = false

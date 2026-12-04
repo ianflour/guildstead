@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Raid Prep tab: per raid, the likely boss types and biome, useful equipment and
 -- consumables, and for each of them who in the guild has it (bags, bank, equipped)
@@ -105,7 +106,7 @@ Prep.RAIDS = {
 		},
 	},
 	{
-		key = "ONY", name = "Onyxia's Lair", size = 40, attune = "ONY",
+		key = "ONY", name = "Onyxia's Lair", mapID = 249, size = 40, attune = "ONY",
 		biome = "Cavernous / Underground",
 		bosses = { { "Onyxia", "Dragonkin" } },
 		consumables = {
@@ -174,20 +175,30 @@ end
 ---------------------------------------------------------------------------
 local COLS = {
 	{ key = "name", label = "Name", width = 218 },
-	{ key = "note", label = "Why", width = 126 },
-	{ key = "have", label = "Have", width = 48, justify = "CENTER" },
-	{ key = "craft", label = "Craft", width = 48, justify = "CENTER" },
+	{ key = "note", label = L["Why"], width = 126 },
+	{ key = "have", label = L["Have"], width = 48, justify = "CENTER" },
+	{ key = "craft", label = L["Craft"], width = 48, justify = "CENTER" },
 }
 
 local function MaxLevel() return (GetMaxLevelForPlayerExpansion and GetMaxLevelForPlayerExpansion()) or 60 end
 
-local function ItemName(id)
-	local n = C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
-	return type(n) == "string" and n or nil
+local function ItemName(id) return ns.ItemName(id) end
+
+-- The raid's name from the game (by instance map ID) where it has one.
+local function RaidName(raid)
+	local zone = raid.mapID and GetRealZoneText and GetRealZoneText(raid.mapID)
+	return (type(zone) == "string" and zone ~= "") and zone or L[raid.name]
 end
 
+-- The game's own (localized) item name where the entry is one item; group names are translated.
 local function EntryName(e)
-	if e.name then return e.name end
+	-- One or two items: their names from the game by item ID ("A · B").
+	if e.items and #e.items <= 2 and not e.r then
+		local names = {}
+		for i, id in ipairs(e.items) do names[i] = ns.ItemName(id) end
+		if #names == #e.items then return table.concat(names, " · ") end
+	end
+	if e.name then return L[e.name] end
 	local r = e.r and ns.Recipes.byID[e.r[1]]
 	return (r and r.item and ItemName(r.item)) or (r and r.en) or "?"
 end
@@ -207,10 +218,10 @@ function Prep:Build(page)
 	dd:SetupMenu(function(_, root)
 		local function Is(v) return self.raid == v end
 		local function Set(v) self.raid = v; self.selected = nil; self:Refresh() end
-		for _, raid in ipairs(Prep.RAIDS) do root:CreateRadio(("%s (%d)"):format(raid.name, raid.size), Is, Set, raid) end
+		for _, raid in ipairs(Prep.RAIDS) do root:CreateRadio(("%s (%d)"):format(RaidName(raid), raid.size), Is, Set, raid) end
 	end)
 
-	self.online = W.Checkbox(page, "Count online members only", function(cb)
+	self.online = W.Checkbox(page, L["Count online members only"], function(cb)
 		self.onlineOnly = cb:GetChecked()
 		self:Refresh()
 	end)
@@ -219,7 +230,7 @@ function Prep:Build(page)
 	local list = W.ColumnList(page, COLS, nil, 20, function(row, data) self:InitRow(row, data) end)
 	self.box = list.box
 
-	self.hint = W.Label(page, "Boss types and picks are from a community preview and may change.", "GameFontDisableSmall")
+	self.hint = W.Label(page, L["Boss types and picks are from a community preview and may change."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
 
 	local d = W.DetailInset(page, list)
@@ -251,7 +262,7 @@ local function ItemTooltip(owner, e)
 	if not id then return end
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetItemByID(id)
-	if e.note then GameTooltip:AddLine(e.note, 0.4, 1, 0.8, true) end
+	if e.note then GameTooltip:AddLine(L[e.note], 0.4, 1, 0.8, true) end
 	GameTooltip:Show()
 end
 
@@ -276,14 +287,14 @@ function Prep:InitRow(row, data)
 		row:SetScript("OnClick", nil)
 		row:SetScript("OnEnter", nil)
 		f.name:SetText(data.boss[1])
-		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(data.boss[2]))
+		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L[data.boss[2]]))
 		f.have:SetText("")
 		f.craft:SetText("")
 		return
 	end
 	local e = data.e
 	f.name:SetText(("|T%s:14:14|t %s"):format(EntryIcon(e), EntryName(e)))
-	f.note:SetText(e.note and GREEN_FONT_COLOR:WrapTextInColorCode(e.note) or "")
+	f.note:SetText(e.note and GREEN_FONT_COLOR:WrapTextInColorCode(L[e.note]) or "")
 	f.have:SetText(data.owners > 0 and data.owners or GRAY_FONT_COLOR:WrapTextInColorCode("0"))
 	if not e.r then
 		f.craft:SetText(GRAY_FONT_COLOR:WrapTextInColorCode("-"))
@@ -351,9 +362,9 @@ function Prep:Refresh()
 	local owned, index = BuildOwners(self.onlineOnly), ns.Recipes.BuildIndex()
 	self.owned, self.index = owned, index
 	local rows = {}
-	rows[#rows + 1] = { header = ("Likely bosses (%d)"):format(#raid.bosses) }
+	rows[#rows + 1] = { header = (L["Likely bosses (%d)"]):format(#raid.bosses) }
 	for _, b in ipairs(raid.bosses) do rows[#rows + 1] = { boss = b } end
-	for _, section in ipairs({ { "Useful consumables", raid.consumables }, { "Useful equipment", raid.equipment } }) do
+	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Useful equipment"], raid.equipment } }) do
 		rows[#rows + 1] = { header = section[1] }
 		for _, e in ipairs(section[2]) do
 			rows[#rows + 1] = { e = e, owners = #Owners(e, owned), crafters = #Crafters(e, index, self.onlineOnly) }
@@ -369,8 +380,8 @@ function Prep:RefreshDetail()
 	local rows = {}
 	if not e then
 		d.icon:SetTexture("Interface\\Icons\\INV_Misc_Book_09")
-		d.title:SetText(raid.name)
-		d.sub:SetText(("%d players  ·  %s"):format(raid.size, raid.biome))
+		d.title:SetText(RaidName(raid))
+		d.sub:SetText((L["%d players  ·  %s"]):format(raid.size, L[raid.biome]))
 		d.head:SetScript("OnEnter", nil)
 		local a
 		for _, att in ipairs(ns.ATTUNEMENTS) do if att.key == raid.attune then a = att end end
@@ -385,34 +396,34 @@ function Prep:RefreshDetail()
 					table.insert(not c and unknown or has and attuned or missing, info.name)
 				end
 			end
-			rows[#rows + 1] = { header = ("%s attunement"):format(a.short) }
-			rows[#rows + 1] = { text = ("%d attuned, %d not attuned, %d unknown (max level)"):format(#attuned, #missing, #unknown) }
+			rows[#rows + 1] = { header = (L["%s attunement"]):format(a.short) }
+			rows[#rows + 1] = { text = (L["%d attuned, %d not attuned, %d unknown (max level)"]):format(#attuned, #missing, #unknown) }
 			if #missing > 0 then
-				rows[#rows + 1] = { header = ("Not attuned (%d)"):format(#missing) }
+				rows[#rows + 1] = { header = (L["Not attuned (%d)"]):format(#missing) }
 				table.sort(missing, ByOnlineThenName)
 				for _, name in ipairs(missing) do rows[#rows + 1] = { text = ns.ColoredName(name, true) } end
 			end
 		end
-		rows[#rows + 1] = { header = "How to use" }
-		rows[#rows + 1] = { text = "Click a consumable or item to see who" }
-		rows[#rows + 1] = { text = "has it and who can craft it." }
+		rows[#rows + 1] = { header = L["How to use"] }
+		rows[#rows + 1] = { text = L["Click a consumable or item to see who"] }
+		rows[#rows + 1] = { text = L["has it and who can craft it."] }
 	else
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))
-		d.sub:SetText(e.note or "")
+		d.sub:SetText(e.note and L[e.note] or "")
 		d.head:SetScript("OnEnter", function(h) ItemTooltip(h, e) end)
 		local owners = Owners(e, self.owned)
 		table.sort(owners, ByOnlineThenName)
-		rows[#rows + 1] = { header = ("Have it (%d)"):format(#owners) }
-		if #owners == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode("Nobody (that has the addon).") } end
+		rows[#rows + 1] = { header = (L["Have it (%d)"]):format(#owners) }
+		if #owners == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody (that has the addon)."]) } end
 		for _, o in ipairs(owners) do
 			rows[#rows + 1] = { text = ns.ColoredName(o[1], true) .. (o[2] > 1 and HIGHLIGHT_FONT_COLOR:WrapTextInColorCode("  x" .. o[2]) or "") }
 		end
 		if e.r then
 			local crafters = Crafters(e, self.index, self.onlineOnly)
 			table.sort(crafters, ByOnlineThenName)
-			rows[#rows + 1] = { header = ("Can craft (%d)"):format(#crafters) }
-			if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode("Nobody in the guild yet.") } end
+			rows[#rows + 1] = { header = (L["Can craft (%d)"]):format(#crafters) }
+			if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody in the guild yet."]) } end
 			for _, name in ipairs(crafters) do
 				local known = {}
 				for _, id in ipairs(e.r) do
@@ -425,7 +436,7 @@ function Prep:RefreshDetail()
 			end
 		end
 		rows[#rows + 1] = { header = "" }
-		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode("Click the entry again to go back.") }
+		rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Click the entry again to go back."]) }
 	end
 	for i, r in ipairs(rows) do r.idx = i end
 	d.box:SetList(rows)

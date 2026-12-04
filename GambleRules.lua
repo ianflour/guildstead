@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- Gambling game rules only (no WoW API, so the tests run them directly).
 -- Modelled on the rules MoneyFight uses for death rolls, plus the classic
@@ -23,7 +24,7 @@ R.MAX_PLAYERS = 20
 R.MAX_LOG = 40
 R.DEFAULT_START = 100
 
-local NAMES = { D = "Death Roll", X = "Cross Roll" }
+local NAMES = { D = L["Death Roll"], X = L["Cross Roll"] }
 function R.ModeName(mode) return NAMES[mode] or "?" end
 
 local function Whole(n)
@@ -35,13 +36,13 @@ end
 -- wager (never below 100). Cross roll: the wager IS the roll maximum (the most anyone
 -- can lose), so start = wager.
 function R.Validate(mode, wager, start)
-	if not NAMES[mode] then return nil, "Unknown game." end
+	if not NAMES[mode] then return nil, L["Unknown game."] end
 	wager = Whole(wager)
 	if not wager or wager < 1 or wager > R.MAX_WAGER then
-		return nil, "The stake must be a whole number of gold, 1 to " .. R.MAX_WAGER .. "."
+		return nil, L["The stake must be a whole number of gold, 1 to "] .. R.MAX_WAGER .. "."
 	end
 	if mode == R.CROSS then
-		if wager < 2 then return nil, "A cross roll needs a maximum of at least 2 gold." end
+		if wager < 2 then return nil, L["A cross roll needs a maximum of at least 2 gold."] end
 		return wager, wager
 	end
 	if start == nil or start == "" or start == 0 then
@@ -49,7 +50,7 @@ function R.Validate(mode, wager, start)
 	end
 	start = Whole(start)
 	if not start or start < 2 or start > R.MAX_ROLL then
-		return nil, "The start roll must be a whole number, 2 to " .. R.MAX_ROLL .. "."
+		return nil, L["The start roll must be a whole number, 2 to "] .. R.MAX_ROLL .. "."
 	end
 	return wager, start
 end
@@ -221,22 +222,22 @@ end
 function R.Status(g, short)
 	short = short or function(n) return n end
 	if g.state == "open" then
-		return ("Waiting for players (%d joined)"):format(#g.players)
+		return (L["Waiting for players (%d joined)"]):format(#g.players)
 	elseif g.state == "cancelled" then
-		return "Cancelled"
+		return L["Cancelled"]
 	elseif g.state == "done" then
 		local d = R.Debts(g)
 		if g.mode == R.CROSS and d[1] then
-			return ("%s wins: %s pays %dg"):format(short(g.winner), short(g.loser), g.amount)
+			return (L["%s wins: %s pays %dg"]):format(short(g.winner), short(g.loser), g.amount)
 		end
-		return ("%s wins %dg"):format(short(g.winner or "?"), #d * g.wager)
+		return (L["%s wins %dg"]):format(short(g.winner or "?"), #d * g.wager)
 	elseif g.mode == R.DEATH then
-		return ("%s rolls 1-%d"):format(short(g.turn or "?"), g.max)
+		return (L["%s rolls 1-%d"]):format(short(g.turn or "?"), g.max)
 	end
 	local waiting = 0
 	for p in pairs(g.pool) do if g.rolled[p] == nil then waiting = waiting + 1 end end
-	local what = g.phase == "high" and "Tie for the win" or g.phase == "low" and "Tie for last" or "Everyone"
-	return ("%s: roll 1-%d (%d to go)"):format(what, g.max, waiting)
+	local what = g.phase == "high" and L["Tie for the win"] or g.phase == "low" and L["Tie for last"] or L["Everyone"]
+	return (L["%s: roll 1-%d (%d to go)"]):format(what, g.max, waiting)
 end
 
 ---------------------------------------------------------------------------

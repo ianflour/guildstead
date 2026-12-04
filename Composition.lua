@@ -1,5 +1,6 @@
 local _, ns = ...
 local W = ns.W
+local L = ns.L
 
 -- Classes & Roles tab: how the guild is spread over classes and roles. Classes and
 -- levels come from the guild roster (everyone); roles come from the Roster tab entries,
@@ -9,17 +10,17 @@ ns.Pages = ns.Pages or {}
 ns.Pages.Comp = Comp
 
 local ROLE_ORDER = { "TANK", "HEALER", "DAMAGER", "" }
-local ROLE_TITLE = { TANK = "Tanks", HEALER = "Healers", DAMAGER = "Damage", [""] = "No role set" }
+local ROLE_TITLE = { TANK = L["Tanks"], HEALER = L["Healers"], DAMAGER = L["Damage"], [""] = L["No role set"] }
 
 local COLS = {
 	{ key = "class", label = CLASS or "Class", width = 128 },
-	{ key = "total", label = "Members", width = 56, justify = "CENTER" },
-	{ key = "online", label = "Online", width = 48, justify = "CENTER" },
-	{ key = "max", label = "Max lvl", width = 50, justify = "CENTER" },
-	{ key = "TANK", label = "Tank", width = 38, justify = "CENTER" },
-	{ key = "HEALER", label = "Heal", width = 38, justify = "CENTER" },
+	{ key = "total", label = L["Members"], width = 56, justify = "CENTER" },
+	{ key = "online", label = L["Online"], width = 48, justify = "CENTER" },
+	{ key = "max", label = L["Max lvl"], width = 50, justify = "CENTER" },
+	{ key = "TANK", label = L["Tank"], width = 38, justify = "CENTER" },
+	{ key = "HEALER", label = L["Heal"], width = 38, justify = "CENTER" },
 	{ key = "DAMAGER", label = "DPS", width = 38, justify = "CENTER" },
-	{ key = "none", label = "No role", width = 44, justify = "CENTER" },
+	{ key = "none", label = L["No role"], width = 44, justify = "CENTER" },
 }
 
 local BAR_WIDTH = W.ColumnsWidth(COLS) - 2 -- share bar at 100%: under every column
@@ -61,7 +62,7 @@ function Comp:Build(page)
 	self.page = page
 
 	local x = 8
-	for _, def in ipairs({ { "online", "Online only" }, { "maxLevel", "Max level only" }, { "mains", "Mains only" } }) do
+	for _, def in ipairs({ { "online", L["Online only"] }, { "maxLevel", L["Max level only"] }, { "mains", L["Mains only"] } }) do
 		local cb = W.Checkbox(page, def[2], function(b)
 			self.filters[def[1]] = b:GetChecked()
 			self:Refresh()
@@ -183,15 +184,15 @@ function Comp:Refresh()
 	for i, cl in ipairs(list) do cl.idx, cl.biggest = i, biggest end
 	self.box:SetList(list)
 
-	self.summary:SetText(("%d members:  %s %d   %s %d   %s %d   %s"):format(#members,
+	self.summary:SetText((L["%d members:  %s %d   %s %d   %s %d   %s"]):format(#members,
 		ns.RoleIcon("TANK"), roles.TANK, ns.RoleIcon("HEALER"), roles.HEALER, ns.RoleIcon("DAMAGER"), roles.DAMAGER,
-		GRAY_FONT_COLOR:WrapTextInColorCode(roles[""] .. " without a role")))
+		GRAY_FONT_COLOR:WrapTextInColorCode(roles[""] .. L[" without a role"])))
 
 	-- Right panel: members grouped by role (all classes, or the selected one).
 	local d = self.detail
 	if self.selected and not byClass[self.selected] then self.selected = nil end
-	d.title:SetText(self.selected and ClassName(self.selected) or "All classes")
-	d.hint:SetText(self.selected and "Click the class again to show everyone." or "Click a class to see only its members.")
+	d.title:SetText(self.selected and ClassName(self.selected) or L["All classes"])
+	d.hint:SetText(self.selected and L["Click the class again to show everyone."] or L["Click a class to see only its members."])
 	local rows = {}
 	for _, role in ipairs(ROLE_ORDER) do
 		local group = {}

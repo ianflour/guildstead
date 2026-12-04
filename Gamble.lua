@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 local W = ns.W
 local Rules = ns.GambleRules
 
@@ -84,14 +85,14 @@ local function Chat(text)
 end
 
 local function StakeText(g)
-	if g.mode == Rules.CROSS then return ("up to %dg"):format(g.wager) end
+	if g.mode == Rules.CROSS then return (L["up to %dg"]):format(g.wager) end
 	return ("%dg"):format(g.wager)
 end
 
 function G.Open(mode, wager, start, chat)
-	if not ns.g then return nil, "Not in the guild." end
+	if not ns.g then return nil, L["Not in the guild."] end
 	local me = ns.Me()
-	if G.ActiveGameOf(me) then return nil, "You are already in a game." end
+	if G.ActiveGameOf(me) then return nil, L["You are already in a game."] end
 	local w, s = Rules.Validate(mode, wager, start)
 	if not w then return nil, s end
 	counter = counter + 1
@@ -101,8 +102,8 @@ function G.Open(mode, wager, start, chat)
 	G.games[id] = g
 	Broadcast(g)
 	if g.chat then
-		Chat(("%s opened a %s: %s%s. Join in the %s window (/iemon)."):format(Short(me), Rules.ModeName(mode), StakeText(g),
-			mode == Rules.DEATH and (", start 1-" .. s) or "", ns.NAME))
+		Chat((L["%s opened a %s: %s%s. Join in the %s window (/iemon)."]):format(Short(me), Rules.ModeName(mode), StakeText(g),
+			mode == Rules.DEATH and (L[", start 1-"] .. s) or "", ns.NAME))
 	end
 	return g
 end
@@ -110,7 +111,7 @@ end
 function G.Join(id)
 	local g = G.games[id]
 	if not g or g.state ~= "open" then return end
-	if G.ActiveGameOf(ns.Me(), id) then ns.Print("You are already in another game."); return end
+	if G.ActiveGameOf(ns.Me(), id) then ns.Print(L["You are already in another game."]); return end
 	ns.Comm.Send("GUILD", { "G", "J", id })
 end
 
@@ -126,7 +127,7 @@ function G.Start(id)
 	if g.chat then
 		local names = {}
 		for _, p in ipairs(g.players) do names[#names + 1] = Short(p) end
-		Chat(("%s started (%s): %s. %s"):format(Rules.ModeName(g.mode), StakeText(g), table.concat(names, ", "),
+		Chat((L["%s started (%s): %s. %s"]):format(Rules.ModeName(g.mode), StakeText(g), table.concat(names, ", "),
 			Rules.Status(g, Short)))
 	end
 end
@@ -135,7 +136,7 @@ function G.Cancel(id)
 	local g = G.games[id]
 	if g and g.host == ns.Me() and Rules.Cancel(g) then
 		Broadcast(g)
-		if g.chat then Chat(Rules.ModeName(g.mode) .. " cancelled.") end
+		if g.chat then Chat(Rules.ModeName(g.mode) .. L[" cancelled."]) end
 	end
 end
 
@@ -143,7 +144,7 @@ end
 function G.Roll()
 	local g = G.ActiveGameOf(ns.Me())
 	local max = g and Rules.CanRoll(g, ns.Me())
-	if not max then ns.Print("It isn't your turn to roll."); return end
+	if not max then ns.Print(L["It isn't your turn to roll."]); return end
 	RandomRoll(1, max)
 end
 
@@ -166,7 +167,7 @@ local function HostRoll(g, name, roll, lo, hi, seen)
 			local e = g.log[i]
 			if e[1] == name and not e[4] and e[3] == hi then
 				if e[2] == roll then e[4] = true; Broadcast(g); return end
-				ns.Print(("|cffff7f3fWarning:|r %s reported a roll of %d, but the roll line says %d."):format(Short(name), e[2], roll))
+				ns.Print((L["|cffff7f3fWarning:|r %s reported a roll of %d, but the roll line says %d."]):format(Short(name), e[2], roll))
 				return
 			end
 			if e[1] == name then break end
@@ -179,7 +180,7 @@ local function HostRoll(g, name, roll, lo, hi, seen)
 		RecordDebts(g)
 		if g.chat then Chat(Rules.Status(g, Short) .. ".") end
 	elseif result == "out" and g.chat then
-		Chat(("%s rolled a 1 and is out. %s"):format(Short(name), Rules.Status(g, Short)))
+		Chat((L["%s rolled a 1 and is out. %s"]):format(Short(name), Rules.Status(g, Short)))
 	end
 end
 
@@ -219,13 +220,13 @@ function G.OnMessage(sender, r)
 		g.seen = GetTime()
 		G.games[g.id] = g
 		if not cur and g.state == "open" and ns.db.gambleNotify ~= false then
-			ns.Print(("%s opened a %s (%s). Type /iemon and open Gambling to join."):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
+			ns.Print((L["%s opened a %s (%s). Type /iemon and open Gambling to join."]):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
 		end
 		-- Nudge me when it becomes my turn.
 		local mine = Rules.CanRoll(g, me)
 		if mine and not (cur and Rules.CanRoll(cur, me)) then
 			if SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK) end
-			ns.Print(("Your turn in the %s: roll 1-%d (button in the Gambling tab, or /iemon roll)."):format(Rules.ModeName(g.mode), mine))
+			ns.Print((L["Your turn in the %s: roll 1-%d (button in the Gambling tab, or /iemon roll)."]):format(Rules.ModeName(g.mode), mine))
 		end
 		Changed()
 		return
@@ -312,33 +313,33 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local GAME_COLS = {
-	{ key = "game", label = "Game", width = 150 },
-	{ key = "host", label = "Host", width = 116 },
-	{ key = "players", label = "Players", width = 56, justify = "CENTER" },
-	{ key = "status", label = "Status", width = 120 },
+	{ key = "game", label = L["Game"], width = 150 },
+	{ key = "host", label = L["Host"], width = 116 },
+	{ key = "players", label = L["Players"], width = 56, justify = "CENTER" },
+	{ key = "status", label = L["Status"], width = 120 },
 }
 local DEBT_COLS = {
-	{ key = "from", label = "Owes", width = 112 },
-	{ key = "to", label = "To", width = 112 },
-	{ key = "gold", label = "Gold", width = 64, justify = "RIGHT" },
-	{ key = "when", label = "Date", width = 70, justify = "CENTER" },
-	{ key = "paid", label = "Status", width = 74, justify = "CENTER" },
+	{ key = "from", label = L["Owes"], width = 112 },
+	{ key = "to", label = L["To"], width = 112 },
+	{ key = "gold", label = L["Gold"], width = 64, justify = "RIGHT" },
+	{ key = "when", label = L["Date"], width = 70, justify = "CENTER" },
+	{ key = "paid", label = L["Status"], width = 74, justify = "CENTER" },
 }
 local BOARD_COLS = {
 	{ key = "rank", label = "#", width = 30, justify = "CENTER" },
 	{ key = "short", label = NAME or "Name", width = 160 },
-	{ key = "games", label = "Games", width = 60, justify = "CENTER" },
-	{ key = "won", label = "Won", width = 70, justify = "RIGHT" },
-	{ key = "lost", label = "Lost", width = 70, justify = "RIGHT" },
-	{ key = "net", label = "Net", width = 56, justify = "RIGHT" },
+	{ key = "games", label = L["Games"], width = 60, justify = "CENTER" },
+	{ key = "won", label = L["Won"], width = 70, justify = "RIGHT" },
+	{ key = "lost", label = L["Lost"], width = 70, justify = "RIGHT" },
+	{ key = "net", label = L["Net"], width = 56, justify = "RIGHT" },
 }
 
 local RULES = {
-	D = "Players roll in turn: the first rolls 1-start, everyone after rolls 1-(previous roll). "
-		.. "Rolling a 1 knocks you out and the next player starts over from the start number. "
-		.. "The last player left wins the stake from everyone who was knocked out.",
-	X = "Everyone rolls 1-stake once. The lowest roller pays the highest roller the difference in gold. "
-		.. "Ties for highest or lowest roll again among themselves.",
+	D = L["Players roll in turn: the first rolls 1-start, everyone after rolls 1-(previous roll). "]
+		.. L["Rolling a 1 knocks you out and the next player starts over from the start number. "]
+		.. L["The last player left wins the stake from everyone who was knocked out."],
+	X = L["Everyone rolls 1-stake once. The lowest roller pays the highest roller the difference in gold. "]
+		.. L["Ties for highest or lowest roll again among themselves."],
 }
 
 local function Gold(n) return ("%dg"):format(n) end
@@ -357,18 +358,18 @@ function G:Build(page)
 	view:SetupMenu(function(_, root)
 		local function Is(v) return self.view == v end
 		local function Set(v) self.view = v; self.selected = nil; self:Refresh() end
-		root:CreateRadio("Games", Is, Set, "games")
-		root:CreateRadio("Who owes whom", Is, Set, "debts")
-		root:CreateRadio("Leaderboard", Is, Set, "board")
+		root:CreateRadio(L["Games"], Is, Set, "games")
+		root:CreateRadio(L["Who owes whom"], Is, Set, "debts")
+		root:CreateRadio(L["Leaderboard"], Is, Set, "board")
 	end)
 
-	self.mineOnly = W.Checkbox(page, "Only mine", function(cb)
+	self.mineOnly = W.Checkbox(page, L["Only mine"], function(cb)
 		self.onlyMine = cb:GetChecked()
 		self:Refresh()
 	end)
 	self.mineOnly:SetPoint("LEFT", view, "RIGHT", 10, 0)
 
-	self.newButton = W.Button(page, "New game", 110)
+	self.newButton = W.Button(page, L["New game"], 110)
 	self.newButton:SetPoint("LEFT", view, "RIGHT", 120, 0)
 	self.newButton:SetScript("OnClick", function() self.selected = nil; self.view = "games"; self:Refresh() end)
 
@@ -380,7 +381,7 @@ function G:Build(page)
 	self.boardList = W.ColumnList(page, BOARD_COLS, function(key) W.ToggleSort(self.sort, key); self:Refresh() end,
 		20, function(row, data) self:InitBoardRow(row, data) end)
 
-	self.hint = W.Label(page, "The addon never moves gold: pay by trade or mail; the winner marks it paid.", "GameFontDisableSmall")
+	self.hint = W.Label(page, L["The addon never moves gold: pay by trade or mail; the winner marks it paid."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
 
 	local d = W.DetailInset(page, self.gameList)
@@ -395,7 +396,7 @@ function G:BuildForm(d)
 	local f = CreateFrame("Frame", nil, d)
 	f:SetAllPoints()
 	d.form = f
-	f.title = W.Label(f, "New game", "GameFontNormalLarge")
+	f.title = W.Label(f, L["New game"], "GameFontNormalLarge")
 	f.title:SetPoint("TOPLEFT", 14, -14)
 
 	local mode = W.Dropdown(f, 150)
@@ -414,14 +415,14 @@ function G:BuildForm(d)
 	f.stake:SetPoint("TOPLEFT", 150, -76)
 	f.stake:SetText("10")
 
-	f.startLabel = W.Label(f, "Start roll (empty: stake, min 100)", "GameFontHighlightSmall")
+	f.startLabel = W.Label(f, L["Start roll (empty: stake, min 100)"], "GameFontHighlightSmall")
 	f.startLabel:SetPoint("TOPLEFT", 16, -110)
 	f.startLabel:SetWidth(130)
 	f.start = W.EditBox(f, 90, 7)
 	f.start:SetNumeric(true)
 	f.start:SetPoint("TOPLEFT", 150, -104)
 
-	f.chat = W.Checkbox(f, "Announce in guild chat", function() end)
+	f.chat = W.Checkbox(f, L["Announce in guild chat"], function() end)
 	f.chat:SetPoint("TOPLEFT", 12, -132)
 
 	f.rules = W.Label(f, "", "GameFontHighlightSmall")
@@ -433,7 +434,7 @@ function G:BuildForm(d)
 	f.error:SetPoint("BOTTOMLEFT", 16, 40)
 	f.error:SetPoint("RIGHT", -14, 0)
 
-	f.open = W.Button(f, "Open game", 140)
+	f.open = W.Button(f, L["Open game"], 140)
 	f.open:SetPoint("BOTTOMLEFT", 12, 10)
 	f.open:SetScript("OnClick", function()
 		local start = self.newMode == Rules.DEATH and tonumber(f.start:GetText()) or nil
@@ -461,23 +462,23 @@ function G:BuildGame(d)
 	v.players:SetPoint("RIGHT", -26, 0)
 	v.players:SetHeight(18 * 8)
 
-	local logTitle = W.Label(v, "Rolls", "GameFontNormal")
+	local logTitle = W.Label(v, L["Rolls"], "GameFontNormal")
 	logTitle:SetPoint("TOPLEFT", 14, -230)
 	v.log = W.ScrollList(v, 16, function(row, data) self:InitLogRow(row, data) end)
 	v.log:SetPoint("TOPLEFT", 8, -248)
 	v.log:SetPoint("BOTTOMRIGHT", -26, 66)
 
-	v.roll = W.Button(v, "Roll", 138)
+	v.roll = W.Button(v, L["Roll"], 138)
 	v.roll:SetPoint("BOTTOMLEFT", 10, 36)
 	v.roll:SetScript("OnClick", function() G.Roll() end)
-	v.join = W.Button(v, "Join", 138)
+	v.join = W.Button(v, L["Join"], 138)
 	v.join:SetPoint("LEFT", v.roll, "RIGHT", 6, 0)
 	v.join:SetScript("OnClick", function()
 		local g = G.games[self.selected or ""]
 		if not g then return end
 		if Rules.Seat(g, ns.Me()) then G.Leave(g.id) else G.Join(g.id) end
 	end)
-	v.start = W.Button(v, "Start", 138)
+	v.start = W.Button(v, L["Start"], 138)
 	v.start:SetPoint("BOTTOMLEFT", 10, 10)
 	v.start:SetScript("OnClick", function() G.Start(self.selected) end)
 	v.cancel = W.Button(v, CANCEL or "Cancel", 138)
@@ -496,7 +497,7 @@ function G:BuildDebt(d)
 	v.text:SetPoint("TOPLEFT", v.title, "BOTTOMLEFT", 0, -10)
 	v.text:SetPoint("RIGHT", -14, 0)
 	v.text:SetSpacing(4)
-	v.paid = W.Button(v, "Mark as paid", 140)
+	v.paid = W.Button(v, L["Mark as paid"], 140)
 	v.paid:SetPoint("BOTTOMLEFT", 10, 10)
 	v.paid:SetScript("OnClick", function() G.MarkPaid(self.selected) end)
 end
@@ -524,7 +525,7 @@ function G:InitDebtRow(row, data)
 	f.to:SetText(ns.ColoredName(d.to))
 	f.gold:SetText(Gold(d.gold))
 	f.when:SetText(date("%d %b", d.t))
-	f.paid:SetText(d.paid and GRAY_FONT_COLOR:WrapTextInColorCode("Paid") or NORMAL_FONT_COLOR:WrapTextInColorCode("Open"))
+	f.paid:SetText(d.paid and GRAY_FONT_COLOR:WrapTextInColorCode(L["Paid"]) or NORMAL_FONT_COLOR:WrapTextInColorCode(L["Open"]))
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(self.selected == data.key)
 	row:SetScript("OnClick", function()
@@ -570,24 +571,24 @@ function G:InitLogRow(row, data)
 	end
 	row.Selected:Hide()
 	local e = data.e
-	row.text:SetText(("%s rolls |cffffffff%d|r (1-%d)%s"):format(ns.ColoredName(e[1]), e[2], e[3],
-		e[4] and "" or GRAY_FONT_COLOR:WrapTextInColorCode("  reported")))
+	row.text:SetText((L["%s rolls |cffffffff%d|r (1-%d)%s"]):format(ns.ColoredName(e[1]), e[2], e[3],
+		e[4] and "" or GRAY_FONT_COLOR:WrapTextInColorCode(L["  reported"])))
 	row.Stripe:SetShown(data.idx % 2 == 0)
 end
 
 -- What each seated player is doing, for the game panel.
 local function PlayerText(g, p)
-	if g.winner == p then return GREEN_FONT_COLOR:WrapTextInColorCode("Winner") end
-	if g.loser == p then return RED_FONT_COLOR:WrapTextInColorCode(("Pays %dg"):format(g.amount or 0)) end
-	if g.state == "open" then return p == g.host and "Host" or "" end
+	if g.winner == p then return GREEN_FONT_COLOR:WrapTextInColorCode(L["Winner"]) end
+	if g.loser == p then return RED_FONT_COLOR:WrapTextInColorCode((L["Pays %dg"]):format(g.amount or 0)) end
+	if g.state == "open" then return p == g.host and L["Host"] or "" end
 	if g.mode == Rules.DEATH then
-		if g.alive[p] == false then return GRAY_FONT_COLOR:WrapTextInColorCode("Out") end
-		if g.turn == p then return NORMAL_FONT_COLOR:WrapTextInColorCode("Rolling 1-" .. g.max) end
+		if g.alive[p] == false then return GRAY_FONT_COLOR:WrapTextInColorCode(L["Out"]) end
+		if g.turn == p then return NORMAL_FONT_COLOR:WrapTextInColorCode(L["Rolling 1-"] .. g.max) end
 		return ""
 	end
 	local r = g.rolled[p]
 	if g.pool[p] then
-		return r and tostring(r) or NORMAL_FONT_COLOR:WrapTextInColorCode("To roll")
+		return r and tostring(r) or NORMAL_FONT_COLOR:WrapTextInColorCode(L["To roll"])
 	end
 	return r and GRAY_FONT_COLOR:WrapTextInColorCode(tostring(r)) or ""
 end
@@ -595,7 +596,7 @@ end
 function G:ShowGame(g)
 	local v, me = self.detail.game, ns.Me()
 	v.title:SetText(("%s, %s"):format(Rules.ModeName(g.mode), StakeText(g)))
-	v.sub:SetText(("Host: %s%s"):format(ns.ColoredName(g.host), g.mode == Rules.DEATH and ("   Start: 1-" .. g.start) or ""))
+	v.sub:SetText((L["Host: %s%s"]):format(ns.ColoredName(g.host), g.mode == Rules.DEATH and (L["   Start: 1-"] .. g.start) or ""))
 	v.status:SetText(Rules.Status(g, Short))
 	local players = {}
 	for i, p in ipairs(g.players) do players[i] = { idx = i, name = p, text = PlayerText(g, p) } end
@@ -606,9 +607,9 @@ function G:ShowGame(g)
 
 	local seated, host = Rules.Seat(g, me) ~= nil, g.host == me
 	local canRoll = Rules.CanRoll(g, me)
-	v.roll:SetText(canRoll and ("Roll 1-" .. canRoll) or "Roll")
+	v.roll:SetText(canRoll and (L["Roll 1-"] .. canRoll) or L["Roll"])
 	v.roll:SetEnabled(canRoll ~= nil)
-	v.join:SetText(seated and "Leave" or "Join")
+	v.join:SetText(seated and L["Leave"] or L["Join"])
 	v.join:SetEnabled(g.state == "open" and not host and (seated or not G.ActiveGameOf(me)))
 	v.start:SetEnabled(host and g.state == "open" and #g.players >= 2)
 	v.cancel:SetEnabled(host and (g.state == "open" or g.state == "active"))
@@ -616,10 +617,10 @@ end
 
 function G:ShowDebt(key, d)
 	local v = self.detail.debt
-	v.title:SetText(("%s owes %s"):format(Short(d.from), Gold(d.gold)))
-	v.text:SetText(("To: %s\n%s hosted by %s on %s\n%s"):format(ns.ColoredName(d.to), Rules.ModeName(d.mode),
+	v.title:SetText((L["%s owes %s"]):format(Short(d.from), Gold(d.gold)))
+	v.text:SetText((L["To: %s\n%s hosted by %s on %s\n%s"]):format(ns.ColoredName(d.to), Rules.ModeName(d.mode),
 		Short(d.host), date("%d %b %Y %H:%M", d.t),
-		d.paid and GRAY_FONT_COLOR:WrapTextInColorCode("Paid (marked by " .. Short(d.by) .. ")") or "Not paid yet"))
+		d.paid and GRAY_FONT_COLOR:WrapTextInColorCode(L["Paid (marked by "] .. Short(d.by) .. ")") or L["Not paid yet"]))
 	v.paid:SetShown(G.CanMarkPaid(d))
 end
 
@@ -633,7 +634,7 @@ function G:Refresh()
 
 	local list, by = G.Standings()
 	local mine = by[me]
-	self.summary:SetText(mine and ("You owe %s, you are owed %s"):format(Gold(mine.owes), Gold(mine.owed)) or "")
+	self.summary:SetText(mine and (L["You owe %s, you are owed %s"]):format(Gold(mine.owes), Gold(mine.owed)) or "")
 
 	local d = self.detail
 	d.form:Hide(); d.game:Hide(); d.debt:Hide()
@@ -658,7 +659,7 @@ function G:Refresh()
 			self.selected = nil
 			d.form:Show()
 			local f = d.form
-			f.stakeLabel:SetText(self.newMode == Rules.CROSS and "Maximum roll (gold)" or "Stake (gold)")
+			f.stakeLabel:SetText(self.newMode == Rules.CROSS and L["Maximum roll (gold)"] or L["Stake (gold)"])
 			f.startLabel:SetShown(self.newMode == Rules.DEATH)
 			f.start:SetShown(self.newMode == Rules.DEATH)
 			f.rules:SetText(RULES[self.newMode])

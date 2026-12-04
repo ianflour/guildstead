@@ -1,10 +1,11 @@
 local ADDON, ns = ...
+local L = ns.L
 
 ns.NAME = "Iemon Crew"
 ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
 
 BINDING_HEADER_IEMONCREW = ns.NAME
-BINDING_NAME_IEMONCREW_TOGGLE = "Toggle Iemon Crew"
+BINDING_NAME_IEMONCREW_TOGGLE = L["Toggle Iemon Crew"]
 
 local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true }
 
@@ -30,6 +31,24 @@ end
 ---------------------------------------------------------------------------
 -- Utilities
 ---------------------------------------------------------------------------
+-- Names by ID, in the client's language, straight from the game. Not cached yet: asks
+-- the game to load it (the next refresh shows it) and returns nil, so callers fall back.
+function ns.ItemName(id)
+	if not (id and C_Item) then return nil end
+	local n = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
+	if type(n) == "string" and n ~= "" then return n end
+	if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+	return nil
+end
+
+function ns.QuestName(id)
+	if not (id and C_QuestLog) then return nil end
+	local n = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id)
+	if type(n) == "string" and n ~= "" and not (issecretvalue and issecretvalue(n)) then return n end
+	if C_QuestLog.RequestLoadQuestByID then pcall(C_QuestLog.RequestLoadQuestByID, id) end
+	return nil
+end
+
 function ns.Print(msg)
 	DEFAULT_CHAT_FRAME:AddMessage(NORMAL_FONT_COLOR:WrapTextInColorCode(ns.NAME .. ":") .. " " .. msg)
 end
@@ -479,19 +498,19 @@ SlashCmdList.IEMONCREW = function(msg)
 	if msg == "" then
 		ns.UI:Toggle()
 	elseif msg == "sync" then
-		if ns.g then ns.Comm.RequestSync(true); ns.Print("Comparing data with online guild members.") end
+		if ns.g then ns.Comm.RequestSync(true); ns.Print(L["Comparing data with online guild members."]) end
 	elseif msg == "options" or msg == "config" then
 		ns.OpenOptions()
 	elseif msg == "minimap" then
 		local show = not ns.MinimapButton.IsShown()
 		ns.MinimapButton.SetShown(show)
-		ns.Print(show and "Minimap button shown." or "Minimap button hidden. /iemon minimap brings it back.")
+		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /iemon minimap brings it back."])
 	elseif msg == "tabard" then
 		ns.UI:TabardSnapshot()
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	else
-		ns.Print("/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon options: settings.")
+		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon options: settings."])
 	end
 end
 
@@ -504,8 +523,8 @@ end
 function IemonCrew_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
 	GameTooltip:SetText(ns.NAME)
-	GameTooltip:AddLine("Left-click to open", 1, 1, 1)
-	GameTooltip:AddLine("Right-click for settings", 1, 1, 1)
+	GameTooltip:AddLine(L["Left-click to open"], 1, 1, 1)
+	GameTooltip:AddLine(L["Right-click for settings"], 1, 1, 1)
 	GameTooltip:Show()
 end
 

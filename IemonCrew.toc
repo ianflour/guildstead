@@ -1,6 +1,7 @@
 ## Interface: 16001
 ## Title: Iemon Crew
 ## Notes: Guild roster notes, mains/alts, specs, professions and raid recipes, attunements, raid prep, polls and raid sign-ups, and guild death rolls for the Iemon Crew.
+## Notes-deDE: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und Raidrezepte, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen sowie Death Rolls für die Iemon Crew.
 ## Author: Iemon Crew
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
@@ -20,6 +21,7 @@
 
 embeds.xml
 Templates.xml
+Locale.lua
 Core.lua
 Comm.lua
 ForeverDB.lua

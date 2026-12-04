@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- Minimap button through LibDataBroker-1.1 + LibDBIcon-1.0, the standard way: it is a
 -- regular LibDBIcon button ("LibDBIcon10_IemonCrew"), so minimap/button addons such as
@@ -24,7 +25,7 @@ local function TooltipLines(tt)
 	if ns.g then
 		local online = 0
 		for _, info in ipairs(ns.rosterList) do if info.online then online = online + 1 end end
-		tt:AddLine(("Online: %d / %d"):format(online, #ns.rosterList), 1, 1, 1)
+		tt:AddLine((L["Online: %d / %d"]):format(online, #ns.rosterList), 1, 1, 1)
 		local open, todo, me = 0, 0, ns.Me()
 		for id, p in pairs(ns.g.polls) do
 			if not ns.PollEnded(p) then
@@ -33,16 +34,16 @@ local function TooltipLines(tt)
 				if not (v and #v.c > 0) then todo = todo + 1 end
 			end
 		end
-		if open > 0 then tt:AddLine(("Open polls: %d (%d not answered)"):format(open, todo), 1, 1, 1) end
+		if open > 0 then tt:AddLine((L["Open polls: %d (%d not answered)"]):format(open, todo), 1, 1, 1) end
 		local games = 0
 		for _, g in pairs(ns.Gamble and ns.Gamble.games or {}) do
 			if g.state == "open" or g.state == "active" then games = games + 1 end
 		end
-		if games > 0 then tt:AddLine(("Gambling games running: %d"):format(games), 1, 1, 1) end
+		if games > 0 then tt:AddLine((L["Gambling games running: %d"]):format(games), 1, 1, 1) end
 	end
 	tt:AddLine(" ")
-	tt:AddLine("|cffffd200Left-click|r to open", 0.8, 0.8, 0.8)
-	tt:AddLine("|cffffd200Right-click|r for settings", 0.8, 0.8, 0.8)
+	tt:AddLine(L["|cffffd200Left-click|r to open"], 0.8, 0.8, 0.8)
+	tt:AddLine(L["|cffffd200Right-click|r for settings"], 0.8, 0.8, 0.8)
 end
 
 function MB.Init()
