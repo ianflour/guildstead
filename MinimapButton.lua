@@ -10,7 +10,8 @@ local MB = {}
 ns.MinimapButton = MB
 
 local NAME = "IemonCrew"
-local ICON = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend"
+-- The guild tabard (round portrait), made by tools/tabard_images.ps1 from media/tabard-round.png.
+local ICON = "Interface\\AddOns\\IemonCrew\\Textures\\Minimap"
 
 local function Libs()
 	if not LibStub then return end
