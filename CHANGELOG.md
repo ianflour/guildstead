@@ -1,5 +1,14 @@
 # Iemon Crew
 
+## 1.5.0
+
+- **Polls:** raid sign-ups have an **Invite** button. It invites everyone who answered "Coming" and is online, tanks first, then healers, then damage.
+  - Shift-click also invites "Late / maybe".
+  - A party only holds five, so the first invites go out at once. As soon as someone joins, the party becomes a raid and the rest are invited.
+  - Members who are offline or already in your group are skipped; the offline ones are listed in chat.
+  - The button shows how many it will invite. Hover it to see the counts.
+  - Only the group leader, or a raid assistant, can invite.
+
 ## 1.4.1
 
 - **Characters:** the attunement column now shows one light per tracked attunement: green = done, yellow = in progress, red = not started.

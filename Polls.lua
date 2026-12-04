@@ -148,6 +148,132 @@ function Polls.RoleOf(name)
 	return role
 end
 
+---------------------------------------------------------------------------
+-- Invite from a raid sign-up: everyone who answered "Coming" (shift-click:
+-- also "Late / maybe") who is online, not you and not already in your group.
+-- Tanks first, then healers, then damage. A party holds five (pending invites
+-- count), so the first invites go out at once; as soon as someone has joined,
+-- the party is turned into a raid and the rest are invited.
+---------------------------------------------------------------------------
+local INVITE_WAIT = 120 -- seconds to wait for the raid to form before giving up
+local PENDING_TTL = 65  -- an unanswered invite stops holding a party slot after this
+local ROLE_ORDER = { TANK = 1, HEALER = 2, DAMAGER = 3, [""] = 4 }
+local inv = { queue = {}, sent = {}, stop = 0 }
+Polls.invite = inv -- tests
+
+local function Api(ns_, name) return ns_ and ns_[name] or _G[name] end
+local function InGroup(name)
+	local short = ns.Short(name)
+	return (UnitInRaid and UnitInRaid(short) and true) or (UnitInParty and UnitInParty(short) and true) or false
+end
+local function GroupSize() return (IsInGroup and IsInGroup()) and (GetNumGroupMembers() or 1) or 1 end
+local function CanInvite()
+	if not (IsInGroup and IsInGroup()) then return true end
+	if UnitIsGroupLeader("player") then return true end
+	return (IsInRaid and IsInRaid() and UnitIsGroupAssistant and UnitIsGroupAssistant("player")) and true or false
+end
+
+-- invite, offline, inGroup: lists of full names.
+function Polls.InviteList(id, withMaybe)
+	local p = ns.g and ns.g.polls[id]
+	local list, offline, already = {}, {}, {}
+	if not (p and p.raid) then return list, offline, already end
+	local _, voters = Polls.Tally(id)
+	local me, seen = ns.Me(), {}
+	for i = 1, withMaybe and 2 or 1 do
+		for _, v in ipairs(voters[i] or {}) do
+			local name = v.name
+			if name ~= me and not seen[name] then
+				seen[name] = v.role or ""
+				local info = ns.roster[name]
+				if InGroup(name) then already[#already + 1] = name
+				elseif info and info.online then list[#list + 1] = name
+				else offline[#offline + 1] = name end
+			end
+		end
+	end
+	table.sort(list, function(a, b)
+		local ra, rb = ROLE_ORDER[seen[a]] or 4, ROLE_ORDER[seen[b]] or 4
+		if ra ~= rb then return ra < rb end
+		return ns.Short(a) < ns.Short(b)
+	end)
+	table.sort(offline, function(a, b) return ns.Short(a) < ns.Short(b) end)
+	return list, offline, already
+end
+
+local function ShortList(names)
+	local s = {}
+	for k, n in ipairs(names) do s[k] = ns.Short(n) end
+	return table.concat(s, ", ")
+end
+
+local function StopInviting()
+	wipe(inv.queue); wipe(inv.sent)
+	if inv.ticker then inv.ticker:Cancel(); inv.ticker = nil end
+end
+
+-- Sends what fits now; called on every group change and every two seconds.
+function Polls.InvitePump()
+	if #inv.queue == 0 then return StopInviting() end
+	local now = ns.Now()
+	if now > inv.stop then
+		ns.Print((L["Stopped inviting, the raid didn't form in time. Not invited: %s"]):format(ShortList(inv.queue)))
+		return StopInviting()
+	end
+	for name, t in pairs(inv.sent) do
+		if InGroup(name) or now - t > PENDING_TTL then inv.sent[name] = nil end
+	end
+	if not CanInvite() then return end
+	local raid = IsInRaid and IsInRaid()
+	if not raid and IsInGroup and IsInGroup() and UnitIsGroupLeader("player") and GroupSize() >= 2 then
+		local convert = Api(C_PartyInfo, "ConvertToRaid")
+		if convert then convert() end
+		return -- invite the rest once the group is a raid (next GROUP_ROSTER_UPDATE)
+	end
+	local pending = 0
+	for _ in pairs(inv.sent) do pending = pending + 1 end
+	local room = (raid and 40 or 5) - GroupSize() - pending
+	local send = Api(C_PartyInfo, "InviteUnit")
+	while room > 0 and #inv.queue > 0 and send do
+		local name = table.remove(inv.queue, 1)
+		if not InGroup(name) then
+			send(name)
+			inv.sent[name] = now
+			room = room - 1
+		end
+	end
+	if #inv.queue == 0 then StopInviting() end
+end
+
+-- Returns how many invites were queued.
+function Polls.Invite(id, withMaybe)
+	if not CanInvite() then
+		ns.Print(L["Only the group leader or a raid assistant can invite."])
+		return 0
+	end
+	local list, offline = Polls.InviteList(id, withMaybe)
+	if #offline > 0 then ns.Print((L["Signed up but offline: %s"]):format(ShortList(offline))) end
+	if #list == 0 then
+		ns.Print(L["Nobody to invite: everyone who signed up is offline or already in your group."])
+		return 0
+	end
+	ns.Print((L["Inviting %d: %s"]):format(#list, ShortList(list)))
+	StopInviting()
+	for k, n in ipairs(list) do inv.queue[k] = n end
+	inv.stop = ns.Now() + INVITE_WAIT
+	if not inv.frame then
+		inv.frame = CreateFrame("Frame")
+		inv.frame:RegisterEvent("GROUP_ROSTER_UPDATE")
+		inv.frame:SetScript("OnEvent", function()
+			Polls.InvitePump()
+			if ns.UI then ns.UI:MarkDirty() end -- the Invite button's count
+		end)
+	end
+	inv.ticker = C_Timer.NewTicker(2, Polls.InvitePump)
+	Polls.InvitePump()
+	return #list
+end
+
 local function Remaining(sec)
 	local floor = math.floor
 	if sec >= DAY then return ("%dd %dh"):format(floor(sec / DAY), floor(sec % DAY / 3600)) end
@@ -259,6 +385,26 @@ function Polls:BuildPoll(d)
 		self.selected = nil
 		self:Refresh()
 	end)
+
+	-- Raid sign-ups: invite who's coming (shift: also late / maybe).
+	v.invite = W.Button(v, L["Invite"], 120)
+	v.invite:SetPoint("BOTTOMRIGHT", -26, 10)
+	v.invite:SetScript("OnClick", function()
+		if self.selected then Polls.Invite(self.selected, IsShiftKeyDown()) end
+	end)
+	v.invite:SetScript("OnEnter", function(b)
+		local list, offline, already = Polls.InviteList(self.selected, IsShiftKeyDown())
+		GameTooltip:SetOwner(b, "ANCHOR_TOPRIGHT")
+		GameTooltip:SetText(L["Invite"], 1, 1, 1)
+		GameTooltip:AddLine(L["Invites everyone who answered 'Coming' and is online, tanks and healers first. The party becomes a raid by itself."], nil, nil, nil, true)
+		GameTooltip:AddLine(L["Shift-click: also 'Late / maybe'."], 0.6, 0.8, 1, true)
+		GameTooltip:AddLine(" ")
+		GameTooltip:AddDoubleLine(L["To invite"], #list, 1, 0.82, 0, 1, 1, 1)
+		GameTooltip:AddDoubleLine(L["Already in your group"], #already, 1, 0.82, 0, 1, 1, 1)
+		GameTooltip:AddDoubleLine(L["Offline"], #offline, 1, 0.82, 0, 1, 1, 1)
+		GameTooltip:Show()
+	end)
+	v.invite:SetScript("OnLeave", GameTooltip_Hide)
 end
 
 function Polls:BuildForm(d)
@@ -452,6 +598,13 @@ function Polls:ShowPoll(id, p)
 	v.close:SetShown(manage)
 	v.delete:SetShown(manage)
 	v.close:SetText(p.closed and L["Reopen"] or L["Close"])
+
+	v.invite:SetShown(p.raid)
+	if p.raid then
+		local n = #Polls.InviteList(id, false)
+		v.invite:SetText(n > 0 and (L["Invite (%d)"]):format(n) or L["Invite"])
+		v.invite:SetEnabled(n > 0 or #Polls.InviteList(id, true) > 0)
+	end
 end
 
 function Polls:Refresh()
