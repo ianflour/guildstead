@@ -364,13 +364,43 @@ local function HeaderRow(row, text)
 	return text
 end
 
+-- Category headers open and close like the stock trade skill list (+/- buttons).
+local PLUS = "|TInterface\\Buttons\\UI-PlusButton-Up:14:14|t "
+local MINUS = "|TInterface\\Buttons\\UI-MinusButton-Up:14:14|t "
+
+-- Closed categories, kept between sessions: IemonCrewDB.profsCollapsed[key] = true.
+function Profs:Collapsed()
+	ns.db.profsCollapsed = ns.db.profsCollapsed or {}
+	return ns.db.profsCollapsed
+end
+
+function Profs:ToggleCategory(key, every)
+	local closed = self:Collapsed()
+	local close = not closed[key]
+	if every then -- shift-click: every category follows this one
+		for _, c in ipairs(R.CATEGORIES) do closed[c.key] = close or nil end
+	else
+		closed[key] = close or nil
+	end
+	self:Refresh()
+end
+
 function Profs:InitRecipeRow(row, data)
 	if not row.fields then row.fields = W.RowColumns(row, RECIPE_COLS) end
 	local f = row.fields
 	if data.header then
-		f.name:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(HeaderRow(row, data.header)))
+		local text = (data.collapsed and PLUS or MINUS) .. HeaderRow(row, data.header)
+		f.name:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(text))
 		f.prof:SetText("")
 		f.who:SetText("")
+		row:SetScript("OnClick", function() self:ToggleCategory(data.cat, IsShiftKeyDown()) end)
+		row:SetScript("OnEnter", function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetText(data.collapsed and "Click to open" or "Click to close", 1, 1, 1)
+			GameTooltip:AddLine("Shift-click to open or close all categories.", nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+		row:SetScript("OnLeave", GameTooltip_Hide)
 		return
 	end
 	local r = data.r
@@ -456,8 +486,12 @@ function Profs:RecipeRows(index, search)
 					if a.r.line ~= b.r.line then return R.ProfName(a.r.line) < R.ProfName(b.r.line) end
 					return R.Name(a.r) < R.Name(b.r)
 				end)
-				rows[#rows + 1] = { header = ("%s (%d)"):format(cat.label, #group) }
-				for _, g in ipairs(group) do rows[#rows + 1] = g end
+				-- A closed category keeps its header (with what the filters matched) and hides its recipes.
+				local collapsed = self:Collapsed()[cat.key] == true
+				rows[#rows + 1] = { header = ("%s (%d)"):format(cat.label, #group), cat = cat.key, collapsed = collapsed }
+				if not collapsed then
+					for _, g in ipairs(group) do rows[#rows + 1] = g end
+				end
 			end
 		end
 	end

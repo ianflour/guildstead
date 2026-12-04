@@ -6,6 +6,7 @@
   - It's a standard LibDBIcon button, so Leatrix Plus, MinimapButtonButton, SexyMap, ElvUI and similar addons can collect, hide or move it.
   - Turn it off in the settings or with `/iemon minimap`.
   - The button shows the guild tabard.
+- **Professions:** click a category header to open or close it; shift-click opens or closes them all. Which ones are closed is remembered.
 
 ## 1.0.0
 
