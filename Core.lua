@@ -243,8 +243,11 @@ local VALID_ROLE = { [""] = true, TANK = true, HEALER = true, DAMAGER = true }
 -- Members ------------------------------------------------------------------
 function ns.GetMember(name) return ns.g and ns.g.members[name] end
 
-function ns.SetMember(name, role, main, note)
-	local rec = { role = role or "", main = main or "", note = note or "", u = ns.Now(), by = ns.Me() }
+-- role2: an optional second role (off-spec), never the same as role.
+function ns.SetMember(name, role, main, note, role2)
+	role, role2 = role or "", role2 or ""
+	if role2 == role then role2 = "" end
+	local rec = { role = role, role2 = role2, main = main or "", note = note or "", u = ns.Now(), by = ns.Me() }
 	ns.g.members[name] = rec
 	ns.Comm.Send("GUILD", ns.Comm.EncMember(name, rec))
 	ns.Fire("DATA")
@@ -252,6 +255,7 @@ end
 
 function ns.ApplyMember(name, rec)
 	if not (name and rec.by) or not VALID_ROLE[rec.role] then return end
+	if not VALID_ROLE[rec.role2 or ""] or rec.role2 == rec.role then rec.role2 = "" end
 	if not (rec.by == name or ns.IsOfficer(rec.by)) then return end
 	rec.main, rec.note = rec.main:sub(1, 48), rec.note:sub(1, 120)
 	if Newer(rec, ns.g.members[name]) then ns.g.members[name] = rec; return true end

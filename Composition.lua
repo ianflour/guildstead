@@ -49,7 +49,7 @@ function Comp:Members()
 				local _, specRole = ns.Chars.SpecInfo(c and c.spec, c and c.spec and c.spec.a)
 				role = specRole or ""
 			end
-			out[#out + 1] = { name = info.name, info = info, role = role }
+			out[#out + 1] = { name = info.name, info = info, role = role, role2 = rec and rec.role2 or "" }
 		end
 	end
 	return out
@@ -147,7 +147,9 @@ function Comp:InitMemberRow(row, data)
 	local atlas = ns.ROLE_ATLAS[data.role]
 	row.icon:SetShown(atlas ~= nil)
 	if atlas then row.icon:SetAtlas(atlas) end
-	row.name:SetText(ns.ColoredName(data.name, true))
+	row.icon:SetAlpha(data.second and 0.5 or 1)
+	row.name:SetText(ns.ColoredName(data.name, true)
+		.. (data.second and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. L["(second role)"]) or ""))
 	local c = ns.GetChar(data.name)
 	local extra = LEVEL_ABBR and (LEVEL_ABBR .. " " .. (data.info.level or 0)) or tostring(data.info.level or 0)
 	if c and (c.gs or 0) > 0 then extra = extra .. "  GS " .. c.gs end
@@ -194,15 +196,24 @@ function Comp:Refresh()
 	d.title:SetText(self.selected and ClassName(self.selected) or L["All classes"])
 	d.hint:SetText(self.selected and L["Click the class again to show everyone."] or L["Click a class to see only its members."])
 	local rows = {}
+	local function ByShort(a, b) return ns.Short(a.name) < ns.Short(b.name) end
 	for _, role in ipairs(ROLE_ORDER) do
-		local group = {}
+		local group, second = {}, {}
 		for _, m in ipairs(members) do
-			if m.role == role and (not self.selected or m.info.class == self.selected) then group[#group + 1] = m end
+			if not self.selected or m.info.class == self.selected then
+				if m.role == role then group[#group + 1] = m
+				elseif role ~= "" and m.role2 == role then
+					second[#second + 1] = { name = m.name, info = m.info, role = role, second = true }
+				end
+			end
 		end
-		if #group > 0 then
-			table.sort(group, function(a, b) return ns.Short(a.name) < ns.Short(b.name) end)
-			rows[#rows + 1] = { header = ("%s (%d)"):format(ROLE_TITLE[role], #group) }
+		if #group + #second > 0 then
+			table.sort(group, ByShort)
+			table.sort(second, ByShort)
+			local count = #second > 0 and (L["%d + %d second role"]):format(#group, #second) or tostring(#group)
+			rows[#rows + 1] = { header = ("%s (%s)"):format(ROLE_TITLE[role], count) }
 			for _, m in ipairs(group) do rows[#rows + 1] = m end
+			for _, m in ipairs(second) do rows[#rows + 1] = m end
 		end
 	end
 	for i, r in ipairs(rows) do r.idx = i end

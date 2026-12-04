@@ -1,5 +1,11 @@
 # Iemon Crew
 
+## 1.3.0
+
+- **Roster:** each member can have a second role (for example a healer who also plays damage). Pick it in the second dropdown next to the role. The roster shows both role icons, the main one larger.
+- **Classes & Roles:** members with a second role are also listed under that role, marked "(second role)", and the header counts them separately ("Damage (8 + 2 second role)"). Class counts, raid sign-ups and the calendar keep using the main role.
+- Works together with older versions of the addon: they keep the main role and ignore the second.
+
 ## 1.2.2
 
 - **Raid Prep:** every useful consumable and item has its own row (each flask, elixir, protection potion and cleansing potion), each with how many members have it and can craft it. The "Why" column only says what it helps against.

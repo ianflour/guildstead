@@ -53,7 +53,8 @@ local function T(v) return type(v) == "table" and v or {} end
 ---------------------------------------------------------------------------
 -- Encoders
 ---------------------------------------------------------------------------
-function Comm.EncMember(name, r) return { "M", name, r.role, r.main, r.note, r.u, r.by } end
+-- role2 (second role) is last, so clients before 1.3.0 (which read fields 1-7) are unaffected.
+function Comm.EncMember(name, r) return { "M", name, r.role, r.main, r.note, r.u, r.by, r.role2 or "" } end
 function Comm.EncONote(name, r) return { "O", name, r.text, r.u, r.by } end
 function Comm.EncChar(name, r) return { "C", name, r.level, r.ilvl, r.profs, r.att, r.u, r.by, r.prog, r.gs, r.spec or false, r.rcp or false, r.own or false } end
 
@@ -352,7 +353,7 @@ end
 local function Handle(r, dist)
 	local kind = r[1]
 	if kind == "M" then
-		return ns.ApplyMember(S(r[2]), { role = S(r[3]), main = S(r[4]), note = S(r[5]), u = N(r[6]), by = S(r[7]) })
+		return ns.ApplyMember(S(r[2]), { role = S(r[3]), main = S(r[4]), note = S(r[5]), u = N(r[6]), by = S(r[7]), role2 = S(r[8]) })
 	elseif kind == "O" then
 		if dist == "OFFICER" then
 			return ns.ApplyONote(S(r[2]), { text = S(r[3]), u = N(r[4]), by = S(r[5]) })

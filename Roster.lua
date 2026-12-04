@@ -73,13 +73,22 @@ function Roster:InitRow(row, data)
 		row.roleIcon = row:CreateTexture(nil, "ARTWORK")
 		row.roleIcon:SetSize(16, 16)
 		row.roleIcon:SetPoint("CENTER", row.fields.role, "CENTER")
+		row.role2Icon = row:CreateTexture(nil, "ARTWORK")
+		row.role2Icon:SetSize(13, 13)
 	end
 	local f, info, rec = row.fields, data.info, data.rec
 	f.name:SetText(ns.ColoredName(data.name, true))
 	f.level:SetText(info.level or "")
-	local atlas = ns.ROLE_ATLAS[rec.role or ""]
+	-- Main role, and the second role smaller beside it.
+	local atlas, atlas2 = ns.ROLE_ATLAS[rec.role or ""], ns.ROLE_ATLAS[rec.role2 or ""]
+	row.roleIcon:ClearAllPoints()
+	row.roleIcon:SetPoint("CENTER", row.fields.role, "CENTER", atlas2 and -7 or 0, 0)
 	row.roleIcon:SetShown(atlas ~= nil)
 	if atlas then row.roleIcon:SetAtlas(atlas) end
+	row.role2Icon:ClearAllPoints()
+	row.role2Icon:SetPoint("LEFT", row.roleIcon, "RIGHT", 1, -1)
+	row.role2Icon:SetShown(atlas2 ~= nil and atlas ~= nil)
+	if atlas2 then row.role2Icon:SetAtlas(atlas2); row.role2Icon:SetAlpha(0.85) end
 	f.main:SetText(rec.main or "")
 	f.note:SetText(rec.note or "")
 	local r, g, b = 1, 1, 1
@@ -121,13 +130,31 @@ function Roster:BuildDetail(page, list)
 	d.gnote:SetPoint("RIGHT", -14, 0)
 
 	Field(ROLE or "Role", -104)
-	d.role = W.Dropdown(body, 160)
+	d.role = W.Dropdown(body, 145)
 	d.role:SetPoint("TOPLEFT", 12, -120)
 	d.role:SetupMenu(function(_, root)
 		local function Is(v) return (self.editRole or "") == v end
-		local function Set(v) self.editRole = v end
+		local function Set(v)
+			self.editRole = v
+			if v == "" or self.editRole2 == v then self.editRole2 = "" end -- no second role without a first
+			d.role2:GenerateMenu()
+		end
 		root:CreateRadio(NONE or "None", Is, Set, "")
 		for _, r in ipairs(ns.ROLES) do root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r) end
+	end)
+	-- Second role (off-spec): any role but the first.
+	d.role2 = W.Dropdown(body, 145)
+	d.role2:SetPoint("LEFT", d.role, "RIGHT", 6, 0)
+	d.role2:SetDefaultText(L["Second role"])
+	d.role2:SetupMenu(function(_, root)
+		local function Is(v) return (self.editRole2 or "") == v end
+		local function Set(v) self.editRole2 = v end
+		root:CreateRadio(L["No second role"], Is, Set, "")
+		for _, r in ipairs(ns.ROLES) do
+			if r ~= (self.editRole or "") and (self.editRole or "") ~= "" then
+				root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r)
+			end
+		end
 	end)
 
 	Field(L["Main character"], -156)
@@ -169,8 +196,9 @@ end
 
 function Roster:LoadFields(name)
 	local d, rec = self.detail, ns.GetMember(name) or EMPTY
-	self.editRole = rec.role or ""
+	self.editRole, self.editRole2 = rec.role or "", rec.role2 or ""
 	d.role:GenerateMenu()
+	d.role2:GenerateMenu()
 	d.main:SetText(rec.main or "")
 	d.note:SetText(rec.note or "")
 	d.onote:SetText(ns.GetONote(name) or "")
@@ -196,6 +224,7 @@ function Roster:RefreshDetail()
 
 	local canEdit, officer = ns.CanEditMember(name), ns.IAmOfficer()
 	d.role:SetEnabled(canEdit)
+	d.role2:SetEnabled(canEdit)
 	d.main:SetEditable(canEdit)
 	d.note:SetEditable(canEdit)
 	d.save:SetEnabled(canEdit)
@@ -221,9 +250,10 @@ function Roster:Save()
 	if not (name and ns.g and ns.CanEditMember(name)) then return end
 	d.main:ClearFocus(); d.note:ClearFocus(); d.onote:ClearFocus()
 	local role, main, note = self.editRole or "", strtrim(d.main:GetText()), strtrim(d.note:GetText())
+	local role2 = (role ~= "" and self.editRole2 ~= role) and (self.editRole2 or "") or ""
 	local rec = ns.GetMember(name) or EMPTY
-	if role ~= (rec.role or "") or main ~= (rec.main or "") or note ~= (rec.note or "") then
-		ns.SetMember(name, role, main, note)
+	if role ~= (rec.role or "") or role2 ~= (rec.role2 or "") or main ~= (rec.main or "") or note ~= (rec.note or "") then
+		ns.SetMember(name, role, main, note, role2)
 	end
 	if ns.IAmOfficer() then
 		local onote = strtrim(d.onote:GetText())
