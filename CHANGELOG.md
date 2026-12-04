@@ -1,5 +1,14 @@
 # Iemon Crew
 
+## 1.9.0
+
+- **Tic-tac-toe** for waiting time on flights and in dungeon or raid breaks: a small window you can move anywhere and keep open. Open it with `/iemon ttt` or the button in the Gambling tab.
+  - **Multiplayer:** challenge any guild member who is online with the addon. They get a sound and a chat line, and the window opens for them (except in combat). Whoever challenges plays X and starts.
+  - **Against the computer** when nobody's around. It takes turns starting and makes a mistake now and then.
+  - Your record against each opponent is kept (won, lost, drawn). Giving up counts as a loss. A game ends without a result if the other player goes offline.
+  - Both sides check every move, so nobody can play out of turn or for someone else.
+  - On the first flight of a session, a chat line suggests a round. You can turn this off in the settings.
+
 ## 1.8.0
 
 - **Raid Prep:** updated with datamined information about the Forever raids.

@@ -7,7 +7,7 @@ ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
 BINDING_HEADER_IEMONCREW = ns.NAME
 BINDING_NAME_IEMONCREW_TOGGLE = L["Toggle Iemon Crew"]
 
-local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true }
+local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true }
 
 -- Guild lock: the addon only activates for characters in one of these guilds.
 -- `realm` is optional (nil = any realm); write it without spaces, e.g. "ArgentDawn".
@@ -512,6 +512,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		if ns.Chars then ns.Chars.Init() end
 		if ns.Polls then ns.Polls.Init() end
 		if ns.Gamble then ns.Gamble.Init() end
+		if ns.TTT then ns.TTT.Init() end
 		if ns.Keybind and not splash then ns.Keybind.CheckAtLogin() end -- one dialog per login
 		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end
 	elseif event == "GUILD_ROSTER_UPDATE" then
@@ -550,6 +551,8 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /iemon minimap brings it back."])
 	elseif msg == "key" or msg == "keybind" then
 		ns.Keybind:Show(false)
+	elseif msg == "ttt" or msg == "tictactoe" then
+		ns.TTT.Toggle()
 	elseif msg == "demo" then
 		ns.Demo.Toggle() -- invented guild for screenshots; again: reload
 	elseif msg == "tabard" then
@@ -557,7 +560,7 @@ SlashCmdList.IEMONCREW = function(msg)
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	else
-		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check."])
+		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt: tic-tac-toe."])
 	end
 end
 

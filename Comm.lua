@@ -210,6 +210,20 @@ function Comm.OnlinePeers()
 	return n
 end
 
+-- Their names (tic-tac-toe opponents).
+function Comm.OnlinePeerNames()
+	local me, now, out = ns.Me(), GetTime(), {}
+	if ns.Demo and ns.Demo.active then
+		for _, info in ipairs(ns.rosterList) do if info.online and info.name ~= me then out[#out + 1] = info.name end end
+		return out
+	end
+	for name, seen in pairs(peers) do
+		local info = ns.roster[name]
+		if now - seen < PEER_TTL and info and info.online and name ~= me then out[#out + 1] = name end
+	end
+	return out
+end
+
 -- My place among online addon users for answering `topic` (0 = first).
 -- Every client computes the same order from the same names, so normally exactly
 -- one answers; a later one only steps in if the earlier ones stay silent.
@@ -402,6 +416,8 @@ local function Process(text, dist, sender)
 				end
 			elseif kind == "G" then
 				if dist == "GUILD" and ns.Gamble then ns.Gamble.OnMessage(sender, r) end
+			elseif kind == "T" then
+				if dist == "GUILD" and ns.TTT then ns.TTT.OnMessage(sender, r) end
 			elseif kind == "B" then
 				local scope, b = S(r[2], 3), N(r[3])
 				if (scope == "pub" and dist == "GUILD") or (scope == "off" and dist == "OFFICER" and ns.IAmOfficer()) then
