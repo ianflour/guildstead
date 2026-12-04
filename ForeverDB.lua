@@ -59,7 +59,7 @@ function FDB.QuestForMe(id)
 	local db = FDB.Get()
 	local qx = db and db.qx and db.qx[id]
 	local mask = qx and qx[1]
-	if not mask or mask == 0 then return true end
+	if type(mask) ~= "number" or mask == 0 then return true end
 	local _, _, raceID = UnitRace("player")
 	return raceID ~= nil and bit.band(mask, bit.lshift(1, raceID - 1)) ~= 0
 end

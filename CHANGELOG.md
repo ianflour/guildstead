@@ -1,5 +1,12 @@
 # Iemon Crew
 
+## 1.9.2
+
+- **Spell checks:** known recipes and spells are now checked with the current spellbook API. The old call is only used as a fallback on clients that lack the new one.
+- **Calendar:** values the game may hide from addons (for example during combat) are checked before they are read. Reading them no longer risks a Lua error.
+- **Tooltips:** titles, item lists and the second-role setup use the documented call forms. The text and colours stay the same.
+- **Code check:** the addon was checked with the WoW API and WoW Lua language servers, and it passes both with no warnings.
+
 ## 1.9.1
 
 - **Combat:** opening the window in combat no longer goes through the game's panel manager, which can block addon actions in combat. The window just shows where it is.

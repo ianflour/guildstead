@@ -97,7 +97,8 @@ end
 
 local function ItemCount(id)
 	if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(id, true) or 0 end
-	return GetItemCount and GetItemCount(id, true) or 0
+	---@diagnostic disable-next-line: deprecated
+	return GetItemCount and GetItemCount(id, true) or 0 -- older clients
 end
 
 local function AnyDone(ids)
@@ -195,11 +196,11 @@ local function CollectProfessions()
 	local out = {}
 	if GetProfessions and GetProfessionInfo then
 		local p1, p2, arch, fish, cook = GetProfessions()
-		local slots = { { p1, true }, { p2, true }, { cook }, { fish }, { arch } }
+		local slots = { { index = p1, primary = true }, { index = p2, primary = true }, { index = cook }, { index = fish }, { index = arch } }
 		for _, s in ipairs(slots) do
-			if s[1] then
-				local name, icon, rank, max, _, _, line = GetProfessionInfo(s[1])
-				if name then out[#out + 1] = { name, rank or 0, max or 0, icon or 0, s[2] or false, line or 0 } end
+			if s.index then
+				local name, icon, rank, max, _, _, line = GetProfessionInfo(s.index)
+				if name then out[#out + 1] = { name, rank or 0, max or 0, icon or 0, s.primary or false, line or 0 } end
 			end
 		end
 	elseif GetNumSkillLines and GetSkillLineInfo then -- classic-style fallback
@@ -277,7 +278,7 @@ local function ReadSpecs()
 	if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetGroupDisplayInfoByTreeID) then return nil end
 	local SI = C_SpecializationInfo
 	local active = SI and SI.GetActiveSpecGroup and SI.GetActiveSpecGroup() or 1
-	local count = GetNumSpecGroups and GetNumSpecGroups() or 1
+	local count = GetNumSpecGroups and GetNumSpecGroups(false) or 1
 	local out = { a = active, g = {} }
 	for group = 1, math.max(1, math.min(count, 2)) do
 		local configID = SI and SI.GetCombatConfigIDForSpecGroup and SI.GetCombatConfigIDForSpecGroup(group)
@@ -311,7 +312,8 @@ local GS_FORMULA = {
 local GS_SLOTS = { 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18 }
 
 local function ItemScore(link)
-	local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+	---@diagnostic disable-next-line: deprecated
+	local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo -- older clients
 	local _, _, rarity, ilvl, _, _, _, _, equipLoc = GetInfo(link)
 	if not rarity then return nil end -- not cached yet
 	local scale = 1
@@ -571,7 +573,7 @@ local NOT_READY = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14:14|t"
 -- Tooltip for one attunement line. First hover is what loads ForeverDB.
 local function AttTooltip(owner, a, name)
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-	GameTooltip:SetText(a.name)
+	GameTooltip:SetText(a.name, 1, 1, 1)
 	if a.note then GameTooltip:AddLine(ns.AttNote(a), 1, 1, 1, true) end
 	local c = ns.GetChar(name)
 	local isMe = name == ns.Me()

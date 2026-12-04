@@ -233,7 +233,8 @@ Prep.WATCH = WATCH
 local function Count(id)
 	local n = 0
 	if C_Item and C_Item.GetItemCount then n = C_Item.GetItemCount(id, true) or 0
-	elseif GetItemCount then n = GetItemCount(id, true) or 0 end
+	---@diagnostic disable-next-line: deprecated
+	elseif GetItemCount then n = GetItemCount(id, true) or 0 end -- older clients
 	if n == 0 and C_Item and C_Item.IsEquippedItem and C_Item.IsEquippedItem(id) then n = 1 end
 	return n
 end

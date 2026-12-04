@@ -43,7 +43,10 @@ end
 
 -- Inside instances/encounters/PvP the calendar answers with secret values (Forever's
 -- SecretInChatMessagingLockdown); those can't be read by addons and are skipped.
-local function Readable(v) return not (issecretvalue and issecretvalue(v)) end
+-- Values the game may keep secret (instances, encounters): read only if accessible.
+-- canaccessvalue is the current check; older clients only have issecretvalue (or neither).
+local canaccessvalue = canaccessvalue or function(v) return not (issecretvalue and issecretvalue(v)) end
+local Readable = canaccessvalue
 
 local function Locked()
 	return C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() or false
@@ -90,14 +93,15 @@ local function ReadCalendar()
 			if dayEpoch >= startEpoch and dayEpoch < endEpoch then
 				for index = 1, C_Calendar.GetNumDayEvents(offset, day) do
 					local e = C_Calendar.GetDayEvent(offset, day, index)
-					if e and Readable(e) and Readable(e.calendarType) and SHOWN_TYPES[e.calendarType]
-						and e.sequenceType ~= "INFO" and e.sequenceType ~= "END" then
+					local ctype, seq = e and Readable(e) and e.calendarType, e and Readable(e) and e.sequenceType
+					if ctype and canaccessvalue(ctype) and canaccessvalue(seq) and SHOWN_TYPES[ctype]
+						and seq ~= "INFO" and seq ~= "END" then
 						local t = e.startTime and Readable(e.startTime) and Epoch(e.startTime) or dayEpoch
-						local key = e.calendarType .. "|" .. tostring(e.title) .. "|" .. t
+						local key = ctype .. "|" .. tostring(e.title) .. "|" .. t
 						if not seen[key] then
 							seen[key] = true
 							list[#list + 1] = {
-								kind = "calendar", t = t, title = e.title or "", ctype = e.calendarType,
+								kind = "calendar", t = t, title = e.title or "", ctype = ctype,
 								icon = e.iconTexture, status = e.inviteStatus,
 								offset = offset, day = day, index = index,
 								difficulty = e.difficultyName,
@@ -193,7 +197,9 @@ function Events:Reload()
 	if RequestRaidInfo then RequestRaidInfo() end
 	if C_Calendar and not BlizzardCalendarOpen() then
 		local today = C_DateAndTime.GetCurrentCalendarTime()
-		if today and Readable(today) then C_Calendar.SetAbsMonth(today.month, today.year) end
+		if today and canaccessvalue(today) and canaccessvalue(today.month) and canaccessvalue(today.year) then
+			C_Calendar.SetAbsMonth(today.month, today.year)
+		end
 		C_Calendar.OpenCalendar()
 	end
 	self:Refresh()

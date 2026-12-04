@@ -90,6 +90,7 @@ end
 local function Spec(class, role, role2)
 	local t = TREES[class]
 	if not t then return nil end
+	---@param r string role
 	local function Group(r)
 		local pts = t[r] or t.DAMAGER or t.HEALER
 		if not pts then return false end

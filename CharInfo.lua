@@ -162,6 +162,8 @@ function CI.BuildPanel()
 	local function Line(i)
 		local l = f.lines[i]
 		if l then return l end
+		---@class IemonCrewInfoLine: Frame
+		---@field tip string? tooltip text
 		l = CreateFrame("Frame", nil, f)
 		l:SetHeight(LINE)
 		l.label = l:CreateFontString(nil, "ARTWORK", "GameFontNormal")

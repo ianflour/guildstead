@@ -96,7 +96,8 @@ end
 
 local function Chat(text)
 	if (ns.Demo and ns.Demo.active) then return end
-	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+	---@diagnostic disable-next-line: deprecated
+	local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage -- older clients
 	if send then pcall(send, "[" .. ns.NAME .. "] " .. text, "GUILD") end
 end
 

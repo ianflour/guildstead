@@ -40,7 +40,17 @@ for line, p in pairs(R.PROFESSIONS) do LINE_BY_NAME[p[1]] = line end
 
 -- Catalogue index (RecipeData.lua).
 local byID, byLine, all = {}, {}, {}
+---@class IemonCrewRecipe
+---@field id number recipe spell ID
+---@field cat string category key
+---@field line number profession skill line
+---@field learn number skill needed to learn it
+---@field item number? crafted item ID
+---@field en string English name (fallback)
+
 for _, e in ipairs(ns.RECIPES) do
+	---@cast e any[] { id, category, skill line, skill, item, English name }
+	---@type IemonCrewRecipe
 	local r = { id = e[1], cat = e[2], line = e[3], learn = e[4], item = e[5] ~= 0 and e[5] or nil, en = e[6] }
 	byID[r.id] = r
 	byLine[r.line] = byLine[r.line] or {}
@@ -120,7 +130,7 @@ local function Scans()
 	return ns.db.recipeScan[me]
 end
 
-local function Known(id) return IsPlayerSpell and IsPlayerSpell(id) == true end
+local function Known(id) return ns.KnowsSpell(id) end
 
 -- For the character snapshot: { { line, fully scanned, id, ... }, ... } for each of the
 -- player's professions that has raid recipes.
@@ -352,15 +362,15 @@ function Profs:Build(page)
 		-- One guild character's recipes: everyone who has shared raid recipes.
 		local who = root:CreateButton(L["Learned by ..."])
 		local index = self.index or R.BuildIndex()
-		local names = {}
-		for name, n in pairs(index.counts) do if n > 0 and ns.roster[name] then names[#names + 1] = name end end
-		table.sort(names, ByName)
+		local learners = {}
+		for name, n in pairs(index.counts) do if n > 0 and ns.roster[name] then learners[#learners + 1] = name end end
+		table.sort(learners, ByName)
 		local function IsWho(v) return self.learn == "who" and self.learnWho == v end
 		local function SetWho(v) self.learn, self.learnWho = "who", v; self:Refresh() end
-		for _, name in ipairs(names) do
+		for _, name in ipairs(learners) do
 			who:CreateRadio(("%s (%d)"):format(ns.ColoredName(name, true), index.counts[name]), IsWho, SetWho, name)
 		end
-		if #names == 0 then who:CreateTitle(L["Nobody has shared recipes yet."]) end
+		if #learners == 0 then who:CreateTitle(L["Nobody has shared recipes yet."]) end
 	end)
 	self.learnDropdown = learn
 
@@ -548,7 +558,7 @@ function Profs:LearnFilter(index)
 	return function(r, crafters)
 		local mine = false
 		for _, n in ipairs(crafters or {}) do if n == me then mine = true break end end
-		if not mine and r.line and myLines[r.line] and IsPlayerSpell and IsPlayerSpell(r.id) then mine = true end
+		if not mine and r.line and myLines[r.line] and ns.KnowsSpell(r.id) then mine = true end
 		if self.learn == "mine" then return mine end
 		if self.learn == "missing" then return not mine and myLines[r.line] == true end
 		return not crafters -- "nobody"
@@ -643,11 +653,11 @@ function Profs:ShowRecipe(index)
 		rows[#rows + 1] = { header = L["Materials"] }
 		for _, m in ipairs(mats) do
 			local name = ns.ItemName(m[1]) or GRAY_FONT_COLOR:WrapTextInColorCode("...") -- redrawn when loaded
-			local icon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(m[1]) or 134400
+			local matIcon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(m[1]) or 134400
 			local have = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true) or 0
 			local count = have >= m[2] and GREEN_FONT_COLOR:WrapTextInColorCode(("%d/%d"):format(have, m[2]))
 				or ("%d/%d"):format(have, m[2])
-			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(icon, name, count), item = m[1] }
+			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(matIcon, name, count), item = m[1] }
 		end
 	end
 	rows[#rows + 1] = { header = (L["Can craft (%d)"]):format(#crafters) }

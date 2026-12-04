@@ -137,6 +137,17 @@ end
 
 function ns.Now() return GetServerTime() end
 
+-- Whether the player knows a spell or recipe. C_SpellBook.IsSpellKnown replaces
+-- IsPlayerSpell (same check, player spell bank); older clients only have the latter.
+function ns.KnowsSpell(id)
+	if C_SpellBook and C_SpellBook.IsSpellKnown then
+		local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+		return C_SpellBook.IsSpellKnown(id, bank) == true
+	end
+	---@diagnostic disable-next-line: deprecated
+	return IsPlayerSpell ~= nil and IsPlayerSpell(id) == true
+end
+
 -- Tiny callback hub so the UI can refresh when data changes.
 local listeners = {}
 function ns.On(evt, fn)
@@ -588,7 +599,7 @@ end
 
 function IemonCrew_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
-	GameTooltip:SetText(ns.NAME)
+	GameTooltip:SetText(ns.NAME, 1, 1, 1)
 	GameTooltip:AddLine(L["Left-click to open"], 1, 1, 1)
 	GameTooltip:AddLine(L["Right-click for settings"], 1, 1, 1)
 	GameTooltip:Show()
