@@ -1,0 +1,28 @@
+name: Release
+
+# Push a tag like v1.0.0 to build the addon and upload it to CurseForge (project
+# 1850230, from ## X-Curse-Project-ID in the TOC) as a WoW Forever file, and as a
+# GitHub release. Release notes come from CHANGELOG.md.
+# Secret: CF_API_TOKEN (CurseForge API token). Tags with a suffix (v1.1.0-beta1)
+# are uploaded as beta.
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # Pinned: v2.6.0+ knows WoW Forever (Interface 16xxx -> "forever" game type);
+      # v2.7.0 allows Forever interface numbers in a plain (mainline) TOC like ours.
+      - uses: BigWigsMods/packager@v2.7.0

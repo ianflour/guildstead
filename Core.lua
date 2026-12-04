@@ -1,0 +1,507 @@
+local ADDON, ns = ...
+
+ns.NAME = "Iemon Crew"
+ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
+
+BINDING_HEADER_IEMONCREW = ns.NAME
+BINDING_NAME_IEMONCREW_TOGGLE = "Toggle Iemon Crew"
+
+local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true }
+
+-- Guild lock: the addon only activates for characters in one of these guilds.
+-- `realm` is optional (nil = any realm); write it without spaces, e.g. "ArgentDawn".
+ns.ALLOWED_GUILDS = {
+	{ name = "Iemon Crew", realm = nil },
+}
+
+---------------------------------------------------------------------------
+-- Shared constants (stock Blizzard strings/atlases wherever they exist)
+---------------------------------------------------------------------------
+ns.ROLES = { "TANK", "HEALER", "DAMAGER" }
+ns.ROLE_LABEL = { TANK = TANK or "Tank", HEALER = HEALER or "Healer", DAMAGER = DAMAGER or "Damage" }
+local ROLE_ATLAS = { TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", DAMAGER = "roleicon-tiny-dps" }
+ns.ROLE_ATLAS = ROLE_ATLAS
+
+function ns.RoleIcon(role, size)
+	local atlas = ROLE_ATLAS[role]
+	return atlas and CreateAtlasMarkup(atlas, size or 14, size or 14) or ""
+end
+
+---------------------------------------------------------------------------
+-- Utilities
+---------------------------------------------------------------------------
+function ns.Print(msg)
+	DEFAULT_CHAT_FRAME:AddMessage(NORMAL_FONT_COLOR:WrapTextInColorCode(ns.NAME .. ":") .. " " .. msg)
+end
+
+-- WoW Forever uses region-wide unique names ("Firstname Surname") and no realms.
+local function RegionalNames()
+	return RegionalUniqueNamesEnabled ~= nil and RegionalUniqueNamesEnabled() == true
+end
+
+-- Canonical key for a character: "Firstname Surname" on Forever, "Name-Realm" elsewhere.
+function ns.FullName(name)
+	if type(name) ~= "string" or name == "" then return nil end
+	if RegionalNames() then
+		return (name:match("^[^-]+")) -- names never contain "-"; drop any realm suffix
+	end
+	name = name:gsub("%-$", "")
+	if not name:find("-", 1, true) then
+		local realm = GetNormalizedRealmName()
+		if realm and realm ~= "" then name = name .. "-" .. realm end
+	end
+	return name
+end
+
+function ns.Me()
+	if not ns.me then
+		if RegionalNames() then
+			local first, surname = (UnitNameUnmodified or UnitName)("player")
+			if first then ns.me = (surname and surname ~= "") and (first .. " " .. surname) or first end
+		else
+			local n, r = UnitFullName("player")
+			r = r or GetNormalizedRealmName()
+			if n then ns.me = ns.FullName((r and r ~= "") and (n .. "-" .. r) or n) end
+		end
+	end
+	return ns.me
+end
+
+function ns.Short(name) return name and Ambiguate(name, "guild") or "" end
+
+function ns.ColoredName(name, dimIfOffline)
+	local info = ns.roster[name]
+	local short = ns.Short(name)
+	if dimIfOffline and info and not info.online then
+		return GRAY_FONT_COLOR:WrapTextInColorCode(short)
+	end
+	local color = info and info.class and C_ClassColor.GetClassColor(info.class)
+	return color and color:WrapTextInColorCode(short) or short
+end
+
+function ns.Now() return GetServerTime() end
+
+-- Tiny callback hub so the UI can refresh when data changes.
+local listeners = {}
+function ns.On(evt, fn)
+	listeners[evt] = listeners[evt] or {}
+	table.insert(listeners[evt], fn)
+end
+function ns.Fire(evt, ...)
+	for _, fn in ipairs(listeners[evt] or {}) do securecallfunction(fn, ...) end
+end
+
+---------------------------------------------------------------------------
+-- Guild roster cache
+---------------------------------------------------------------------------
+ns.roster, ns.rosterList = {}, {}
+
+function ns.RefreshRoster()
+	wipe(ns.roster); wipe(ns.rosterList)
+	for i = 1, GetNumGuildMembers() do
+		local name, rankName, rankIndex, level, _, zone, note, _, online, _, classFile, _, _, isMobile = GetGuildRosterInfo(i)
+		name = ns.FullName(name)
+		if name then
+			local y, mo, d, h = GetGuildRosterLastOnline(i)
+			local info = {
+				name = name, rankName = rankName, rankIndex = rankIndex, level = level, class = classFile,
+				zone = zone, note = note, online = online and not isMobile,
+				lastY = y or 0, lastM = mo or 0, lastD = d or 0, lastH = h or 0,
+			}
+			ns.roster[name] = info
+			ns.rosterList[#ns.rosterList + 1] = info
+		end
+	end
+end
+
+function ns.IsOfficer(name)
+	local info = name and ns.roster[name]
+	return info ~= nil and info.rankIndex <= ns.db.officerRank
+end
+
+function ns.IAmOfficer()
+	local info = ns.roster[ns.Me()]
+	local rank = info and info.rankIndex or select(3, GetGuildInfo("player"))
+	return rank ~= nil and rank <= ns.db.officerRank
+end
+
+function ns.CanEditMember(name)
+	return name == ns.Me() or ns.IAmOfficer()
+end
+
+---------------------------------------------------------------------------
+-- Per-guild data store (last-write-wins records)
+--   members[name]  = { role, main, note, u, by }
+--   onotes[name]   = { text, u, by }                (officers only)
+--   chars[name]    = { level, ilvl, profs, att, prog, u, by }  (self-reported)
+--   polls, votes, debts: see the Polls and Gambling sections below
+-- Events come from the Blizzard calendar and are not stored here.
+---------------------------------------------------------------------------
+local function Newer(a, b)
+	if not b then return true end
+	if a.u ~= b.u then return a.u > b.u end
+	return (a.by or "") > (b.by or "")
+end
+
+-- ns.access: "pending" (guild info not loaded yet), "noguild", "denied" or "ok".
+ns.access = "pending"
+
+local function GuildAllowed(gname, realm)
+	for _, g in ipairs(ns.ALLOWED_GUILDS) do
+		if g.name:lower() == gname:lower() and (not g.realm or g.realm:lower() == realm:lower()) then
+			return true
+		end
+	end
+	return false
+end
+
+function ns.AllowedGuildNames()
+	local names = {}
+	for _, g in ipairs(ns.ALLOWED_GUILDS) do names[#names + 1] = "<" .. g.name .. ">" end
+	return table.concat(names, ", ")
+end
+
+function ns.LoadGuild()
+	local gname, _, _, realm = GetGuildInfo("player")
+	if not gname then return false end
+	realm = realm or GetNormalizedRealmName() or ""
+	if not GuildAllowed(gname, realm) then
+		ns.access = "denied"
+		return false
+	end
+	ns.access = "ok"
+	-- Drop anything stored for guilds that are no longer allowed.
+	for k in pairs(ns.db.guilds) do
+		local n, r = k:match("^(.-)%-([^-]*)$")
+		if not (n and GuildAllowed(n, r)) then ns.db.guilds[k] = nil end
+	end
+	local key = gname .. "-" .. realm
+	local store = ns.db.guilds[key] or {}
+	store.members = store.members or {}
+	store.onotes = store.onotes or {}
+	store.chars = store.chars or {}
+	store.polls = store.polls or {}
+	store.votes = store.votes or {}
+	store.debts = store.debts or {}
+	store.events = nil -- pre-calendar versions kept their own events
+	ns.db.guilds[key] = store
+	ns.g = store
+	ns.PurgeOld()
+	return true
+end
+
+local VALID_ROLE = { [""] = true, TANK = true, HEALER = true, DAMAGER = true }
+
+-- Members ------------------------------------------------------------------
+function ns.GetMember(name) return ns.g and ns.g.members[name] end
+
+function ns.SetMember(name, role, main, note)
+	local rec = { role = role or "", main = main or "", note = note or "", u = ns.Now(), by = ns.Me() }
+	ns.g.members[name] = rec
+	ns.Comm.Send("GUILD", ns.Comm.EncMember(name, rec))
+	ns.Fire("DATA")
+end
+
+function ns.ApplyMember(name, rec)
+	if not (name and rec.by) or not VALID_ROLE[rec.role] then return end
+	if not (rec.by == name or ns.IsOfficer(rec.by)) then return end
+	rec.main, rec.note = rec.main:sub(1, 48), rec.note:sub(1, 120)
+	if Newer(rec, ns.g.members[name]) then ns.g.members[name] = rec; return true end
+end
+
+-- Officer notes --------------------------------------------------------------
+function ns.GetONote(name)
+	local r = ns.g and ns.g.onotes[name]
+	return r and r.text
+end
+
+function ns.SetONote(name, text)
+	local rec = { text = text, u = ns.Now(), by = ns.Me() }
+	ns.g.onotes[name] = rec
+	ns.Comm.Send("OFFICER", ns.Comm.EncONote(name, rec))
+	ns.Fire("DATA")
+end
+
+function ns.ApplyONote(name, rec)
+	if not (name and ns.IsOfficer(rec.by) and ns.IAmOfficer()) then return end
+	rec.text = rec.text:sub(1, 200)
+	if Newer(rec, ns.g.onotes[name]) then ns.g.onotes[name] = rec; return true end
+end
+
+-- Character snapshots (self-reported only) ------------------------------------
+function ns.GetChar(name) return ns.g and ns.g.chars[name] end
+
+local function Num(v) return type(v) == "number" and v or 0 end
+local function Str(v, max) return type(v) == "string" and v:sub(1, max) or "" end
+
+-- Specs: { a = active group, n = { tree names }, g = { { pts..., role } or false, ... } }
+local function CleanSpec(sp)
+	if type(sp) ~= "table" or type(sp.n) ~= "table" or type(sp.g) ~= "table" then return nil end
+	local names = {}
+	for i = 1, math.min(#sp.n, 4) do names[i] = Str(sp.n[i], 32) end
+	if #names == 0 then return nil end
+	local groups = {}
+	for i = 1, 2 do
+		local b = sp.g[i]
+		if type(b) == "table" then
+			local clean = {}
+			for t = 1, #names do clean[t] = math.max(0, math.min(Num(b[t]), 255)) end
+			local role = b[#names + 1]
+			clean[#names + 1] = VALID_ROLE[role] and role or ""
+			groups[i] = clean
+		elseif i == 1 or sp.g[2] ~= nil then
+			groups[i] = false
+		end
+	end
+	return { a = sp.a == 2 and groups[2] and 2 or 1, n = names, g = groups }
+end
+ns.CleanSpec = CleanSpec
+
+-- Raid recipes known: { { skill line, fully scanned, recipe spell ID, ... }, ... }
+local function CleanRecipes(list)
+	if type(list) ~= "table" then return nil end
+	local out = {}
+	for _, r in ipairs(list) do
+		if type(r) == "table" and type(r[1]) == "number" then
+			local clean = { r[1], r[2] == true }
+			for i = 3, math.min(#r, 302) do
+				if type(r[i]) == "number" then clean[#clean + 1] = r[i] end
+			end
+			out[#out + 1] = clean
+		end
+		if #out >= 8 then break end
+	end
+	return out
+end
+
+-- Raid prep items owned: flat { itemID, count, ... }
+local function CleanOwn(list)
+	if type(list) ~= "table" then return nil end
+	local out = {}
+	for i = 1, math.min(#list, 400) - 1, 2 do
+		local id, n = list[i], list[i + 1]
+		if type(id) == "number" and type(n) == "number" and n > 0 then out[#out + 1] = id; out[#out + 1] = math.min(n, 9999) end
+	end
+	return out
+end
+
+-- Keep only well-formed fields from another client's snapshot.
+local function CleanChar(rec)
+	local profs = {}
+	for _, p in ipairs(rec.profs) do
+		if type(p) == "table" and type(p[1]) == "string" then
+			profs[#profs + 1] = { Str(p[1], 40), Num(p[2]), Num(p[3]), Num(p[4]), p[5] == true, Num(p[6]) }
+		end
+		if #profs >= 8 then break end
+	end
+	local att = {}
+	for _, k in ipairs(rec.att) do if type(k) == "string" then att[#att + 1] = Str(k, 16) end end
+	local prog = {}
+	for k, p in pairs(rec.prog or {}) do
+		if type(k) == "string" and type(p) == "table" then
+			local cur = type(p[3]) == "table" and { Num(p[3][1]), Str(p[3][2], 80), Str(p[3][3], 120), p[3][4] == true } or nil
+			prog[Str(k, 16)] = { Num(p[1]), Num(p[2]), cur }
+		end
+	end
+	rec.level, rec.ilvl, rec.gs, rec.profs, rec.att, rec.prog = Num(rec.level), Num(rec.ilvl), Num(rec.gs), profs, att, prog
+	rec.spec = CleanSpec(rec.spec)
+	rec.rcp = CleanRecipes(rec.rcp)
+	rec.own = CleanOwn(rec.own)
+	return rec
+end
+
+function ns.ApplyChar(name, rec)
+	if not name or rec.by ~= name then return end
+	rec = CleanChar(rec)
+	if Newer(rec, ns.g.chars[name]) then ns.g.chars[name] = rec; return true end
+end
+
+-- Polls ---------------------------------------------------------------------------
+--   polls[id]          = { owner, q, opts, multi, raid, ends, closed, del, created, u, by }
+--   votes[id.."|"..voter] = { c = { option indices }, note, u, by = voter }
+-- Anyone can start a poll; its owner and officers can close, reopen or delete it.
+local DAY = 86400
+ns.POLL_KEEP = 30 * DAY   -- ended polls (and their votes) are dropped after this
+ns.DEBT_KEEP = 120 * DAY  -- settled gambling debts are dropped after this
+ns.MAX_POLL_OPTIONS = 8
+
+function ns.VoteKey(id, voter) return id .. "|" .. voter end
+function ns.VoteOwner(key) return key:match("|(.+)$") end
+local function VotePoll(key) return key:match("^(.-)|") end
+
+function ns.PollEnded(p, at)
+	return p.closed or p.del or (p.ends > 0 and (at or ns.Now()) >= p.ends)
+end
+
+local function CleanPoll(rec)
+	local opts = {}
+	for i = 1, math.min(type(rec.opts) == "table" and #rec.opts or 0, ns.MAX_POLL_OPTIONS) do
+		local o = Str(rec.opts[i], 40)
+		if o ~= "" then opts[#opts + 1] = o end
+	end
+	rec.owner, rec.q, rec.opts = Str(rec.owner, 64), Str(rec.q, 120), opts
+	rec.multi, rec.raid, rec.closed, rec.del = rec.multi == true, rec.raid == true, rec.closed == true, rec.del == true
+	rec.ends, rec.created = Num(rec.ends), Num(rec.created)
+	if rec.del then rec.q, rec.opts = "", {} end -- tombstone
+	return rec
+end
+
+function ns.ApplyPoll(id, rec)
+	if not id or id == "" or #id > 48 or not rec.by then return end
+	rec = CleanPoll(rec)
+	local cur = ns.g.polls[id]
+	if cur and cur.owner ~= rec.owner then return end
+	if not (rec.by == rec.owner or ns.IsOfficer(rec.by)) then return end
+	if not rec.del and (#rec.opts < 2 or rec.q == "") then return end
+	if ns.PollEnded(rec) and math.max(rec.ends, rec.u) < ns.Now() - ns.POLL_KEEP then return end -- long over
+	if Newer(rec, cur) then
+		ns.g.polls[id] = rec
+		if not cur and not rec.del and rec.owner ~= ns.Me() and rec.created > ns.Now() - 6 * 3600 then
+			ns.Fire("NEWPOLL", id)
+		end
+		return true
+	end
+end
+
+function ns.ApplyVote(key, rec)
+	local voter = key and ns.VoteOwner(key)
+	if not voter or #key > 120 or rec.by ~= voter then return end
+	local poll = ns.g.polls[VotePoll(key)]
+	if poll and ns.PollEnded(poll, rec.u) then return end
+	local seen, c = {}, {}
+	for _, i in ipairs(type(rec.c) == "table" and rec.c or {}) do
+		if type(i) == "number" and i >= 1 and i <= ns.MAX_POLL_OPTIONS and i == math.floor(i) and not seen[i] then
+			seen[i] = true; c[#c + 1] = i
+		end
+	end
+	if poll and not poll.multi and #c > 1 then return end
+	rec.c, rec.note = c, Str(rec.note, 60)
+	if Newer(rec, ns.g.votes[key]) then ns.g.votes[key] = rec; return true end
+end
+
+-- Gambling debts (from finished games) --------------------------------------------
+--   debts[gameID.."|"..n] = { host, mode, from, to, gold, paid, t, u, by }
+-- The host records them; the winner (who is owed) or an officer marks them paid.
+function ns.ApplyDebt(key, rec)
+	if not key or #key > 64 or not rec.by then return end
+	rec.host, rec.mode, rec.from, rec.to = Str(rec.host, 64), Str(rec.mode, 1), Str(rec.from, 64), Str(rec.to, 64)
+	rec.gold, rec.t, rec.paid = math.max(0, math.min(Num(rec.gold), 1000000)), Num(rec.t), rec.paid == true
+	if rec.from == "" or rec.to == "" or rec.from == rec.to or rec.gold <= 0 then return end
+	local cur = ns.g.debts[key]
+	if cur and (cur.host ~= rec.host or cur.from ~= rec.from or cur.to ~= rec.to or cur.gold ~= rec.gold) then return end
+	if not (rec.by == rec.host or rec.by == rec.to or ns.IsOfficer(rec.by)) then return end
+	if rec.paid and rec.t < ns.Now() - ns.DEBT_KEEP then return end
+	if Newer(rec, cur) then ns.g.debts[key] = rec; return true end
+end
+
+-- Old polls, votes and settled debts are dropped by every client by the same rule,
+-- so they disappear everywhere (and Apply* refuses them if an old client resends).
+function ns.PurgeOld()
+	local g, now = ns.g, ns.Now()
+	if not g then return end
+	for id, p in pairs(g.polls) do
+		if ns.PollEnded(p) and math.max(p.ends, p.u) < now - ns.POLL_KEEP then g.polls[id] = nil end
+	end
+	for key, v in pairs(g.votes) do
+		if not g.polls[VotePoll(key)] and v.u < now - ns.POLL_KEEP then g.votes[key] = nil end
+	end
+	for key, d in pairs(g.debts) do
+		if d.paid and d.t < now - ns.DEBT_KEEP then g.debts[key] = nil end
+	end
+end
+
+---------------------------------------------------------------------------
+-- Events / lifecycle
+---------------------------------------------------------------------------
+local rosterPending
+local function OnRosterUpdate()
+	if rosterPending then return end
+	rosterPending = true
+	C_Timer.After(0.5, function()
+		rosterPending = false
+		if not IsInGuild() then return end
+		if not ns.g and not ns.LoadGuild() then
+			if ns.access == "denied" then wipe(ns.roster); wipe(ns.rosterList) end
+			ns.Fire("DATA")
+			return -- other guild: stay dormant, no roster, no sync
+		end
+		ns.RefreshRoster()
+		if ns.g and not ns.synced then
+			ns.synced = true
+			C_Timer.After(15, function() ns.Comm.Hello() end) -- after the loading screen settles
+			C_Timer.After(10, function() if ns.Chars then ns.Chars.Broadcast(true) end end)
+		end
+		ns.Fire("DATA")
+	end)
+end
+
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("ADDON_LOADED")
+ev:RegisterEvent("PLAYER_LOGIN")
+ev:RegisterEvent("GUILD_ROSTER_UPDATE")
+ev:RegisterEvent("PLAYER_GUILD_UPDATE")
+ev:SetScript("OnEvent", function(_, event, ...)
+	if event == "ADDON_LOADED" then
+		if ... ~= ADDON then return end
+		IemonCrewDB = IemonCrewDB or {}
+		local db = IemonCrewDB
+		db.guilds = db.guilds or {}
+		for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
+		ns.db = db
+		ev:UnregisterEvent("ADDON_LOADED")
+	elseif event == "PLAYER_LOGIN" then
+		ns.Comm.Init()
+		ns.InitOptions()
+		if ns.Chars then ns.Chars.Init() end
+		if ns.Polls then ns.Polls.Init() end
+		if ns.Gamble then ns.Gamble.Init() end
+		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end
+	elseif event == "GUILD_ROSTER_UPDATE" then
+		OnRosterUpdate()
+	elseif event == "PLAYER_GUILD_UPDATE" then
+		if not IsInGuild() then
+			ns.g, ns.synced, ns.access = nil, nil, "noguild"
+			wipe(ns.roster); wipe(ns.rosterList)
+			ns.Fire("DATA")
+		else
+			C_GuildInfo.GuildRoster()
+		end
+	end
+end)
+
+---------------------------------------------------------------------------
+-- Slash commands + addon compartment
+---------------------------------------------------------------------------
+SLASH_IEMONCREW1, SLASH_IEMONCREW2 = "/iemon", "/iemoncrew"
+SlashCmdList.IEMONCREW = function(msg)
+	msg = strtrim((msg or ""):lower())
+	if msg == "" then
+		ns.UI:Toggle()
+	elseif msg == "sync" then
+		if ns.g then ns.Comm.RequestSync(true); ns.Print("Comparing data with online guild members.") end
+	elseif msg == "options" or msg == "config" then
+		ns.OpenOptions()
+	elseif msg == "tabard" then
+		ns.UI:TabardSnapshot()
+	elseif msg == "roll" then
+		if ns.g then ns.Gamble.Roll() end
+	else
+		ns.Print("/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon options: settings.")
+	end
+end
+
+function IemonCrew_Toggle() ns.UI:Toggle() end
+
+function IemonCrew_OnAddonCompartmentClick(_, button)
+	if button == "RightButton" then ns.OpenOptions() else ns.UI:Toggle() end
+end
+
+function IemonCrew_OnAddonCompartmentEnter(_, frame)
+	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
+	GameTooltip:SetText(ns.NAME)
+	GameTooltip:AddLine("Left-click to open", 1, 1, 1)
+	GameTooltip:AddLine("Right-click for settings", 1, 1, 1)
+	GameTooltip:Show()
+end
+
+function IemonCrew_OnAddonCompartmentLeave() GameTooltip:Hide() end

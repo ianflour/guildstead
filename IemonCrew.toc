@@ -1,0 +1,38 @@
+## Interface: 16001
+## Title: Iemon Crew
+## Notes: Guild roster notes, mains/alts, specs, professions and raid recipes, attunements, raid prep, polls and raid sign-ups, and guild death rolls for the Iemon Crew.
+## Author: Iemon Crew
+## Version: @project-version@
+## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
+## SavedVariables: IemonCrewDB
+## AddonCompartmentFunc: IemonCrew_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: IemonCrew_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: IemonCrew_OnAddonCompartmentLeave
+## X-Embeds: LibStub, CallbackHandler-1.0, AceComm-3.0, AceSerializer-3.0
+## X-Curse-Project-ID: 1850230
+
+# Interface 16001 only: WoW Forever. A retail number here (e.g. 120007) would make the
+# packager list the file for Retail on CurseForge as well.
+
+# ForeverDB is intentionally not listed in Dependencies or OptionalDeps, because that
+# would load its multi-MB data at login. It is a CurseForge required dependency (.pkgmeta)
+# and is loaded on demand from ForeverDB.lua.
+
+embeds.xml
+Templates.xml
+Core.lua
+Comm.lua
+ForeverDB.lua
+Widgets.lua
+Roster.lua
+Characters.lua
+RecipeData.lua
+Professions.lua
+RaidPrep.lua
+Composition.lua
+Events.lua
+Polls.lua
+GambleRules.lua
+Gamble.lua
+Options.lua
+UI.lua

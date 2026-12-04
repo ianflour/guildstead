@@ -1,0 +1,26 @@
+package-as: IemonCrew
+
+# Ace3 libraries are fetched at packaging time and embedded under Libs/ (not in git).
+externals:
+  Libs/LibStub: https://repos.wowace.com/wow/ace3/trunk/LibStub
+  Libs/CallbackHandler-1.0: https://repos.wowace.com/wow/ace3/trunk/CallbackHandler-1.0
+  Libs/AceComm-3.0: https://repos.wowace.com/wow/ace3/trunk/AceComm-3.0
+  Libs/AceSerializer-3.0: https://repos.wowace.com/wow/ace3/trunk/AceSerializer-3.0
+
+# Installed automatically by the CurseForge app; loaded on demand at runtime.
+required-dependencies:
+  - forever-db
+
+# The release notes shown on CurseForge and GitHub come from this file.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Only one package: the libraries are always embedded.
+enable-nolib-creation: no
+
+ignore:
+  - CHANGELOG.md
+  - .github
+  - .gitattributes
+  - .gitignore

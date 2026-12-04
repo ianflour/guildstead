@@ -1,0 +1,19 @@
+# The repository holds only what the addon needs to run, plus the release build
+# (.pkgmeta, CHANGELOG.md, .github/workflows/release.yml). Everything else stays local.
+
+# Libraries are fetched by the packager from .pkgmeta externals.
+Libs/
+.release/
+
+# Local development only
+tests/
+tools/
+media/
+*.ps1
+*.py
+*.png
+*.jpg
+.luarc.json
+.vscode/
+*.md
+!CHANGELOG.md
