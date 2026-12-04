@@ -1,5 +1,13 @@
 # Iemon Crew
 
+## 1.4.0
+
+- **Characters:** Tier 0.5 (Dungeon Set 2) quest chain, shown like the attunements.
+  - The list shows "T0.5" in green when finished, "T0.5 12/29" while in progress, grey when not started.
+  - The character panel shows the step each character is on right now and its objectives, read from their quest log, or "ready to turn in".
+  - Hover it for your own 29 steps, done and not done.
+  - New filter: Tier 0.5 finished, in progress or not started.
+
 ## 1.3.1
 
 - **Roster:** the role and second-role dropdowns line up with the text above them and no longer touch the panel edge.

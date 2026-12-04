@@ -147,6 +147,12 @@ T["Attunements: "] = "Zugänge: "
 T["Attuned"] = "Zugang"
 T["Not attuned"] = "Kein Zugang"
 T["Onyxia's Lair"] = "Onyxias Hort"
+T["Tier 0.5 (Dungeon Set 2)"] = "Tier 0.5 (Dungeonset 2)"
+T["The quest chain that upgrades Dungeon Set 1 to Dungeon Set 2, from Deliana (Ironforge) or Mokvar (Orgrimmar)."] =
+	"Die Questreihe, die Dungeonset 1 zu Dungeonset 2 aufwertet, bei Deliana (Eisenschmiede) oder Mokvar (Orgrimmar)."
+T["Finished"] = "Abgeschlossen"
+T["In progress"] = "In Arbeit"
+T["Not started"] = "Nicht begonnen"
 T["Every raid member needs %s in their bags (it does not need to be equipped)."] =
 	"Jedes Raidmitglied braucht %s in den Taschen (es muss nicht angelegt sein)."
 T["Select a character."] = "Wähle einen Charakter."

@@ -20,6 +20,43 @@ ns.Pages.Chars = Chars
 -- (loaded on demand) expands them into the full chain to show step progress.
 -- Add future raids/keys here when Blizzard announces them.
 ---------------------------------------------------------------------------
+-- Tier 0.5 (Dungeon Set 2 upgrade): Deliana/Mokvar -> Anthion -> Bodley -> Lord Valthalak
+-- -> "Saving the Best for Last". 29 steps in order; each step lists every quest ID of that
+-- step (per class/faction, and the later re-releases ForeverDB also lists), because which
+-- IDs the Forever server uses isn't known: a step is done when any of them is. Taken from
+-- ForeverDB's quest data (prerequisite chain of "Saving the Best for Last").
+local T05_STEPS = {
+	{ 8905, 8906, 8907, 8908, 8909, 8910, 8911, 8912, 8913, 8914, 8915, 8916, 8917, 8918, 8919, 8920, 84147, 84148, 84149, 84150, 84151, 84152, 84153, 84154, 84155, 84156, 84157, 84158, 84159, 84160, 84161, 84162, 97411, 97447 }, -- An Earnest Proposition
+	{ 8922, 8923 }, -- A Supernatural Device
+	{ 8921 }, -- The Ectoplasmic Distiller
+	{ 8924 }, -- Hunting for Ectoplasm
+	{ 8925 }, -- A Portable Power Source
+	{ 8928 }, -- A Shifty Merchant
+	{ 8977 }, -- Return to Deliana
+	{ 8926, 8927, 8931, 8932, 8933, 8934, 8935, 8936, 8937, 8938, 8939, 8940, 8941, 8942, 8943, 8944, 84163, 84164, 84165, 84166, 84167, 84168, 84169, 84170, 84171, 84172, 84173, 84174, 84175, 84176, 84177, 84178, 97412, 97448 }, -- Just Compensation
+	{ 8929, 8930 }, -- In Search of Anthion
+	{ 8945 }, -- Dead Man's Plea
+	{ 8946 }, -- Proof of Life
+	{ 8947 }, -- Anthion's Strange Request
+	{ 8948 }, -- Anthion's Old Friend
+	{ 8949 }, -- Falrin's Vendetta
+	{ 8950 }, -- The Instigator's Enchantment
+	{ 9015 }, -- The Challenge
+	{ 8951, 8952, 8953, 8954, 8955, 8956, 8957, 8958, 8959, 9016, 9017, 9018, 9019, 9020, 9021, 9022, 9030, 84179, 84180, 84181, 84182, 84183, 84184, 84185, 84186, 84187, 84188, 84189, 84190, 84191, 84192, 84193, 84194, 97413, 97449 }, -- Anthion's Parting Words
+	{ 8960, 9032 }, -- Bodley's Unfortunate Fate
+	{ 8961 }, -- Three Kings of Flame
+	{ 8962, 8963, 8964, 8965 }, -- Components of Importance
+	{ 8966, 8967, 8968, 8969 }, -- The Left Piece of Lord Valthalak's Amulet
+	{ 8970 }, -- I See Alcaz Island In Your Future...
+	{ 8985, 8986, 8987, 8988 }, -- More Components of Importance
+	{ 8989, 8990, 8991, 8992 }, -- The Right Piece of Lord Valthalak's Amulet
+	{ 8994 }, -- Final Preparations
+	{ 8995 }, -- Mea Culpa, Lord Valthalak
+	{ 8996 }, -- Return to Bodley
+	{ 8997, 8998 }, -- Back to the Beginning
+	{ 8999, 9000, 9001, 9002, 9003, 9004, 9005, 9006, 9007, 9008, 9009, 9010, 9011, 9012, 9013, 9014, 84195, 84196, 84197, 84198, 84199, 84200, 84201, 84202, 84203, 84204, 84205, 84206, 84207, 84208, 84209, 84210, 97414, 97450 }, -- Saving the Best for Last
+}
+
 ns.ATTUNEMENTS = {
 	{
 		key = "ONY", short = "Ony", name = L["Onyxia's Lair"], raid = true,
@@ -30,11 +67,18 @@ ns.ATTUNEMENTS = {
 		note = "Every raid member needs %s in their bags (it does not need to be equipped).",
 		noteFallback = "Drakefire Amulet",
 	},
+	{
+		key = "T05", short = "T0.5", name = L["Tier 0.5 (Dungeon Set 2)"],
+		steps = T05_STEPS,          -- explicit chain (see above), no ForeverDB needed
+		note = "The quest chain that upgrades Dungeon Set 1 to Dungeon Set 2, from Deliana (Ironforge) or Mokvar (Orgrimmar).",
+		labels = { "Finished", "In progress", "Not started" },
+	},
 }
 
 -- Attunement texts with the game's own names: the instance by map ID, items by item ID.
 function ns.AttNote(a)
-	return L[a.note]:format(ns.ItemName(a.items and a.items[1]) or a.noteFallback)
+	if not a.items then return L[a.note] end
+	return L[a.note]:format(ns.ItemName(a.items[1]) or a.noteFallback)
 end
 local function AttNames()
 	for _, a in ipairs(ns.ATTUNEMENTS) do
@@ -56,9 +100,15 @@ local function ItemCount(id)
 	return GetItemCount and GetItemCount(id, true) or 0
 end
 
+local function AnyDone(ids)
+	for _, q in ipairs(ids) do if QuestDone(q) then return true end end
+	return false
+end
+
 local function IsAttuned(a)
 	for _, i in ipairs(a.items or {}) do if ItemCount(i) > 0 then return true end end
-	for _, q in ipairs(a.quests or {}) do if QuestDone(q) then return true end end
+	if a.quests and AnyDone(a.quests) then return true end
+	if a.steps and AnyDone(a.steps[#a.steps]) then return true end -- the last step is the end
 	return false
 end
 
@@ -105,11 +155,25 @@ local function CurrentStep(chain)
 	end
 end
 
+-- Explicit step list: steps done (any ID of a step) and the step in the quest log.
+local function StepProgress(a, done)
+	local n, cur = 0, nil
+	for _, step in ipairs(a.steps) do
+		if done or AnyDone(step) then n = n + 1
+		elseif not cur then cur = CurrentStep(step) end
+	end
+	return n, cur
+end
+
 local function CollectAttunements()
 	local att, prog = {}, {}
 	for _, a in ipairs(ns.ATTUNEMENTS) do
 		local done = IsAttuned(a)
 		if done then att[#att + 1] = a.key end
+		if a.steps then
+			local n, cur = StepProgress(a, done)
+			if n > 0 or cur then prog[a.key] = { n, #a.steps, cur } end
+		else
 		-- Without a cached ForeverDB chain, still look for the final quests in the log.
 		local chain = ChainFor(a, false)
 		local steps = (chain and #chain > 0) and chain or a.quests
@@ -120,6 +184,7 @@ local function CollectAttunements()
 		local cur = not done and steps and CurrentStep(steps) or nil
 		if (chain and #chain > 0) or cur then
 			prog[a.key] = { n, chain and #chain or 0, cur }
+		end
 		end
 	end
 	return att, prog
@@ -487,7 +552,17 @@ local function AttTooltip(owner, a, name)
 				GameTooltip:AddLine(L["Requires: "] .. text)
 			end
 		end
-		if isMe then
+		if isMe and a.steps then
+			GameTooltip:AddLine(" ")
+			GameTooltip:AddLine(L["Your progress:"])
+			local attuned = c and HasAtt(c, a.key)
+			for i, step in ipairs(a.steps) do
+				local done = attuned or AnyDone(step)
+				local title = ns.FDB.QuestName(step[1]) or (L["Quest "] .. step[1])
+				GameTooltip:AddLine(("%s %d. %s"):format(done and READY or NOT_READY, i, title),
+					done and 0.6 or 1, done and 0.6 or 1, done and 0.6 or 1)
+			end
+		elseif isMe then
 			local chain = ChainFor(a, true)
 			if chain and #chain > 0 then
 				GameTooltip:AddLine(" ")
@@ -521,8 +596,8 @@ local COLS = {
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = L["Spec"], width = 136 },
-	{ key = "att", label = L["Attunements"], width = 90 },
+	{ key = "spec", label = L["Spec"], width = 116 },
+	{ key = "att", label = L["Attunements"], width = 110 },
 }
 local GETTERS = {
 	name = function(d) return d.short end,
@@ -545,7 +620,15 @@ local GETTERS = {
 local function MatchesFilter(c, filter)
 	if not filter then return true end
 	if not c then return false end
-	return HasAtt(c, filter.att) == filter.has
+	local has = HasAtt(c, filter.att)
+	if filter.state then -- step lists: "done" / "progress" / "none"
+		local p = c.prog and c.prog[filter.att]
+		local started = p and ((p[1] or 0) > 0 or p[3] ~= nil)
+		if filter.state == "done" then return has end
+		if filter.state == "progress" then return not has and started and true or false end
+		return not has and not started
+	end
+	return has == filter.has
 end
 
 function Chars:Build(page)
@@ -571,8 +654,16 @@ function Chars:Build(page)
 			self.attFilters[a.key .. "1"] = self.attFilters[a.key .. "1"] or { att = a.key, has = true }
 			self.attFilters[a.key .. "0"] = self.attFilters[a.key .. "0"] or { att = a.key, has = false }
 			local sub = root:CreateButton(a.name)
-			sub:CreateRadio(L["Attuned"], Is, Set, self.attFilters[a.key .. "1"])
-			sub:CreateRadio(L["Not attuned"], Is, Set, self.attFilters[a.key .. "0"])
+			if a.labels then
+				for i, state in ipairs({ "done", "progress", "none" }) do
+					local k = a.key .. state
+					self.attFilters[k] = self.attFilters[k] or { att = a.key, state = state }
+					sub:CreateRadio(L[a.labels[i]], Is, Set, self.attFilters[k])
+				end
+			else
+				sub:CreateRadio(L["Attuned"], Is, Set, self.attFilters[a.key .. "1"])
+				sub:CreateRadio(L["Not attuned"], Is, Set, self.attFilters[a.key .. "0"])
+			end
 		end
 	end)
 
@@ -643,7 +734,7 @@ function Chars:InitRow(row, data)
 		f.gs:SetText((c.gs or 0) > 0 and c.gs or "")
 		f.spec:SetText(SpecShort(c.spec))
 		local att = {}
-		for _, a in ipairs(ns.ATTUNEMENTS) do if a.raid then att[#att + 1] = AttText(c, a) end end
+		for _, a in ipairs(ns.ATTUNEMENTS) do att[#att + 1] = AttText(c, a) end
 		f.att:SetText(table.concat(att, " "))
 	else
 		f.ilvl:SetText("")
