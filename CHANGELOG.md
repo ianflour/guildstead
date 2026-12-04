@@ -1,5 +1,9 @@
 # Iemon Crew
 
+## 1.2.1
+
+- **Professions:** material names show right away. Before, the first time a recipe was opened its materials could show as "item:12345" until the tab was opened again. The window now redraws as soon as the game has loaded the names (Raid Prep item names and attunement quest names too).
+
 ## 1.2.0
 
 - **Key binding:** open Iemon Crew with a key of your choice.

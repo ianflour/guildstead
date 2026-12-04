@@ -31,13 +31,21 @@ end
 ---------------------------------------------------------------------------
 -- Utilities
 ---------------------------------------------------------------------------
--- Names by ID, in the client's language, straight from the game. Not cached yet: asks
--- the game to load it (the next refresh shows it) and returns nil, so callers fall back.
+-- Names by ID, in the client's language, straight from the game. When the game doesn't
+-- have one cached yet, it is asked to load it and nil is returned (callers show a
+-- placeholder). As soon as the game has loaded it, "NAMES" fires (batched) so the open
+-- window redraws with the real name.
+local pendingItems, pendingQuests = {}, {}
+ns.pendingItems, ns.pendingQuests = pendingItems, pendingQuests -- tests
+
 function ns.ItemName(id)
 	if not (id and C_Item) then return nil end
 	local n = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)
 	if type(n) == "string" and n ~= "" then return n end
-	if C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+	if not pendingItems[id] and C_Item.RequestLoadItemDataByID then
+		pendingItems[id] = true
+		pcall(C_Item.RequestLoadItemDataByID, id)
+	end
 	return nil
 end
 
@@ -45,8 +53,29 @@ function ns.QuestName(id)
 	if not (id and C_QuestLog) then return nil end
 	local n = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(id)
 	if type(n) == "string" and n ~= "" and not (issecretvalue and issecretvalue(n)) then return n end
-	if C_QuestLog.RequestLoadQuestByID then pcall(C_QuestLog.RequestLoadQuestByID, id) end
+	if not pendingQuests[id] and C_QuestLog.RequestLoadQuestByID then
+		pendingQuests[id] = true
+		pcall(C_QuestLog.RequestLoadQuestByID, id)
+	end
 	return nil
+end
+
+do
+	local names = CreateFrame("Frame")
+	for _, e in ipairs({ "ITEM_DATA_LOAD_RESULT", "GET_ITEM_INFO_RECEIVED", "QUEST_DATA_LOAD_RESULT" }) do
+		pcall(names.RegisterEvent, names, e)
+	end
+	local queued = false
+	names:SetScript("OnEvent", function(_, event, id)
+		local pending = event == "QUEST_DATA_LOAD_RESULT" and pendingQuests or pendingItems
+		if pending[id] ~= true then return end
+		-- "done", not nil: an ID is requested at most once per session, so an item the game
+		-- can't load never turns into a request/redraw loop.
+		pending[id] = "done"
+		if queued then return end -- many names arrive together: one redraw
+		queued = true
+		C_Timer.After(0.1, function() queued = false; ns.Fire("NAMES") end)
+	end)
 end
 
 function ns.Print(msg)

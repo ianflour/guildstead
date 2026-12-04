@@ -122,6 +122,7 @@ function UI:Build()
 	self:SelectTab(1)
 
 	ns.On("DATA", function() self:MarkDirty() end)
+	ns.On("NAMES", function() self:MarkDirty() end) -- item/quest names the game just loaded
 	local ev = CreateFrame("Frame")
 	ev:RegisterEvent("PLAYER_GUILD_UPDATE")
 	ev:RegisterEvent("GUILD_ROSTER_UPDATE")

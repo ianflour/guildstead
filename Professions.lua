@@ -641,7 +641,7 @@ function Profs:ShowRecipe(index)
 	if mats then
 		rows[#rows + 1] = { header = L["Materials"] }
 		for _, m in ipairs(mats) do
-			local name = ns.ItemName(m[1]) or ("item:" .. m[1])
+			local name = ns.ItemName(m[1]) or GRAY_FONT_COLOR:WrapTextInColorCode("...") -- redrawn when loaded
 			local icon = C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(m[1]) or 134400
 			local have = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true) or 0
 			local count = have >= m[2] and GREEN_FONT_COLOR:WrapTextInColorCode(("%d/%d"):format(have, m[2]))
