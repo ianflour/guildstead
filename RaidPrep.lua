@@ -6,55 +6,105 @@ local L = ns.L
 -- consumables, and for each of them who in the guild has it (bags, bank, equipped)
 -- and who can craft it (Professions tab data).
 --
--- Boss types, biomes and the item picks come from a community preview of the Forever
--- raids (unconfirmed, hence the "?" marks); raid sizes and the Onyxia attunement from
--- Blizzard's raid overview. Item and recipe IDs are checked against ForeverDB and the
--- Forever client's recipe table.
+-- Boss names and order: the game's encounter list (client data, via ForeverDB). Boss
+-- abilities: datamined from the client by community guides (untested, may change).
+-- Creature types and biomes: community preview, unconfirmed (hence the "?" marks).
+-- Raid sizes, entrances and the Onyxia attunement: Blizzard's raid overview. Item and
+-- recipe IDs are checked against ForeverDB and the Forever client's recipe table.
 local Prep = {}
 ns.Prep = Prep
 ns.Pages = ns.Pages or {}
 ns.Pages.Prep = Prep
 
--- Shared entries. `r` = recipe spell IDs (their crafted items count as owned items).
--- Entries list IDs only: every row's name comes from the game by ID, in the client's
--- language. A group (several recipes/items) is shown as one row per item with the
--- group's note, except `variants` (versions of one item, e.g. one per class).
-local HEAL_MANA = { r = { 17556, 17580 } }
-local FLASKS = { r = { 17635, 17636, 17637 } }
-local ELIXIRS = { r = { 17571, 11472, 17557, 17573, 11476, 26277, 21923, 24365, 17555, 17554 } }
-local CLEANSE = { r = { 11452, 17572, 23787 }, items = { 6452 } }
+-- Entries: `r` = recipe spell IDs (their crafted items count as owned items), `items` =
+-- item IDs, `note` = the "Why" text. Entries list IDs only: every row's name comes from
+-- the game by ID, in the client's language. A group (several recipes/items) is shown as
+-- one row per item with the group's note, except `variants` (versions of one item, e.g.
+-- one per class). Shared rows, each with what it gives:
+local function Rows(list, overrides)
+	local out = {}
+	for _, e in ipairs(list) do
+		local copy = {}
+		for k, v in pairs(e) do copy[k] = v end
+		local id = (e.r and e.r[1]) or (e.items and e.items[1])
+		if overrides and overrides[id] then copy.note = overrides[id] end
+		out[#out + 1] = copy
+	end
+	return out
+end
+local HEAL_MANA = {
+	{ r = { 17556 }, note = "emergency heal (1050-1750)" },
+	{ r = { 17580 }, note = "healers & casters: mana (1350-2250)" },
+}
+local FLASKS = {
+	{ r = { 17635 }, note = "+1200 max health (tanks)" },
+	{ r = { 17636 }, note = "+2000 max mana (healers)" },
+	{ r = { 17637 }, note = "+150 spell damage (casters)" },
+}
+-- Forever's own flasks: bonus only in Mount Hyjal, Hyjal Summit and Barrow Deeps (datamined).
+local NATURAL_FLASKS = {
+	{ r = { 1293559 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
+	{ r = { 1293560 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
+	{ r = { 1293561 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
+	{ r = { 1293562 }, note = "Forever flask: bonus in Hyjal & Barrow Deeps" },
+}
+local ELIXIRS = {
+	{ r = { 17571 }, note = "+25 agility, +2% crit (physical)" },
+	{ r = { 11472 }, note = "+25 strength (melee)" },
+	{ r = { 17557 }, note = "+18 strength & stamina (tanks, melee)" },
+	{ r = { 17573 }, note = "+35 spell damage (casters)" },
+	{ r = { 11476 }, note = "+40 shadow damage (warlocks, shadow priests)" },
+	{ r = { 26277 }, note = "+40 fire damage (fire mages, warlocks)" },
+	{ r = { 21923 }, note = "+15 frost damage (frost mages)" },
+	{ r = { 24365 }, note = "+12 mana every 5 sec (healers)" },
+	{ r = { 17555 }, note = "+18 intellect & spirit (healers)" },
+	{ r = { 17554 }, note = "+450 armor (tanks)" },
+}
+local CLEANSE = {
+	{ r = { 11452 }, note = "removes a curse, disease, poison or magic effect every 5 sec" },
+	{ r = { 17572 }, note = "removes a curse, a disease and a poison" },
+	{ r = { 23787 }, note = "removes poisons (First Aid)" },
+}
 local ROYAL_SEAL = { 18465, 18466, 18467, 18468, 18469, 18470, 18471, 18472, 18473 } -- one per class
-local function With(entry, note)
-	local copy = {}
-	for k, v in pairs(entry) do copy[k] = v end
-	copy.note = note
-	return copy
+local function Join(...)
+	local out = {}
+	for _, list in ipairs({ ... }) do for _, e in ipairs(list) do out[#out + 1] = e end end
+	return out
 end
 
+-- Bosses: { name, creature type (short), details for the tooltip }. Names and order are the
+-- game's own encounter list (client data via ForeverDB, Dec 2026); creature types and abilities
+-- are datamined or guessed from previews and marked "?" where unconfirmed.
 Prep.RAIDS = {
 	{
 		key = "BARROW", name = "Barrow Deeps", size = 10,
 		biome = "Cavernous / Underground · Stronghold (possibly Haunted)",
+		facts = {
+			"Entrances: Mount Hyjal, Winterspring,",
+			"Blackmaw Hold (past Varrox Bleakhoof).",
+			"8 bosses; Sonya Darkhallow likely last.",
+			"Raid weapons: Holy, vs Demons & Undead.",
+		},
 		bosses = {
-			{ "Deepscar Matriarch", "Beast" },
-			{ "Khalith the Dreadspinner", "Beast (spider)" },
-			{ "Amethrax", "Elemental?" },
-			{ "Ravus & Darlissa", "Beast (spider pair)" },
+			{ "Chillhowl", "Unknown (frost?)", "Replaced Deepscar Matriarch of the BlizzCon demo. No abilities in public data yet." },
 			{ "Elder Tangleclaw", "Beast? Humanoid?" },
-			{ "Well of Sorrow", "Undead / Spirit" },
-			{ "Del'lynar Songwood", "Humanoid (night elf)" },
-			{ "Sonya Darkhallow", "Humanoid / Undead" },
+			{ "Khalith the Dreadspinner", "Beast (spider)?", "Spider boss: expect poisons and webs (no abilities datamined yet)." },
+			{ "Well of Sorrow", "Undead / Spirit?" },
+			{ "Amethrax", "Crystal giant?", "Datamined crystal giant spells (Amethyst Cleave, Amethyst Expulsion, Phase Transition) are probably his." },
+			{ "Del'lynar Songwood", "Humanoid? (night elf)" },
+			{ "Ravus and Darlissa", "Beast? (spider pair)", "Two bosses fought together." },
+			{ "Sonya Darkhallow", "Humanoid / Undead?", "Likely the final boss: the only one with a kill statistic in the client." },
 		},
-		consumables = {
-			{ r = { 17575 } },
-			{ r = { 17578 }, note = "barrow / spirits" },
-			{ r = { 17577 }, note = "Amethrax?" },
+		consumables = Join({
+			{ r = { 17575 }, note = "Chillhowl? (frost, unconfirmed)" },
+			{ r = { 17578 }, note = "barrow spirits & undead (shadow)" },
+			{ r = { 17577 }, note = "Amethrax? (crystal magic)" },
 			{ items = { 13180 }, note = "AoE damage to undead" },
-			With(CLEANSE, "poisons & curses"),
-			{ r = { 6624 }, note = "stun & snare immunity" },
-			HEAL_MANA, FLASKS, ELIXIRS,
-		},
+		}, CLEANSE, {
+			{ r = { 6624 }, note = "stun & snare immunity (spiders' webs)" },
+		}, HEAL_MANA, NATURAL_FLASKS, FLASKS, ELIXIRS),
 		equipment = {
+			{ items = { 277136 }, note = "opens Vord'anaar Prison inside (datamined)" },
 			{ items = { 13209 }, note = "AP vs undead" },
 			{ items = { 19812 }, note = "spell damage vs undead" },
 			{ items = { 13246 }, note = "AP proc vs undead" },
@@ -70,29 +120,37 @@ Prep.RAIDS = {
 	{
 		key = "SUMMIT", name = "Hyjal Summit", size = 20,
 		biome = "Forest & Grassland · Mountainous",
+		facts = {
+			"At the summit of Mount Hyjal.",
+			"Route: Everlook, Darkwhisper Gorge,",
+			"then the Summit of Eternity flight point.",
+			"13 bosses; The Wild King likely last.",
+			"Fear answers: Fear Ward, Tremor Totem.",
+		},
 		bosses = {
 			{ "Bandalar", "Elemental?" },
-			{ "Ancient of Decay", "Elemental? Undead?" },
-			{ "Time-Lost Battalion", "Humanoid?" },
-			{ "Sylvestris Dusksong", "Humanoid? (night elf)" },
-			{ "Old Gloomlurker", "Beast? Undead?" },
-			{ "Gharalis the Abyssal", "Demon?" },
-			{ "Kathris the Haunted", "Undead?" },
-			{ "Anara Chillwind", "Elemental? Humanoid?" },
-			{ "Elder Minderel", "Elemental? Humanoid?" },
+			{ "Ancient of Decay", "Elemental? Undead?", "An ancient of decay: expect disease or nature damage (no abilities datamined yet)." },
+			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
+			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shared health), Elune's Grace." },
+			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Renewing Fog." },
+			{ "Gharalis the Abyssal", "Demon?", "Datamined: Rotting Spit (nature damage over time), Unstable Possession." },
+			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear." },
+			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (collapse when they expire), Starfall, Lunar Cascade (knockback), Singularity (pull). Spread out." },
+			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize, which makes him take extra fire damage." },
 			{ "Tracker Stillwind", "Humanoid?" },
 			{ "Council of Thorns", "Humanoid? Elemental?" },
-			{ "Nythus the Dreambound", "Dragonkin?" },
-			{ "The Wild King", "Beast? (wild god)" },
+			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream, Emerald Stasis, Dreamless Waking (stun)." },
+			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Dreadful Screech (area fear), Dire Laceration (bleed, less healing taken), Wild Form, Convoke the Spirits." },
 		},
-		consumables = {
-			{ r = { 17575 }, note = "Anara Chillwind?" },
-			{ r = { 17578 }, note = "Kathris · Gharalis?" },
-			{ r = { 17576 } },
-			With(CLEANSE, "disease & poison"),
-			{ r = { 6624 }, note = "roots & stuns" },
-			HEAL_MANA, FLASKS, ELIXIRS,
-		},
+		consumables = Join({
+			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)" },
+			{ r = { 17578 }, note = "Kathris the Haunted: shadow souls" },
+			{ r = { 17576 }, note = "Gharalis: Rotting Spit (nature)" },
+			{ r = { 17575 }, note = "Anara Chillwind? (frost, unconfirmed)" },
+		}, Rows(CLEANSE, { [17572] = "disease & poison (Ancient of Decay?, Gharalis)" }), {
+			{ r = { 6624 }, note = "Nythus: Dreamless Waking (stun), roots" },
+		}, HEAL_MANA, NATURAL_FLASKS, FLASKS,
+		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes extra fire damage" })),
 		equipment = {
 			{ items = { 19120, 270275 }, note = "AP tripled in Forest" },
 			{ items = { 270225, 270276 }, note = "Forest" },
@@ -108,15 +166,21 @@ Prep.RAIDS = {
 	{
 		key = "ONY", name = "Onyxia's Lair", mapID = 249, size = 40, attune = "ONY",
 		biome = "Cavernous / Underground",
-		bosses = { { "Onyxia", "Dragonkin" } },
-		consumables = {
+		facts = {
+			"Dustwallow Marsh. Every member needs the",
+			"Drakefire Amulet in their bags to enter.",
+			"Three phases: fire breaths, fireballs, fear.",
+		},
+		bosses = {
+			{ "Onyxia", "Dragonkin", "Phase 1: tank & fire breath. Phase 2: airborne, fireballs and whelps. Phase 3: Deep Breath, Bellowing Roar (fear), lava eruptions." },
+		},
+		consumables = Join({
 			{ r = { 17574 }, note = "breaths & fireballs" },
 			{ items = { 12455 }, note = "+15 fire resistance" },
 			{ r = { 1250778 }, note = "+400 health, +500 armor" },
 			{ r = { 17570 }, note = "tanks" },
 			{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
-			HEAL_MANA, FLASKS, ELIXIRS,
-		},
+		}, HEAL_MANA, FLASKS, ELIXIRS),
 		equipment = {
 			{ items = { 16309 }, note = "required to enter (in bags)" },
 		},
@@ -246,7 +310,7 @@ function Prep:Build(page)
 	local list = W.ColumnList(page, COLS, nil, 20, function(row, data) self:InitRow(row, data) end)
 	self.box = list.box
 
-	self.hint = W.Label(page, L["Boss types and picks are from a community preview and may change."], "GameFontDisableSmall")
+	self.hint = W.Label(page, L["Bosses from game data; abilities datamined, types (?) unconfirmed. May change."], "GameFontDisableSmall")
 	self.hint:SetPoint("BOTTOMLEFT", 10, 8)
 
 	local d = W.DetailInset(page, list)
@@ -301,8 +365,15 @@ function Prep:InitRow(row, data)
 	if data.boss then
 		row.Selected:Hide()
 		row:SetScript("OnClick", nil)
-		row:SetScript("OnEnter", nil)
-		f.name:SetText(data.boss[1])
+		local b = data.boss
+		row:SetScript("OnEnter", b[3] and function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetText(b[1], 1, 1, 1)
+			GameTooltip:AddLine(L[b[2]], 0.4, 1, 0.8)
+			GameTooltip:AddLine(L[b[3]], 1, 0.82, 0, true)
+			GameTooltip:Show()
+		end or nil)
+		f.name:SetText(data.boss[1] .. (data.boss[3] and GRAY_FONT_COLOR:WrapTextInColorCode(" (?)") or ""))
 		f.note:SetText(GREEN_FONT_COLOR:WrapTextInColorCode(L[data.boss[2]]))
 		f.have:SetText("")
 		f.craft:SetText("")
@@ -378,7 +449,7 @@ function Prep:Refresh()
 	local owned, index = BuildOwners(self.onlineOnly), ns.Recipes.BuildIndex()
 	self.owned, self.index = owned, index
 	local rows = {}
-	rows[#rows + 1] = { header = (L["Likely bosses (%d)"]):format(#raid.bosses) }
+	rows[#rows + 1] = { header = (L["Bosses (%d)"]):format(#raid.bosses) }
 	for _, b in ipairs(raid.bosses) do rows[#rows + 1] = { boss = b } end
 	for _, section in ipairs({ { L["Useful consumables"], raid.consumables }, { L["Useful equipment"], raid.equipment } }) do
 		rows[#rows + 1] = { header = section[1] }
@@ -420,9 +491,14 @@ function Prep:RefreshDetail()
 				for _, name in ipairs(missing) do rows[#rows + 1] = { text = ns.ColoredName(name, true) } end
 			end
 		end
+		if raid.facts then
+			rows[#rows + 1] = { header = L["About this raid"] }
+			for _, fact in ipairs(raid.facts) do rows[#rows + 1] = { text = L[fact] } end
+		end
 		rows[#rows + 1] = { header = L["How to use"] }
 		rows[#rows + 1] = { text = L["Click a consumable or item to see who"] }
 		rows[#rows + 1] = { text = L["has it and who can craft it."] }
+		rows[#rows + 1] = { text = L["Hover a boss marked (?) for its abilities."] }
 	else
 		d.icon:SetTexture(EntryIcon(e))
 		d.title:SetText(EntryName(e))

@@ -1,5 +1,17 @@
 # Iemon Crew
 
+## 1.8.0
+
+- **Raid Prep:** updated with datamined information about the Forever raids.
+  - **Bosses** come from the game's own encounter list, in its order. Barrow Deeps: **Chillhowl** replaces Deepscar Matriarch from the BlizzCon demo. The likely final bosses (Sonya Darkhallow, The Wild King) are marked.
+  - **Boss abilities:** hover a boss marked (?) to see its datamined abilities, for example Anara Chillwind's Starfall or The Wild King's area fear.
+  - **About this raid:** entrances and routes (Barrow Deeps: Mount Hyjal, Winterspring, Blackmaw Hold), final boss, and the Onyxia attunement.
+  - **Every row has a "Why":** each flask, elixir and potion says what it gives and who it's for, for example "+40 fire damage (fire mages, warlocks)".
+  - **Protection potions point to the boss that needs them**, for example arcane for Anara Chillwind's Starfall, shadow for Kathris, nature for Gharalis' Rotting Spit. Greater Firepower is marked for Elder Minderel, who takes extra fire damage.
+  - **New rows:** the four Forever "Natural" flasks (bonus in Hyjal and Barrow Deeps) and the Brooch of the Wardens (opens Vord'anaar Prison).
+  - Plain Anti-Venom is gone: it only cures poisons up to level 35.
+  - Abilities are datamined and untested, and creature types are still unconfirmed (marked "?"). Both may change when the raids open.
+
 ## 1.7.0
 
 - **Setup check:** if something the addon needs is missing, a window says what and how to fix it, instead of Lua errors.
