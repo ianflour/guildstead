@@ -1,5 +1,10 @@
 # Iemon Crew
 
+## 1.4.1
+
+- **Characters:** the attunement column now shows one light per tracked attunement: green = done, yellow = in progress, red = not started.
+  - Hover a row to see which light is which, with the step count.
+
 ## 1.4.0
 
 - **Characters:** Tier 0.5 (Dungeon Set 2) quest chain, shown like the attunements.

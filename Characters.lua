@@ -491,6 +491,37 @@ local function AttText(c, a)
 	return GRAY_FONT_COLOR:WrapTextInColorCode(a.short)
 end
 
+-- One light per attunement in the list (the game's own indicator icons):
+-- green = done, yellow = in progress, red = not started.
+local LIGHT = {
+	done = [[|TInterface\COMMON\Indicator-Green:14:14|t]],
+	progress = [[|TInterface\COMMON\Indicator-Yellow:14:14|t]],
+	none = [[|TInterface\COMMON\Indicator-Red:14:14|t]],
+}
+local function AttState(c, a)
+	if HasAtt(c, a.key) then return "done" end
+	local p = c.prog and c.prog[a.key]
+	if p and ((p[1] or 0) > 0 or p[3]) then return "progress" end
+	return "none"
+end
+Chars.AttState = AttState -- tests
+
+-- Row tooltip: which light is which, with the step count.
+local function AttLightsTooltip(owner, c)
+	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
+	GameTooltip:SetText(L["Attunements"], 1, 1, 1)
+	for _, a in ipairs(ns.ATTUNEMENTS) do
+		local state, p = AttState(c, a), c.prog and c.prog[a.key]
+		local status
+		if state == "done" then status = GREEN_FONT_COLOR:WrapTextInColorCode(L[a.labels and a.labels[1] or "Attuned"])
+		elseif state == "progress" then
+			status = NORMAL_FONT_COLOR:WrapTextInColorCode((p and (p[2] or 0) > 0) and ("%d/%d"):format(p[1], p[2]) or L["In progress"])
+		else status = RED_FONT_COLOR:WrapTextInColorCode(L[a.labels and a.labels[3] or "Not attuned"]) end
+		GameTooltip:AddDoubleLine(LIGHT[state] .. " " .. a.name, status, 1, 1, 1)
+	end
+	GameTooltip:Show()
+end
+
 -- "Now: <quest> - <objectives>" for the step a character is on, from their quest log.
 local function CurrentText(c, a)
 	local p = c and c.prog and c.prog[a.key]
@@ -596,8 +627,8 @@ local COLS = {
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = L["Spec"], width = 116 },
-	{ key = "att", label = L["Attunements"], width = 110 },
+	{ key = "spec", label = L["Spec"], width = 156 },
+	{ key = "att", label = L["Attunements"], width = 70, justify = "CENTER" },
 }
 local GETTERS = {
 	name = function(d) return d.short end,
@@ -733,9 +764,9 @@ function Chars:InitRow(row, data)
 		f.ilvl:SetText(c.ilvl > 0 and c.ilvl or "")
 		f.gs:SetText((c.gs or 0) > 0 and c.gs or "")
 		f.spec:SetText(SpecShort(c.spec))
-		local att = {}
-		for _, a in ipairs(ns.ATTUNEMENTS) do att[#att + 1] = AttText(c, a) end
-		f.att:SetText(table.concat(att, " "))
+		local lights = {}
+		for _, a in ipairs(ns.ATTUNEMENTS) do lights[#lights + 1] = LIGHT[AttState(c, a)] end
+		f.att:SetText(table.concat(lights, " "))
 	else
 		f.ilvl:SetText("")
 		f.gs:SetText("")
@@ -745,6 +776,8 @@ function Chars:InitRow(row, data)
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(data.name == self.selected)
 	row:SetScript("OnClick", function() self.selected = data.name; self:Refresh() end)
+	row:SetScript("OnEnter", c and function(r) AttLightsTooltip(r, c) end or nil)
+	row:SetScript("OnLeave", GameTooltip_Hide)
 end
 
 function Chars:RefreshDetail()
