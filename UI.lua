@@ -457,10 +457,9 @@ end
 
 function UI:Toggle()
 	if not ns.db then return end
-	if ns.access == "denied" or ns.access == "noguild" then
-		ns.Print(L["This addon is only available to members of "] .. ns.AllowedGuildNames() .. ".")
-		return
-	end
+	if ns.Prereq.Blocked() then ns.Prereq.Show(); return end
+	local guild = ns.Prereq.GuildIssue()
+	if guild then ns.Prereq.Show({ guild }); return end
 	self:Build()
 	if self.frame:IsShown() then HideUIPanel(self.frame) else ShowUIPanel(self.frame) end
 end

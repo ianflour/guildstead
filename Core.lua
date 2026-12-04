@@ -503,15 +503,19 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		ns.db = db
 		ev:UnregisterEvent("ADDON_LOADED")
 	elseif event == "PLAYER_LOGIN" then
+		-- Missing libraries / wrong client: stay off and explain (no errors, no sync).
+		local splash = ns.Prereq.CheckAtLogin()
+		if ns.Prereq.Blocked() then return end
 		ns.Comm.Init()
 		if ns.MinimapButton then ns.MinimapButton.Init() end
 		ns.InitOptions()
 		if ns.Chars then ns.Chars.Init() end
 		if ns.Polls then ns.Polls.Init() end
 		if ns.Gamble then ns.Gamble.Init() end
-		if ns.Keybind then ns.Keybind.CheckAtLogin() end
+		if ns.Keybind and not splash then ns.Keybind.CheckAtLogin() end -- one dialog per login
 		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end
 	elseif event == "GUILD_ROSTER_UPDATE" then
+		if ns.Prereq.Blocked() then return end
 		OnRosterUpdate()
 	elseif event == "PLAYER_GUILD_UPDATE" then
 		if not IsInGuild() then
@@ -530,7 +534,11 @@ end)
 SLASH_IEMONCREW1, SLASH_IEMONCREW2 = "/iemon", "/iemoncrew"
 SlashCmdList.IEMONCREW = function(msg)
 	msg = strtrim((msg or ""):lower())
-	if msg == "" then
+	if ns.Prereq.Blocked() then
+		ns.Prereq.Show() -- every command: the addon is off until fixed
+	elseif msg == "check" or msg == "setup" then
+		if not ns.Prereq.Show() then ns.Print(L["Setup check: everything Iemon Crew needs is there."]) end
+	elseif msg == "" then
 		ns.UI:Toggle()
 	elseif msg == "sync" then
 		if ns.g then ns.Comm.RequestSync(true); ns.Print(L["Comparing data with online guild members."]) end
@@ -549,7 +557,7 @@ SlashCmdList.IEMONCREW = function(msg)
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	else
-		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings."])
+		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check."])
 	end
 end
 

@@ -31,11 +31,13 @@ local L = ns.L
 --   L game|n host mode from to gold paid t u by                   gambling debt
 --   G ...                                    live gambling game traffic (not stored, see Gamble.lua)
 
-local AceComm = LibStub("AceComm-3.0")
-local AceSerializer = LibStub("AceSerializer-3.0")
+-- Missing libraries: the file still loads (no error), the setup check (Prereq.lua)
+-- keeps the addon off and says how to fix it.
+local AceComm = LibStub and LibStub("AceComm-3.0", true)
+local AceSerializer = LibStub and LibStub("AceSerializer-3.0", true)
 
 local Comm = {}
-AceComm:Embed(Comm)
+if AceComm then AceComm:Embed(Comm) end
 ns.Comm = Comm
 
 local PREFIX = "IemonCrew"

@@ -1,5 +1,14 @@
 # Iemon Crew
 
+## 1.7.0
+
+- **Setup check:** if something the addon needs is missing, a window says what and how to fix it, instead of Lua errors.
+  - **Missing libraries** (for example after installing the GitHub "Source code" zip instead of the CurseForge download) or the **wrong game client**: the addon stays off until it's fixed, and opening it shows the check again.
+  - **ForeverDB missing or disabled:** a warning, since only the attunement quest chains need it. When it's disabled, one click enables it and reloads.
+  - A game feature the client lacks (calendar, professions, settings page) is named with the part that won't work.
+  - Warnings can be hidden with "Don't show again". `/iemon check` runs the check at any time.
+  - Opening the window outside the guild shows the same window instead of a chat line.
+
 ## 1.6.1
 
 - **Polls:** the Invite button no longer covers the Delete button, and a long "... voted" line wraps instead of running off the panel.

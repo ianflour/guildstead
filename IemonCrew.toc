@@ -22,6 +22,7 @@
 embeds.xml
 Templates.xml
 Locale.lua
+Prereq.lua
 Core.lua
 Comm.lua
 ForeverDB.lua

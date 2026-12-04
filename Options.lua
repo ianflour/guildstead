@@ -71,5 +71,6 @@ function ns.InitOptions()
 end
 
 function ns.OpenOptions()
+	if ns.Prereq.Blocked() then ns.Prereq.Show() return end
 	if ns.settingsCategory then Settings.OpenToCategory(ns.settingsCategory:GetID()) end
 end
