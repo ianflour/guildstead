@@ -16,13 +16,13 @@ ns.Pages = ns.Pages or {}
 ns.Pages.Prep = Prep
 
 -- Shared entries. `r` = recipe spell IDs (their crafted items count as owned items).
-local HEAL_MANA = { r = { 17556, 17580 }, name = "Major Healing & Mana Potions" }
-local FLASKS = { r = { 17635, 17636, 17637 }, name = "Flasks", note = "Titans · Distilled Wisdom · Supreme Power" }
-local ELIXIRS = {
-	r = { 17571, 11472, 17557, 17573, 11476, 26277, 21923, 24365, 17555, 17554 },
-	name = "Class elixirs", note = "Mongoose, Giants, Greater Arcane, Shadow/Fire/Frost Power...",
-}
-local CLEANSE = { r = { 11452, 17572, 23787 }, items = { 6452 }, name = "Restorative · Purification · Anti-Venom" }
+-- Entries list IDs only: every row's name comes from the game by ID, in the client's
+-- language. A group (several recipes/items) is shown as one row per item with the
+-- group's note, except `variants` (versions of one item, e.g. one per class).
+local HEAL_MANA = { r = { 17556, 17580 } }
+local FLASKS = { r = { 17635, 17636, 17637 } }
+local ELIXIRS = { r = { 17571, 11472, 17557, 17573, 11476, 26277, 21923, 24365, 17555, 17554 } }
+local CLEANSE = { r = { 11452, 17572, 23787 }, items = { 6452 } }
 local ROYAL_SEAL = { 18465, 18466, 18467, 18468, 18469, 18470, 18471, 18472, 18473 } -- one per class
 local function With(entry, note)
 	local copy = {}
@@ -49,22 +49,22 @@ Prep.RAIDS = {
 			{ r = { 17575 } },
 			{ r = { 17578 }, note = "barrow / spirits" },
 			{ r = { 17577 }, note = "Amethrax?" },
-			{ items = { 13180 }, name = "Stratholme Holy Water", note = "AoE damage to undead" },
+			{ items = { 13180 }, note = "AoE damage to undead" },
 			With(CLEANSE, "poisons & curses"),
 			{ r = { 6624 }, note = "stun & snare immunity" },
 			HEAL_MANA, FLASKS, ELIXIRS,
 		},
 		equipment = {
-			{ items = { 13209 }, name = "Seal of the Dawn", note = "AP vs undead" },
-			{ items = { 19812 }, name = "Rune of the Dawn", note = "spell damage vs undead" },
-			{ items = { 13246 }, name = "Argent Avenger", note = "AP proc vs undead" },
-			{ items = { 275347 }, name = "Lichbane", note = "stuns undead" },
-			{ items = ROYAL_SEAL, name = "Royal Seal of Eldre'Thalas", note = "humanoids / Cavernous / Haunted (by class)" },
-			{ items = { 279910 }, name = "Beastslayer's Trident", note = "beast bosses" },
-			{ items = { 280071 }, name = "Flamebreak Talisman", note = "bonus agility near elementals" },
-			{ items = { 13966, 274386 }, name = "Mark of Tyranny · Toy Soldier", note = "Stronghold" },
-			{ items = { 272440, 19287 }, name = "Defender's Grip Stabilizer · DMC: Heroism", note = "Stronghold" },
-			{ items = { 11302, 20512 }, name = "Uther's Strength · Sanctified Orb", note = "Haunted" },
+			{ items = { 13209 }, note = "AP vs undead" },
+			{ items = { 19812 }, note = "spell damage vs undead" },
+			{ items = { 13246 }, note = "AP proc vs undead" },
+			{ items = { 275347 }, note = "stuns undead" },
+			{ items = ROYAL_SEAL, variants = true, note = "humanoids / Cavernous / Haunted (by class)" },
+			{ items = { 279910 }, note = "beast bosses" },
+			{ items = { 280071 }, note = "bonus agility near elementals" },
+			{ items = { 13966, 274386 }, note = "Stronghold" },
+			{ items = { 272440, 19287 }, note = "Stronghold" },
+			{ items = { 11302, 20512 }, note = "Haunted" },
 		},
 	},
 	{
@@ -94,15 +94,15 @@ Prep.RAIDS = {
 			HEAL_MANA, FLASKS, ELIXIRS,
 		},
 		equipment = {
-			{ items = { 19120, 270275 }, name = "Rune of the Guard Captain · Cleansed Vilebranch Medallion", note = "AP tripled in Forest" },
-			{ items = { 270225, 270276 }, name = "Jewel of the Guard Captain · Cleansed Vilebranch Icon", note = "Forest" },
-			{ items = { 270226 }, name = "Golden Banana", note = "Forest" },
-			{ items = { 272060, 272062, 271904, 271906 }, name = "Relentless Raider's Seal (H) · Volunteer's Lucky Seal (A)", note = "Forest" },
-			{ items = { 11819 }, name = "Second Wind", note = "mana, doubled in Mountainous" },
-			{ items = { 13209, 19812 }, name = "Seal of the Dawn · Rune of the Dawn", note = "undead" },
-			{ items = { 13246 }, name = "Argent Avenger", note = "undead" },
-			{ items = { 280071 }, name = "Flamebreak Talisman", note = "elementals" },
-			{ items = { 22268 }, name = "Draconic Infused Emblem", note = "Nythus? (dragonkin)" },
+			{ items = { 19120, 270275 }, note = "AP tripled in Forest" },
+			{ items = { 270225, 270276 }, note = "Forest" },
+			{ items = { 270226 }, note = "Forest" },
+			{ items = { 272060, 272062, 271904, 271906 }, note = "Forest" },
+			{ items = { 11819 }, note = "mana, doubled in Mountainous" },
+			{ items = { 13209, 19812 }, note = "undead" },
+			{ items = { 13246 }, note = "undead" },
+			{ items = { 280071 }, note = "elementals" },
+			{ items = { 22268 }, note = "Nythus? (dragonkin)" },
 		},
 	},
 	{
@@ -111,17 +111,34 @@ Prep.RAIDS = {
 		bosses = { { "Onyxia", "Dragonkin" } },
 		consumables = {
 			{ r = { 17574 }, note = "breaths & fireballs" },
-			{ items = { 12455 }, name = "Juju Ember", note = "+15 fire resistance" },
+			{ items = { 12455 }, note = "+15 fire resistance" },
 			{ r = { 1250778 }, note = "+400 health, +500 armor" },
 			{ r = { 17570 }, note = "tanks" },
-			{ r = { 1251740, 1251734, 1251747 }, name = "Major Frenzy · Spellblasting · Mender's", note = "30 sec burst" },
+			{ r = { 1251740, 1251734, 1251747 }, note = "30 sec burst" },
 			HEAL_MANA, FLASKS, ELIXIRS,
 		},
 		equipment = {
-			{ items = { 16309 }, name = "Drakefire Amulet", note = "required to enter (in bags)" },
+			{ items = { 16309 }, note = "required to enter (in bags)" },
 		},
 	},
 }
+
+-- One row per item: groups become one entry per recipe and per item.
+local function Split(list)
+	local out = {}
+	for _, e in ipairs(list) do
+		if e.variants or #(e.r or {}) + #(e.items or {}) <= 1 then
+			out[#out + 1] = e
+		else
+			for _, id in ipairs(e.r or {}) do out[#out + 1] = { r = { id }, note = e.note } end
+			for _, id in ipairs(e.items or {}) do out[#out + 1] = { items = { id }, note = e.note } end
+		end
+	end
+	return out
+end
+for _, raid in ipairs(Prep.RAIDS) do
+	raid.consumables, raid.equipment = Split(raid.consumables), Split(raid.equipment)
+end
 
 -- Items worth tracking, and each entry's full item list (own items + crafted items).
 local WATCH, WATCH_LIST = {}, {}
@@ -190,17 +207,16 @@ local function RaidName(raid)
 	return (type(zone) == "string" and zone ~= "") and zone or L[raid.name]
 end
 
--- The game's own (localized) item name where the entry is one item; group names are translated.
+-- The row's name, only from the game: the item's name by item ID (the crafted item for a
+-- recipe), or the recipe's spell name while the item isn't loaded yet. The window redraws
+-- once the game has loaded a name.
 local function EntryName(e)
-	-- One or two items: their names from the game by item ID ("A · B").
-	if e.items and #e.items <= 2 and not e.r then
-		local names = {}
-		for i, id in ipairs(e.items) do names[i] = ns.ItemName(id) end
-		if #names == #e.items then return table.concat(names, " · ") end
-	end
-	if e.name then return L[e.name] end
+	local id = EntryItems(e)[1]
+	local name = id and ItemName(id)
+	if name then return name end
 	local r = e.r and ns.Recipes.byID[e.r[1]]
-	return (r and r.item and ItemName(r.item)) or (r and r.en) or "?"
+	if r then return ns.Recipes.Name(r) end
+	return GRAY_FONT_COLOR:WrapTextInColorCode("...")
 end
 
 local function EntryIcon(e)

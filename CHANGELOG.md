@@ -1,5 +1,10 @@
 # Iemon Crew
 
+## 1.2.2
+
+- **Raid Prep:** every useful consumable and item has its own row (each flask, elixir, protection potion and cleansing potion), each with how many members have it and can craft it. The "Why" column only says what it helps against.
+- **Raid Prep:** names always come from the game by item ID, in your client's language.
+
 ## 1.2.1
 
 - **Professions:** material names show right away. Before, the first time a recipe was opened its materials could show as "item:12345" until the tab was opened again. The window now redraws as soon as the game has loaded the names (Raid Prep item names and attunement quest names too).
