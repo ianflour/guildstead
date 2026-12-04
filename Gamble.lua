@@ -68,7 +68,22 @@ function G.ActiveGameOf(name, except)
 	end
 end
 
+-- Roll lines come from CHAT_MSG_SYSTEM, which fires for every system message: only
+-- listen while there is a game (a finished one still takes the host's last roll).
+local listener
+local function Listen()
+	if not listener then return end
+	local any = next(G.games) ~= nil
+	if any and not listener.on then
+		listener:RegisterEvent("CHAT_MSG_SYSTEM")
+	elseif not any and listener.on then
+		listener:UnregisterEvent("CHAT_MSG_SYSTEM")
+	end
+	listener.on = any
+end
+
 local function Changed()
+	Listen()
 	ns.Fire("GAMBLE")
 	if G.page and G.page:IsShown() then G:Refresh() end
 end
@@ -260,9 +275,9 @@ function G.Expire()
 end
 
 function G.Init()
-	local f = CreateFrame("Frame")
-	f:RegisterEvent("CHAT_MSG_SYSTEM")
-	f:SetScript("OnEvent", function(_, _, text) if ns.g then G.OnRollLine(text) end end)
+	listener = CreateFrame("Frame")
+	listener:SetScript("OnEvent", function(_, _, text) if ns.g then G.OnRollLine(text) end end)
+	Listen()
 	C_Timer.NewTicker(60, G.Expire)
 	-- A member who just logged in learns about my running games.
 	ns.On("HELLO", function()

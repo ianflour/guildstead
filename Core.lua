@@ -7,6 +7,14 @@ ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
 BINDING_HEADER_IEMONCREW = ns.NAME
 BINDING_NAME_IEMONCREW_TOGGLE = L["Toggle Iemon Crew"]
 
+-- Layout version of IemonCrewDB. When the saved layout changes, bump it and add a step
+-- to MIGRATIONS that converts the previous version, so old saved data keeps working.
+local DB_VERSION = 1
+local MIGRATIONS = {
+	-- [2] = function(db) ... end,
+}
+ns.DB_VERSION = DB_VERSION
+
 local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true }
 
 -- Guild lock: the addon only activates for characters in one of these guilds.
@@ -500,6 +508,10 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		local db = IemonCrewDB
 		db.guilds = db.guilds or {}
 		for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
+		for v = (db.dbVersion or 0) + 1, DB_VERSION do
+			if MIGRATIONS[v] then MIGRATIONS[v](db) end
+		end
+		db.dbVersion = math.max(db.dbVersion or 0, DB_VERSION) -- a newer version's data is left alone
 		ns.db = db
 		ev:UnregisterEvent("ADDON_LOADED")
 	elseif event == "PLAYER_LOGIN" then
@@ -543,6 +555,10 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.UI:Toggle()
 	elseif msg == "sync" then
 		if ns.g then ns.Comm.RequestSync(true); ns.Print(L["Comparing data with online guild members."]) end
+		local bad = ns.Comm.lastBad
+		if bad then
+			ns.Print((L["%d messages from other clients couldn't be read (last from %s). Ask them to update the addon."]):format(ns.Comm.badMessages, ns.Short(bad.sender)))
+		end
 	elseif msg == "options" or msg == "config" then
 		ns.OpenOptions()
 	elseif msg == "minimap" then

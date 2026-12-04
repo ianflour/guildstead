@@ -1,8 +1,11 @@
 ## Interface: 16001
 ## Title: Iemon Crew
-## Notes: Guild roster notes, mains/alts, specs, professions and raid recipes, attunements, raid prep, polls and raid sign-ups, and guild death rolls for the Iemon Crew.
-## Notes-deDE: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und Raidrezepte, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen sowie Death Rolls für die Iemon Crew.
+## Notes: Guild roster notes, mains/alts, specs, professions and raid recipes, attunements, raid prep, polls and raid sign-ups, guild death rolls and tic-tac-toe for the Iemon Crew.
+## Notes-deDE: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und Raidrezepte, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen, Death Rolls und Tic-Tac-Toe für die Iemon Crew.
 ## Author: Iemon Crew
+## Category: Guild
+## Category-deDE: Gilde
+## X-Website: https://github.com/ianflour/iemon-crew
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
 ## SavedVariables: IemonCrewDB

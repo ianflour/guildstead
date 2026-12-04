@@ -461,5 +461,13 @@ function UI:Toggle()
 	local guild = ns.Prereq.GuildIssue()
 	if guild then ns.Prereq.Show({ guild }); return end
 	self:Build()
-	if self.frame:IsShown() then HideUIPanel(self.frame) else ShowUIPanel(self.frame) end
+	-- The panel manager (Show/HideUIPanel) moves other panels with protected calls, which
+	-- the game blocks in combat: there the window just shows/hides where it is.
+	if InCombatLockdown() then
+		self.frame:SetShown(not self.frame:IsShown())
+	elseif self.frame:IsShown() then
+		HideUIPanel(self.frame)
+	else
+		ShowUIPanel(self.frame)
+	end
 end

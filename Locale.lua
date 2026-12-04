@@ -625,3 +625,4 @@ T["%s challenges you to tic-tac-toe. /iemon ttt to answer."] = "%s fordert dich 
 T["Long flight? /iemon ttt for a round of tic-tac-toe."] = "Langer Flug? /iemon ttt für eine Runde Tic-Tac-Toe."
 T["Suggest tic-tac-toe on flights"] = "Tic-Tac-Toe auf Flügen vorschlagen"
 T["On the first flight of a session, print a hint that /iemon ttt opens tic-tac-toe."] = "Beim ersten Flug einer Sitzung einen Hinweis zeigen, dass /iemon ttt Tic-Tac-Toe öffnet."
+T["%d messages from other clients couldn't be read (last from %s). Ask them to update the addon."] = "%d Nachrichten anderer Clients konnten nicht gelesen werden (zuletzt von %s). Bitte sie, das Addon zu aktualisieren."

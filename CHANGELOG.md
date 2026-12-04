@@ -1,5 +1,14 @@
 # Iemon Crew
 
+## 1.9.1
+
+- **Combat:** opening the window in combat no longer goes through the game's panel manager, which can block addon actions in combat. The window just shows where it is.
+- **Robustness:** a broken or unreadable message from another member's addon (for example an old or modified version) is dropped instead of raising a Lua error. `/iemon sync` says how many there were and from whom.
+- **Performance:** gambling rolls are only read from system chat while a game exists, instead of every system message all the time.
+- **Saved data** now carries a layout version, so future updates can convert old data safely.
+- **Tic-tac-toe:** Escape closes its window, like other windows.
+- **AddOns list:** the addon shows under the "Guild" category, with a link to its website.
+
 ## 1.9.0
 
 - **Tic-tac-toe** for waiting time on flights and in dungeon or raid breaks: a small window you can move anywhere and keep open. Open it with `/iemon ttt` or the button in the Gambling tab.

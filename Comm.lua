@@ -399,7 +399,7 @@ end
 
 local quietData
 
-local function Process(text, dist, sender)
+local function ProcessUnsafe(text, dist, sender)
 	if not ns.g then return end
 	local ok, list = AceSerializer:Deserialize(text)
 	if not ok or type(list) ~= "table" then return end
@@ -446,6 +446,17 @@ local function Process(text, dist, sender)
 		quietData = false
 	end
 	if bucket then AfterBucket(bucket[1], bucket[2], theirs, sender) end
+end
+
+-- Data from other clients (maybe a newer or broken version) must never raise a Lua
+-- error on this one: a failing message is dropped and counted (/iemon sync shows it).
+Comm.badMessages = 0
+local function Process(text, dist, sender)
+	local ok, err = pcall(ProcessUnsafe, text, dist, sender)
+	if not ok then
+		Comm.badMessages = Comm.badMessages + 1
+		Comm.lastBad = { sender = sender, err = tostring(err) }
+	end
 end
 
 function Comm:OnCommReceived(_, text, dist, sender)
