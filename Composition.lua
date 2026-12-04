@@ -133,6 +133,8 @@ function Comp:InitMemberRow(row, data)
 		row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
 		row.extra = W.Label(row, "", "GameFontHighlightSmall", "RIGHT")
 		row.extra:SetPoint("RIGHT", -6, 0)
+		row.name:SetPoint("RIGHT", row.extra, "LEFT", -6, 0)
+		row.name:SetWordWrap(false)
 	end
 	row.Selected:Hide()
 	if data.header then
@@ -149,7 +151,7 @@ function Comp:InitMemberRow(row, data)
 	if atlas then row.icon:SetAtlas(atlas) end
 	row.icon:SetAlpha(data.second and 0.5 or 1)
 	row.name:SetText(ns.ColoredName(data.name, true)
-		.. (data.second and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. L["(second role)"]) or ""))
+		.. (data.second and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. L["(2nd role)"]) or ""))
 	local c = ns.GetChar(data.name)
 	local extra = LEVEL_ABBR and (LEVEL_ABBR .. " " .. (data.info.level or 0)) or tostring(data.info.level or 0)
 	if c and (c.gs or 0) > 0 then extra = extra .. "  GS " .. c.gs end

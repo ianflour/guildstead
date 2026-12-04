@@ -286,7 +286,7 @@ T["Amethrax?"] = "Amethrax?"
 -- Classes & Roles
 T["No role set"] = "Keine Rolle gesetzt"
 T["%d + %d second role"] = "%d + %d Zweitrolle"
-T["(second role)"] = "(Zweitrolle)"
+T["(2nd role)"] = "(2. Rolle)"
 T["Second role"] = "Zweitrolle"
 T["No second role"] = "Keine Zweitrolle"
 T["Max lvl"] = "Max. St."

@@ -352,6 +352,8 @@ function Polls:BuildPoll(d)
 	v.title:SetWordWrap(true)
 	v.sub = W.Label(v, "", "GameFontHighlightSmall")
 	v.sub:SetPoint("TOPLEFT", v.title, "BOTTOMLEFT", 0, -4)
+	v.sub:SetPoint("RIGHT", -14, 0)
+	v.sub:SetWordWrap(true)
 
 	-- Options with your vote (click to vote) and a share bar.
 	v.options = W.ScrollList(v, 24, function(row, data) self:InitOptionRow(row, data) end)
@@ -373,13 +375,13 @@ function Polls:BuildPoll(d)
 	v.voters:SetPoint("TOPLEFT", v.noteLabel, "BOTTOMLEFT", -6, -12)
 	v.voters:SetPoint("BOTTOMRIGHT", -26, 40)
 
-	v.close = W.Button(v, L["Close"], 90)
+	v.close = W.Button(v, L["Close"], 76)
 	v.close:SetPoint("BOTTOMLEFT", 10, 10)
 	v.close:SetScript("OnClick", function()
 		local p = ns.g.polls[self.selected or ""]
 		if p and p.closed then Polls.Reopen(self.selected) else Polls.Close(self.selected) end
 	end)
-	v.delete = W.Button(v, DELETE or "Delete", 90)
+	v.delete = W.Button(v, DELETE or "Delete", 76)
 	v.delete:SetPoint("LEFT", v.close, "RIGHT", 6, 0)
 	v.delete:SetScript("OnClick", function()
 		Polls.Delete(self.selected)
@@ -388,8 +390,8 @@ function Polls:BuildPoll(d)
 	end)
 
 	-- Raid sign-ups: invite who's coming (shift: also late / maybe).
-	v.invite = W.Button(v, L["Invite"], 120)
-	v.invite:SetPoint("BOTTOMRIGHT", -26, 10)
+	v.invite = W.Button(v, L["Invite"], 110)
+	v.invite:SetPoint("BOTTOMRIGHT", -10, 10)
 	v.invite:SetScript("OnClick", function()
 		if self.selected then Polls.Invite(self.selected, IsShiftKeyDown()) end
 	end)

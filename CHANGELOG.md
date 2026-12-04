@@ -1,5 +1,11 @@
 # Iemon Crew
 
+## 1.6.1
+
+- **Polls:** the Invite button no longer covers the Delete button, and a long "... voted" line wraps instead of running off the panel.
+- **Characters:** the name column is wider, so long names show in full.
+- **Classes & Roles:** the second-role marker is shorter ("(2nd role)") and no longer runs into the level and GearScore.
+
 ## 1.6.0
 
 - **Demo mode:** `/iemon demo` fills the window with an invented guild (members, characters, professions, raid sign-ups, polls, calendar events and gambling results), for screenshots without real players in them.

@@ -624,11 +624,11 @@ end
 -- Page
 ---------------------------------------------------------------------------
 local COLS = {
-	{ key = "name", label = NAME or "Name", width = 112 },
+	{ key = "name", label = NAME or "Name", width = 132 },
 	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 28, justify = "CENTER" },
 	{ key = "ilvl", label = "iLvl", width = 34, justify = "CENTER" },
 	{ key = "gs", label = "GS", width = 40, justify = "CENTER" },
-	{ key = "spec", label = L["Spec"], width = 156 },
+	{ key = "spec", label = L["Spec"], width = 136 },
 	{ key = "att", label = L["Attunements"], width = 70, justify = "CENTER" },
 }
 local GETTERS = {
