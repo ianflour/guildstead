@@ -130,8 +130,11 @@ function Roster:BuildDetail(page, list)
 	d.gnote:SetPoint("RIGHT", -14, 0)
 
 	Field(ROLE or "Role", -104)
-	d.role = W.Dropdown(body, 145)
-	d.role:SetPoint("TOPLEFT", 12, -120)
+	-- Role and second role share the row: left margin to the centre, centre to the right
+	-- margin (same 14px margins as the text above), 8px apart.
+	d.role = W.Dropdown(body, 140)
+	d.role:SetPoint("TOPLEFT", body, "TOPLEFT", 14, -120)
+	d.role:SetPoint("TOPRIGHT", body, "TOP", -4, -120)
 	d.role:SetupMenu(function(_, root)
 		local function Is(v) return (self.editRole or "") == v end
 		local function Set(v)
@@ -143,8 +146,9 @@ function Roster:BuildDetail(page, list)
 		for _, r in ipairs(ns.ROLES) do root:CreateRadio(ns.RoleIcon(r) .. " " .. ns.ROLE_LABEL[r], Is, Set, r) end
 	end)
 	-- Second role (off-spec): any role but the first.
-	d.role2 = W.Dropdown(body, 145)
-	d.role2:SetPoint("LEFT", d.role, "RIGHT", 6, 0)
+	d.role2 = W.Dropdown(body, 140)
+	d.role2:SetPoint("TOPLEFT", body, "TOP", 4, -120)
+	d.role2:SetPoint("TOPRIGHT", body, "TOPRIGHT", -14, -120)
 	d.role2:SetDefaultText(L["Second role"])
 	d.role2:SetupMenu(function(_, root)
 		local function Is(v) return (self.editRole2 or "") == v end

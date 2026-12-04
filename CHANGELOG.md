@@ -1,5 +1,9 @@
 # Iemon Crew
 
+## 1.3.1
+
+- **Roster:** the role and second-role dropdowns line up with the text above them and no longer touch the panel edge.
+
 ## 1.3.0
 
 - **Roster:** each member can have a second role (for example a healer who also plays damage). Pick it in the second dropdown next to the role. The roster shows both role icons, the main one larger.
