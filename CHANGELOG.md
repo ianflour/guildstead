@@ -1,5 +1,10 @@
 # Guildstead
 
+## 2.0.2
+
+- **Your guild's tabard on the minimap button.** The button now shows the tabard of the guild you're in, like the window's portrait. Without a guild, or before the game has loaded the tabard, it shows the stock guild icon.
+- **Removed** the `/guildstead logo` command again; the CurseForge logo is made outside the game.
+
 ## 2.0.1
 
 - **`/guildstead logo`** draws the Guildstead logo with the game's own art (an icon in the guild window's portrait ring, the name in the quest-title font) and screenshots it on black and white, for making logo images. `/guildstead logo <icon>` uses another icon from Interface\Icons, e.g. `inv_banner_03`.

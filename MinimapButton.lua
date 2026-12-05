@@ -11,7 +11,8 @@ local MB = {}
 ns.MinimapButton = MB
 
 local NAME = "Guildstead"
--- The same guild icon as the window portrait.
+-- Stock guild icon, shown until (or unless) the game gives a tabard for the player's guild;
+-- then the button wears the guild's own tabard, like the window's portrait.
 local ICON = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend"
 
 local function Libs()
@@ -62,6 +63,37 @@ function MB.Init()
 	})
 	-- The addon compartment entry comes from the TOC already: no second one here.
 	Icon:Register(NAME, MB.object, ns.db.minimap)
+	MB.UpdateIcon()
+	ns.On("DATA", MB.UpdateIcon) -- joined, left or switched guilds; tabard loaded
+end
+
+-- The guild's tabard (its colour as a round background, its emblem on top) over the
+-- button's stock icon, which shows again without a guild or tabard.
+local tabard -- the textures painted over the button
+local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+function MB.UpdateIcon()
+	local _, Icon = Libs()
+	local b = Icon and Icon.GetMinimapButton and Icon:GetMinimapButton(NAME)
+	if not (b and b.icon and ns.PaintTabard) then return end
+	local t = tabard
+	if not t then
+		t = {
+			background = b:CreateTexture(nil, "ARTWORK", nil, 1),
+			emblem = b:CreateTexture(nil, "ARTWORK", nil, 2),
+			border = b:CreateTexture(nil, "ARTWORK", nil, 3), -- tinted by the game, never shown
+		}
+		t.background:SetTexture(ROUND) -- a white disc: the game tints it in the guild colour
+		t.background:SetAllPoints(b.icon)
+		t.emblem:SetPoint("CENTER", b.icon)
+		t.border:Hide()
+		tabard = t
+	end
+	local w = b.icon:GetWidth()
+	t.emblem:SetSize(w * 0.86, w * 0.86)
+	local shown = ns.PaintTabard(t.emblem, t.background, t.border) and true or false
+	t.background:SetShown(shown)
+	t.emblem:SetShown(shown)
+	b.icon:SetAlpha(shown and 0 or 1)
 end
 
 function MB.IsShown() return ns.db and ns.db.minimap and not ns.db.minimap.hide end

@@ -52,6 +52,7 @@ local function PaintTabard(emblem, background, border)
 	if C_GuildInfo and C_GuildInfo.GetGuildTabardInfo and not (info and info.emblemFileID) then return false end
 	return pcall(SetLargeGuildTabardTextures, "player", emblem, background, border, info) and true or false
 end
+ns.PaintTabard = PaintTabard -- the minimap button wears the tabard too
 
 ---------------------------------------------------------------------------
 -- Build
@@ -276,21 +277,15 @@ function UI:UpdateGuild()
 end
 
 ---------------------------------------------------------------------------
--- Snapshots for logo images, drawn with the game's own art in the middle of the screen
--- and taken twice, on black and on white; tools/logo_images.ps1 turns the pair into
--- transparent PNGs. Sizes are in physical pixels so the script knows where to look.
---   /guildstead tabard          the guild tabard: round portrait left, list banner right
---   /guildstead logo [icon]     the addon logo: medallion left, medallion with the name right
---                               (icon: a file name from Interface\Icons, e.g. inv_banner_03)
+-- /guildstead tabard: draws the guild tabard large (round portrait left, list banner
+-- right) in the middle of the screen and takes two PNG screenshots, on black and
+-- on white. tools/tabard_images.ps1 turns the pair into transparent logo images.
+-- Sizes are in physical pixels so the script knows exactly where to look.
 ---------------------------------------------------------------------------
 UI.SNAPSHOT_PANEL = 540 -- each half is 540x540 screen pixels, together 1080x540, centred
-local PORTRAIT_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
-function UI:Snapshot(kind, icon)
-	if InCombatLockdown() or (kind == "tabard" and not IsInGuild()) then
-		ns.Print(kind == "tabard" and L["Only out of combat, in the guild."] or "Only out of combat.")
-		return
-	end
+function UI:TabardSnapshot()
+	if not IsInGuild() or InCombatLockdown() then ns.Print(L["Only out of combat, in the guild."]); return end
 	local f = self.snapshot
 	if not f then
 		-- On WorldFrame, so it stays visible while the interface (UIParent) is hidden
@@ -309,7 +304,7 @@ function UI:Snapshot(kind, icon)
 			if key == "ESCAPE" then
 				f:SetPropagateKeyboardInput(false)
 				self:SnapshotStop()
-				ns.Print("Snapshot cancelled.")
+				ns.Print("Tabard snapshot cancelled.")
 			else
 				f:SetPropagateKeyboardInput(true)
 			end
@@ -322,21 +317,13 @@ function UI:Snapshot(kind, icon)
 		f.pBg, f.pEmblem, f.pBorder = Tex("ARTWORK", 1), Tex("ARTWORK", 2), Tex("ARTWORK", 3)
 		-- Right: the Communities list banner (scaled 9x).
 		f.bBg, f.bEmblem, f.bBorder = Tex("ARTWORK", 1), Tex("ARTWORK", 2), Tex("ARTWORK", 3)
-		f.tabardParts = { f.pBg, f.pEmblem, f.pBorder, f.bBg, f.bEmblem, f.bBorder }
-		-- Logo: the guild-window portrait ring around an icon, left alone and right with the
-		-- name in the quest-title font (Morpheus) and a line in the UI font (Friz Quadrata).
-		f.lBg, f.lIcon, f.lBorder = Tex("ARTWORK", 1), Tex("ARTWORK", 2), Tex("ARTWORK", 3)
-		f.rBg, f.rIcon, f.rBorder = Tex("ARTWORK", 1), Tex("ARTWORK", 2), Tex("ARTWORK", 3)
-		f.title = f:CreateFontString(nil, "OVERLAY")
-		f.sub = f:CreateFontString(nil, "OVERLAY")
-		f.logoParts = { f.lBg, f.lIcon, f.lBorder, f.rBg, f.rIcon, f.rBorder, f.title, f.sub }
 		f:RegisterEvent("SCREENSHOT_SUCCEEDED")
 		f:RegisterEvent("SCREENSHOT_FAILED")
 		f:SetScript("OnEvent", function(_, event)
 			if not f.step then return end
 			if event == "PLAYER_REGEN_DISABLED" then -- combat: give the interface back at once
 				self:SnapshotStop()
-				ns.Print("Snapshot cancelled: you entered combat.")
+				ns.Print("Tabard snapshot cancelled: you entered combat.")
 				return
 			end
 			if event == "SCREENSHOT_FAILED" then
@@ -351,18 +338,15 @@ function UI:Snapshot(kind, icon)
 				return
 			end
 			self:SnapshotStop()
-			ns.Print(("Done: two screenshots in _forever_\\Screenshots. Now run tools\\logo_images.ps1 -Kind %s to make the image files."):format(f.kind))
+			ns.Print("Done: two screenshots in _forever_\\Screenshots. Now run tools\\tabard_images.ps1 to make the logo files.")
 		end)
 		self.snapshot = f
 	end
-	if f.step then -- the command again: stop
+	if f.step then -- second /guildstead tabard: stop
 		self:SnapshotStop()
-		ns.Print("Snapshot stopped.")
+		ns.Print("Tabard snapshot stopped.")
 		return
 	end
-	f.kind = kind
-	for _, t in ipairs(f.tabardParts) do t:SetShown(kind == "tabard") end
-	for _, t in ipairs(f.logoParts) do t:SetShown(kind == "logo") end
 
 	-- UI units for a given number of physical pixels at this frame's scale.
 	local _, physH = GetPhysicalScreenSize()
@@ -373,25 +357,21 @@ function UI:Snapshot(kind, icon)
 	f:ClearAllPoints()
 	f:SetPoint("CENTER", WorldFrame, "CENTER")
 
-	if kind == "logo" then
-		if not self:LayoutLogo(f, Px, P, icon) then return end
-	else
-		f.pBg:SetTexture(GUILDFRAME); f.pBg:SetTexCoord(0.63183594, 0.69238281, 0.61914063, 0.74023438)
-		f.pBorder:SetTexture(GUILDFRAME); f.pBorder:SetTexCoord(0.63183594, 0.69238281, 0.74414063, 0.86523438)
-		f.pBg:SetSize(Px(480), Px(480)); f.pBg:ClearAllPoints(); f.pBg:SetPoint("CENTER", f, "LEFT", Px(P / 2), 0)
-		f.pBorder:SetSize(Px(480), Px(472)); f.pBorder:ClearAllPoints(); f.pBorder:SetPoint("TOP", f.pBg, "TOP", 0, -Px(8))
-		f.pEmblem:SetSize(Px(448), Px(512)); f.pEmblem:ClearAllPoints(); f.pEmblem:SetPoint("CENTER", f.pBg, "CENTER", 0, -Px(8))
+	f.pBg:SetTexture(GUILDFRAME); f.pBg:SetTexCoord(0.63183594, 0.69238281, 0.61914063, 0.74023438)
+	f.pBorder:SetTexture(GUILDFRAME); f.pBorder:SetTexCoord(0.63183594, 0.69238281, 0.74414063, 0.86523438)
+	f.pBg:SetSize(Px(480), Px(480)); f.pBg:ClearAllPoints(); f.pBg:SetPoint("CENTER", f, "LEFT", Px(P / 2), 0)
+	f.pBorder:SetSize(Px(480), Px(472)); f.pBorder:ClearAllPoints(); f.pBorder:SetPoint("TOP", f.pBg, "TOP", 0, -Px(8))
+	f.pEmblem:SetSize(Px(448), Px(512)); f.pEmblem:ClearAllPoints(); f.pEmblem:SetPoint("CENTER", f.pBg, "CENTER", 0, -Px(8))
 
-		Art(f.bBg, "communities-guildbanner-background", GUILDFRAME, 0.63183594, 0.69238281, 0.61914063, 0.74023438)
-		Art(f.bBorder, "communities-guildbanner-border", GUILDFRAME, 0.63183594, 0.69238281, 0.74414063, 0.86523438)
-		f.bBg:SetSize(Px(468), Px(459)); f.bBg:ClearAllPoints(); f.bBg:SetPoint("CENTER", f, "RIGHT", -Px(P / 2), 0)
-		f.bBorder:SetSize(Px(468), Px(459)); f.bBorder:ClearAllPoints(); f.bBorder:SetPoint("CENTER", f.bBg)
-		f.bEmblem:SetSize(Px(324), Px(378)); f.bEmblem:ClearAllPoints(); f.bEmblem:SetPoint("CENTER", f.bBg, "CENTER", 0, Px(49))
+	Art(f.bBg, "communities-guildbanner-background", GUILDFRAME, 0.63183594, 0.69238281, 0.61914063, 0.74023438)
+	Art(f.bBorder, "communities-guildbanner-border", GUILDFRAME, 0.63183594, 0.69238281, 0.74414063, 0.86523438)
+	f.bBg:SetSize(Px(468), Px(459)); f.bBg:ClearAllPoints(); f.bBg:SetPoint("CENTER", f, "RIGHT", -Px(P / 2), 0)
+	f.bBorder:SetSize(Px(468), Px(459)); f.bBorder:ClearAllPoints(); f.bBorder:SetPoint("CENTER", f.bBg)
+	f.bEmblem:SetSize(Px(324), Px(378)); f.bEmblem:ClearAllPoints(); f.bEmblem:SetPoint("CENTER", f.bBg, "CENTER", 0, Px(49))
 
-		if not (PaintTabard(f.pEmblem, f.pBg, f.pBorder) and PaintTabard(f.bEmblem, f.bBg, f.bBorder)) then
-			ns.Print("The game didn't give a tabard for your guild.")
-			return
-		end
+	if not (PaintTabard(f.pEmblem, f.pBg, f.pBorder) and PaintTabard(f.bEmblem, f.bBg, f.bBorder)) then
+		ns.Print("The game didn't give a tabard for your guild.")
+		return
 	end
 	f.bg:SetColorTexture(0, 0, 0, 1)
 	f:Show()
@@ -413,52 +393,9 @@ function UI:Snapshot(kind, icon)
 	C_Timer.After(60, function()
 		if f.step and f.run == run then
 			self:SnapshotStop()
-			ns.Print("Snapshot timed out.")
+			ns.Print("Tabard snapshot timed out.")
 		end
 	end)
-end
-
--- One medallion: the guild window's round portrait (background and ring) around an icon.
-local function Medallion(bg, iconTex, ring, size, icon)
-	bg:SetTexture(GUILDFRAME); bg:SetTexCoord(0.63183594, 0.69238281, 0.61914063, 0.74023438)
-	bg:SetVertexColor(0.16, 0.13, 0.10)
-	ring:SetTexture(GUILDFRAME); ring:SetTexCoord(0.63183594, 0.69238281, 0.74414063, 0.86523438)
-	ring:SetVertexColor(1, 1, 1)
-	bg:SetSize(size, size)
-	ring:SetSize(size, size * 59 / 60); ring:ClearAllPoints(); ring:SetPoint("TOP", bg, "TOP", 0, -size / 60)
-	iconTex:SetTexture(icon)
-	iconTex:SetTexCoord(0.07, 0.93, 0.07, 0.93) -- trim the icon's own border
-	if iconTex.SetMask then iconTex:SetMask(PORTRAIT_MASK) end
-	iconTex:SetSize(size * 0.84, size * 0.84); iconTex:ClearAllPoints(); iconTex:SetPoint("CENTER", bg, "CENTER", 0, -size / 120)
-end
-
-function UI:LayoutLogo(f, Px, P, icon)
-	local file = icon and ("Interface\\Icons\\" .. icon) or PORTRAIT
-	if icon and not (C_Texture and C_Texture.GetFileIDFromPath and C_Texture.GetFileIDFromPath(file)) then
-		ns.Print(("No icon called %s in the game."):format(icon))
-		return false
-	end
-	-- Left: the medallion alone (square logo, e.g. for CurseForge).
-	Medallion(f.lBg, f.lIcon, f.lBorder, Px(480), file)
-	f.lBg:ClearAllPoints(); f.lBg:SetPoint("CENTER", f, "LEFT", Px(P / 2), 0)
-	-- Right: a smaller medallion with the name under it.
-	Medallion(f.rBg, f.rIcon, f.rBorder, Px(300), file)
-	f.rBg:ClearAllPoints(); f.rBg:SetPoint("CENTER", f, "RIGHT", -Px(P / 2), Px(95))
-	local titleFont = (QuestTitleFont and QuestTitleFont:GetFont()) or "Fonts\\MORPHEUS.TTF"
-	local uiFont = (GameFontNormal and GameFontNormal:GetFont()) or "Fonts\\FRIZQT__.TTF"
-	f.title:SetFont(titleFont, Px(84), "")
-	f.title:SetTextColor(1, 0.82, 0)
-	f.title:SetShadowColor(0, 0, 0, 1)
-	f.title:SetShadowOffset(Px(3), -Px(3))
-	f.title:SetText(ns.NAME)
-	f.title:ClearAllPoints(); f.title:SetPoint("TOP", f.rBg, "BOTTOM", 0, -Px(14))
-	f.sub:SetFont(uiFont, Px(28), "")
-	f.sub:SetTextColor(0.9, 0.86, 0.75)
-	f.sub:SetShadowColor(0, 0, 0, 1)
-	f.sub:SetShadowOffset(Px(2), -Px(2))
-	f.sub:SetText(L["Your guild's home"])
-	f.sub:ClearAllPoints(); f.sub:SetPoint("TOP", f.title, "BOTTOM", 0, -Px(6))
-	return true
 end
 
 -- Text under the tabard while the interface (and so the chat window) is hidden.
@@ -479,7 +416,7 @@ function UI:SnapshotShoot()
 		pcall(Screenshot)
 		C_Timer.After(2, function()
 			if f.step == step and f.shots == shot then
-				self:SnapshotHint(("Press |cffffffffPrint Screen|r now (%s on %s).  Escape cancels."):format(f.kind, step))
+				self:SnapshotHint(("Press |cffffffffPrint Screen|r now (tabard on %s).  Escape cancels."):format(step))
 			end
 		end)
 	end)
