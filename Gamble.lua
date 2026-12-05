@@ -3,7 +3,7 @@ local L = ns.L
 local W = ns.W
 local Rules = ns.GambleRules
 
--- Gambling tab: guild death rolls and cross rolls for in-game gold, plus the guild's
+-- Games tab: guild death rolls and cross rolls for in-game gold, plus the guild's
 -- "who owes whom" ledger and a leaderboard. The addon never moves gold: players pay
 -- each other by trade or mail and the winner marks the debt paid.
 --
@@ -238,13 +238,13 @@ function G.OnMessage(sender, r)
 		g.seen = GetTime()
 		G.games[g.id] = g
 		if not cur and g.state == "open" and ns.db.gambleNotify ~= false then
-			ns.Print((L["%s opened a %s (%s). Type /iemon and open Gambling to join."]):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
+			ns.Print((L["%s opened a %s (%s). Type /iemon and open Games to join."]):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
 		end
 		-- Nudge me when it becomes my turn.
 		local mine = Rules.CanRoll(g, me)
 		if mine and not (cur and Rules.CanRoll(cur, me)) then
 			if SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK) end
-			ns.Print((L["Your turn in the %s: roll 1-%d (button in the Gambling tab, or /iemon roll)."]):format(Rules.ModeName(g.mode), mine))
+			ns.Print((L["Your turn in the %s: roll 1-%d (button in the Games tab, or /iemon roll)."]):format(Rules.ModeName(g.mode), mine))
 		end
 		Changed()
 		return

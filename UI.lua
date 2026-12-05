@@ -25,7 +25,7 @@ local TABS = {
 	{ label = L["Classes & Roles"], page = "Comp", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
 	{ label = L["Raids & Events"], page = "Events", icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
 	{ label = L["Polls"], page = "Polls", icon = "Interface\\Icons\\INV_Misc_Note_01" },
-	{ label = L["Gambling"], page = "Gamble", icon = "Interface\\Icons\\INV_Misc_Dice_01" },
+	{ label = L["Games"], page = "Gamble", icon = "Interface\\Icons\\INV_Misc_Dice_01" },
 }
 UI.TABS = TABS
 

@@ -1,5 +1,9 @@
 # Iemon Crew
 
+## 1.10.1
+
+- The **Gambling** tab is now called **Games** (German: "Spiele"). It holds the death rolls and the Mini-games menu.
+
 ## 1.10.0
 
 - **Battleships:** a new game for two players. Each side has a 10x10 grid and five ships (5, 4, 3, 3 and 2 squares). Press **Shuffle** until you like where your fleet is, then **Ready**. Players take turns firing one shot each and see a hit, miss or sunk ship. The first to sink the whole enemy fleet wins.
