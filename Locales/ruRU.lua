@@ -693,6 +693,8 @@ T["Crafted: %s"] = "Изготовление: %s"
 T["Given by %s"] = "Выдаёт: %s"
 T["Completed"] = "Выполнено"
 T["You completed this quest on this character."] = "Вы выполнили это задание этим персонажем."
+T["Starts with: %s"] = "Начинается с: %s"
+T["Next: %s"] = "Далее: %s"
 T["Items also show where to get them."] = "Для предметов также указано, где их добыть."
 
 -- Mini-games: battleships, rock paper scissors

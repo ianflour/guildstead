@@ -43,6 +43,40 @@ end
 local pendingItems, pendingQuests = {}, {}
 ns.pendingItems, ns.pendingQuests = pendingItems, pendingQuests -- tests
 
+-- Shift-click (the game's chat-link click) on anything showing an item or a spell: puts its link
+-- in the chat box, like the bags do. Ctrl-click on an item tries it on (dressing room). Returns
+-- true when the click was a link click, so the caller skips its normal click.
+local function InsertLink(link)
+	if ChatEdit_InsertLink and ChatEdit_InsertLink(link) then return end
+	if ChatFrame_OpenChat then ChatFrame_OpenChat(link) end
+end
+function ns.LinkClick(item, spell)
+	if not (IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP"))) then return false end
+	if item and item > 0 then
+		local link = C_Item and C_Item.GetItemInfo and select(2, C_Item.GetItemInfo(item))
+		if link then
+			if not (HandleModifiedItemClick and HandleModifiedItemClick(link)) and IsModifiedClick("CHATLINK") then InsertLink(link) end
+		elseif Item and Item.CreateFromItemID then
+			-- Not in the client's cache yet: link it as soon as the game has loaded it.
+			local chat = IsModifiedClick("CHATLINK")
+			local it = Item:CreateFromItemID(item)
+			it:ContinueOnItemLoad(function()
+				local loaded = it:GetItemLink()
+				if loaded and chat then InsertLink(loaded) end
+			end)
+		end
+		return true
+	end
+	if spell and IsModifiedClick("CHATLINK") then
+		local link = C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(spell)
+		---@diagnostic disable-next-line: deprecated
+		if not link and GetSpellLink then link = GetSpellLink(spell) end -- older clients
+		if link then InsertLink(link) end
+		return true
+	end
+	return false
+end
+
 function ns.ItemName(id)
 	if not (id and C_Item) then return nil end
 	local n = C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)

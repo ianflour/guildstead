@@ -158,6 +158,7 @@ local function CurrentStep(chain)
 		end
 	end
 end
+ns.QuestStep = CurrentStep
 
 -- Explicit step list: steps done (any ID of a step) and the step in the quest log.
 local function StepProgress(a, done)

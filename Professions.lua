@@ -399,6 +399,10 @@ function Profs:Build(page)
 	d.head:SetHeight(44)
 	d.head:EnableMouse(true)
 	d.head:SetScript("OnLeave", GameTooltip_Hide)
+	d.head:SetScript("OnMouseUp", function()
+		local r = byID[self.selected or 0]
+		if r then ns.LinkClick(r.item, r.id) end
+	end)
 	d.icon = d.head:CreateTexture(nil, "ARTWORK")
 	d.icon:SetSize(36, 36)
 	d.icon:SetPoint("TOPLEFT")
@@ -478,7 +482,10 @@ function Profs:InitRecipeRow(row, data)
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(self.selected == r.id)
 	row:SetScript("OnEnter", nil)
-	row:SetScript("OnClick", function() self.selected = r.id; self:Refresh() end)
+	row:SetScript("OnClick", function()
+		if ns.LinkClick(r.item, r.id) then return end
+		self.selected = r.id; self:Refresh()
+	end)
 end
 
 function Profs:InitCrafterRow(row, data)
@@ -532,10 +539,11 @@ function Profs:InitDetailRow(row, data)
 			GameTooltip:Show()
 		end)
 	elseif data.item then
-		if data.want and ns.Trade then
+		row:SetScript("OnClick", function()
+			if ns.LinkClick(data.item) then return end
 			-- A material: click to post it as wanted on the trade board.
-			row:SetScript("OnClick", function() ns.Trade:StartPost("want", data.item, data.want) end)
-		end
+			if data.want and ns.Trade then ns.Trade:StartPost("want", data.item, data.want) end
+		end)
 		row:SetScript("OnEnter", function(r)
 			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(data.item)
@@ -551,6 +559,7 @@ function Profs:InitDetailRow(row, data)
 		end)
 	else
 		row:SetScript("OnEnter", data.r and function(r) RecipeTooltip(r, data.r) end or nil)
+		if data.r then row:SetScript("OnClick", function() ns.LinkClick(data.r.item, data.r.id) end) end
 	end
 end
 
@@ -663,11 +672,44 @@ end
 
 local function Gray(s) return GRAY_FONT_COLOR:WrapTextInColorCode(s) end
 local QUEST_DONE_ICON = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
+local QUEST_OPEN_ICON = "|TInterface\\RaidFrame\\ReadyCheck-NotReady:14:14|t"
 
 -- One detail row per source: a short line, the details in its tooltip.
+local function QuestTitle(q) return ns.FDB.QuestName(q) or (L["Quest "] .. q) end
+
+-- A quest chain leading to a source quest: the line under the quest (where the chain starts, or
+-- the step the player is on) and the tooltip lines (every step, like an attunement's progress).
+local function ChainRows(ci, lines)
+	lines[#lines + 1] = " "
+	lines[#lines + 1] = L["Your progress:"]
+	for i, q in ipairs(ci.chain) do
+		local done = ns.QuestDone(q)
+		local text = ("%s %d. %s"):format(done and QUEST_DONE_ICON or QUEST_OPEN_ICON, i, QuestTitle(q))
+		lines[#lines + 1] = done and Gray(text) or HIGHLIGHT_FONT_COLOR:WrapTextInColorCode(text)
+	end
+	local count = Gray(("  %d/%d"):format(ci.done, #ci.chain))
+	local step, text = ci.step, nil
+	if step then
+		local title = (type(step[2]) == "string" and step[2] ~= "") and step[2] or QuestTitle(step[1])
+		text = L["Now: "] .. title .. count
+		if step[4] then
+			lines[#lines + 1] = GREEN_FONT_COLOR:WrapTextInColorCode(L["Now: "] .. title .. " - " .. L["ready to turn in"])
+		elseif step[3] ~= "" then
+			lines[#lines + 1] = L["Now: "] .. title .. " - " .. step[3]
+		end
+	elseif ci.done == 0 then
+		local giver = ns.FDB.QuestGiver(ci.chain[1])
+		text = (L["Starts with: %s"]):format(QuestTitle(ci.chain[1])) .. (giver and Gray("  " .. (L["Given by %s"]):format(giver)) or "")
+	elseif ci.next then
+		text = (L["Next: %s"]):format(QuestTitle(ci.chain[ci.next])) .. count
+	end
+	return text and { text = "      " .. text, tip = lines } or nil
+end
+
+-- One source: its row, and for a quest that ends a chain a second row with the chain.
 local function SourceRow(e)
 	local kind = e[1]
-	local label, name, extra, tip
+	local label, name, extra, tip, chain
 	if kind == "v" or kind == "t" then
 		label = kind == "v" and L["Vendor: %s"] or L["Trainer: %s"]
 		name = e[2]
@@ -699,6 +741,8 @@ local function SourceRow(e)
 			label = QUEST_DONE_ICON .. " " .. label
 			extra = GREEN_FONT_COLOR:WrapTextInColorCode(L["Completed"]) .. (extra ~= "" and ("  " .. extra) or "")
 			tip[6] = GREEN_FONT_COLOR:WrapTextInColorCode(L["You completed this quest on this character."])
+		elseif e[7] and ns.FDB then
+			chain = ns.FDB.ChainInfo(e[7])
 		end
 	elseif kind == "r" then
 		local r = byID[e[2]]
@@ -714,7 +758,8 @@ local function SourceRow(e)
 	local text = label:format(name) .. (extra and extra ~= "" and Gray("  " .. extra) or "")
 	local lines = {}
 	for i = 1, 6 do if tip and tip[i] then lines[#lines + 1] = tip[i] end end
-	return { text = text, tip = tip and lines or nil }
+	local sub = chain and ChainRows(chain, lines) or nil
+	return { text = text, tip = tip and lines or nil }, sub
 end
 ns.SourceRow = SourceRow
 
@@ -728,8 +773,9 @@ local function AddSourceRows(rows, spell)
 			local name = ns.ItemName(item) or Gray("...") -- redrawn when loaded
 			rows[#rows + 1] = { text = (L["Recipe: %s"]):format(name), item = item }
 		else
-			local row = SourceRow(e)
+			local row, sub = SourceRow(e)
 			if row then rows[#rows + 1] = row; found = true end
+			if sub then rows[#rows + 1] = sub end
 		end
 	end
 	if not found then

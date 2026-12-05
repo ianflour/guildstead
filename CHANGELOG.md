@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.6.0
+
+- **Link items in chat:** shift-click an item or recipe anywhere in Starhall (Professions, Raid Prep, Trade, and the detail headers) to put its link in chat. Ctrl-click opens the dressing room.
+- **Quest chains:** when an item comes from a quest at the end of a chain, the source shows where the chain starts and who gives the first quest. Once you've started it, it shows your current step with your progress. Hover the line to see every step, with the ones you've done checked off, as in the attunements.
+
 ## 2.5.1
 
 - **Raid Prep and Professions:** a quest you have already completed on this character is marked with a green check and "Completed", so you can see at a glance which item quests are still open for you.

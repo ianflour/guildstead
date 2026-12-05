@@ -286,7 +286,11 @@ function Trade:InitRow(row, data, cols)
 	end
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(self.selected == data.id and not self.form)
-	row:SetScript("OnClick", function() self.selected, self.form = data.id, nil; self:Refresh() end)
+	row:SetScript("OnClick", function()
+		local item = cols == POST_COLS and r.item > 0 and r.item or (data.recipe and data.recipe.item)
+		if ns.LinkClick(item, cols ~= POST_COLS and r.spell or nil) then return end
+		self.selected, self.form = data.id, nil; self:Refresh()
+	end)
 	row:SetScript("OnLeave", GameTooltip_Hide)
 	row:SetScript("OnEnter", function(rw)
 		local item = cols == POST_COLS and r.item > 0 and r.item or (data.recipe and data.recipe.item)
@@ -314,6 +318,20 @@ function Trade:BuildDetail(page)
 	d.title:SetPoint("TOPLEFT", d.icon, "TOPRIGHT", 8, -1)
 	d.title:SetPoint("RIGHT", -12, 0)
 	d.title:SetWordWrap(false)
+	-- The header (icon and title): hover for the item, shift-click to link it in chat.
+	d.head = CreateFrame("Frame", nil, d)
+	d.head:SetPoint("TOPLEFT", 12, -12)
+	d.head:SetPoint("TOPRIGHT", -12, -12)
+	d.head:SetHeight(36)
+	d.head:EnableMouse(true)
+	d.head:SetScript("OnLeave", GameTooltip_Hide)
+	d.head:SetScript("OnEnter", function(h)
+		if not (d.linkItem and d.linkItem > 0) then return end
+		GameTooltip:SetOwner(h, "ANCHOR_RIGHT")
+		GameTooltip:SetItemByID(d.linkItem)
+		GameTooltip:Show()
+	end)
+	d.head:SetScript("OnMouseUp", function() ns.LinkClick(d.linkItem, d.linkSpell) end)
 	d.sub = W.Label(d, "", "GameFontHighlightSmall")
 	d.sub:SetPoint("TOPLEFT", d.title, "BOTTOMLEFT", 0, -4)
 	d.sub:SetPoint("RIGHT", -12, 0)
@@ -439,6 +457,7 @@ function Trade:ShowForm()
 		local name, r = Trade.RecipeName(draft.spell)
 		local icon = r and r.item and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(r.item)
 		d.icon:SetTexture(icon or 134400)
+		d.linkItem, d.linkSpell = r and r.item, draft.spell
 		d.title:SetText(name)
 		d.sub:SetText((L["Ask %s to craft it"]):format(ns.ColoredName(draft.to)))
 		SetButtons(d, {
@@ -452,6 +471,7 @@ function Trade:ShowForm()
 		})
 	else
 		d.icon:SetTexture("Interface\\Icons\\INV_Misc_Bag_08")
+		d.linkItem, d.linkSpell = nil, nil
 		d.title:SetText(L["New trade post"])
 		d.sub:SetText(L["Guildmates answer by whisper."])
 		SetButtons(d, {
@@ -471,6 +491,7 @@ function Trade:ShowRequest(id, r)
 	local name, recipe = Trade.RecipeName(r.spell)
 	local icon = recipe and recipe.item and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(recipe.item)
 	d.icon:SetTexture(icon or 134400)
+	d.linkItem, d.linkSpell = recipe and recipe.item, r.spell
 	d.title:SetText(name .. (r.qty > 1 and (" x" .. r.qty) or ""))
 	d.sub:SetText(Trade.StateText(r.state) .. "  ·  " .. Ago(r.created))
 	local lines = {
@@ -514,6 +535,7 @@ function Trade:ShowPost(id, t)
 	local d, me = self.detail, ns.Me()
 	local icon = t.item > 0 and C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(t.item)
 	d.icon:SetTexture(icon or "Interface\\Icons\\INV_Misc_Bag_08")
+	d.linkItem, d.linkSpell = t.item, nil
 	d.title:SetText(Trade.PostText(t) .. (t.qty > 1 and (" x" .. t.qty) or ""))
 	d.sub:SetText((t.closed and L["Closed"] or (t.kind == "offer" and L["Offer"] or L["Wanted"])) .. "  ·  " .. Ago(t.created))
 	local lines = { NORMAL_FONT_COLOR:WrapTextInColorCode(L["By"] .. ": ") .. ns.ColoredName(t.owner) }

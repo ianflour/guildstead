@@ -325,6 +325,10 @@ function Prep:Build(page)
 	d.head:SetHeight(44)
 	d.head:EnableMouse(true)
 	d.head:SetScript("OnLeave", GameTooltip_Hide)
+	d.head:SetScript("OnMouseUp", function()
+		local e = self.selected
+		if e then ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) end
+	end)
 	d.icon = d.head:CreateTexture(nil, "ARTWORK")
 	d.icon:SetSize(36, 36)
 	d.icon:SetPoint("TOPLEFT")
@@ -347,8 +351,13 @@ local function SourceRows(e)
 	local rows, seen = {}, {}
 	for _, id in ipairs(e.items or {}) do
 		for _, s in ipairs(ns.ITEM_SOURCES and ns.ITEM_SOURCES[id] or {}) do
-			local row = ns.SourceRow and ns.SourceRow(s)
-			if row and not seen[row.text] then seen[row.text] = true; rows[#rows + 1] = row end
+			local row, chain
+			if ns.SourceRow then row, chain = ns.SourceRow(s) end
+			if row and not seen[row.text] then
+				seen[row.text] = true
+				rows[#rows + 1] = row
+				if chain then rows[#rows + 1] = chain end
+			end
 		end
 	end
 	return rows
@@ -420,7 +429,10 @@ function Prep:InitRow(row, data)
 	end
 	row.Selected:SetShown(self.selected == e)
 	row:SetScript("OnEnter", function(r) ItemTooltip(r, e) end)
-	row:SetScript("OnClick", function() self.selected = (self.selected ~= e) and e or nil; self:Refresh() end)
+	row:SetScript("OnClick", function()
+		if ns.LinkClick(EntryItems(e)[1], e.r and e.r[1]) then return end
+		self.selected = (self.selected ~= e) and e or nil; self:Refresh()
+	end)
 end
 
 ---------------------------------------------------------------------------

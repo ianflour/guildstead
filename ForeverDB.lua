@@ -89,3 +89,33 @@ function FDB.QuestChain(finalId)
 	Walk(finalId, 0)
 	return out
 end
+
+-- Who gives a quest (creature or object name), or nil.
+function FDB.QuestGiver(id)
+	local db = FDB.Get()
+	if not (db and db.qg) then return nil end
+	local g = db.qg[id] and db.qg[id][1]
+	if type(g) ~= "string" then return nil end
+	local kind, gid = g:sub(1, 1), tonumber(g:sub(2))
+	if kind == "c" then return db.npc and db.npc[gid] and db.npc[gid][1] end
+	if kind == "o" then return db.obj and db.obj[gid] and db.obj[gid][1] end
+	return nil
+end
+
+-- The player's chain leading to a quest (only when there is more than the quest itself):
+-- { chain = quest IDs in order, done = steps done, next = index of the first open step,
+--   step = the open step in the quest log (see ns.QuestStep) or nil }.
+local chains, chainsDb = {}, nil
+function FDB.ChainInfo(id)
+	local db = FDB.Get()
+	if not db then return nil end
+	if db ~= chainsDb then chains, chainsDb = {}, db end
+	if not chains[id] then chains[id] = FDB.QuestChain(id) or {} end
+	local chain = chains[id]
+	if #chain < 2 then return nil end
+	local done, nextStep = 0, nil
+	for i, q in ipairs(chain) do
+		if ns.QuestDone and ns.QuestDone(q) then done = done + 1 elseif not nextStep then nextStep = i end
+	end
+	return { chain = chain, done = done, next = nextStep, step = ns.QuestStep and ns.QuestStep(chain) or nil }
+end
