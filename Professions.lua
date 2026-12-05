@@ -687,7 +687,16 @@ local function SourceRow(e)
 		label, name, extra = L["Inside: %s"], e[2], Pct(e[3]) or L["rate unknown"]
 	elseif kind == "q" then
 		label, name = L["Quest: %s"], e[2]
-		extra = e[3] and e[3] > 0 and (L["level %d"]):format(e[3]) or nil
+		local bits = {}
+		if e[3] and e[3] > 0 then bits[#bits + 1] = (L["level %d"]):format(e[3]) end
+		if e[5] then bits[#bits + 1] = e[5] end
+		if FactionText(e[6]) then bits[#bits + 1] = FactionText(e[6]) end
+		extra = table.concat(bits, ", ")
+		tip = { e[2], e[4] and (L["Given by %s"]):format(e[4]) or nil, e[5], FactionText(e[6]) }
+	elseif kind == "r" then
+		local r = byID[e[2]]
+		if not r then return nil end
+		return { text = (L["Crafted: %s"]):format(R.Colored(r)) .. Gray(("  %s %d"):format(R.ProfName(r.line), r.learn)), r = r }
 	elseif kind == "w" then
 		return { text = (L["World drop from level %d"]):format(e[2]) }
 	elseif kind == "more" then
@@ -700,6 +709,7 @@ local function SourceRow(e)
 	for i = 1, 5 do if tip and tip[i] then lines[#lines + 1] = tip[i] end end
 	return { text = text, tip = tip and lines or nil }
 end
+ns.SourceRow = SourceRow
 
 local function AddSourceRows(rows, spell)
 	local list = ns.RECIPE_SOURCES and ns.RECIPE_SOURCES[spell]

@@ -664,6 +664,10 @@ T["World drop from level %d"] = "Butin aléatoire dès le niveau %d"
 T["...and %d more"] = "...et %d de plus"
 T["Source not in ForeverDB yet. Try the Auction House."] = "Source pas encore dans ForeverDB. Essayez l'hôtel des ventes."
 T["Not in ForeverDB yet."] = "Pas encore dans ForeverDB."
+T["Where to get it"] = "Où l'obtenir"
+T["Crafted: %s"] = "Fabriqué : %s"
+T["Given by %s"] = "Donnée par %s"
+T["Items also show where to get them."] = "Les objets indiquent aussi où les obtenir."
 
 -- Mini-games: battleships, rock paper scissors
 T["Mini-games"] = "Mini-jeux"

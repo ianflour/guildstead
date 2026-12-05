@@ -654,6 +654,10 @@ T["World drop from level %d"] = "%d 级起的世界掉落"
 T["...and %d more"] = "...还有 %d 个"
 T["Source not in ForeverDB yet. Try the Auction House."] = "ForeverDB 中尚无来源。试试拍卖行。"
 T["Not in ForeverDB yet."] = "ForeverDB 中尚无数据。"
+T["Where to get it"] = "获取途径"
+T["Crafted: %s"] = "制作：%s"
+T["Given by %s"] = "任务发布者：%s"
+T["Items also show where to get them."] = "物品也会显示获取途径。"
 
 -- Mini-games: battleships, rock paper scissors
 T["Mini-games"] = "小游戏"

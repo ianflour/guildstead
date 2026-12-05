@@ -341,12 +341,38 @@ function Prep:Build(page)
 	d.box:SetPoint("BOTTOMRIGHT", -26, 8)
 end
 
+-- Where an entry's items come from (RecipeSources.lua, generated from ForeverDB): one detail
+-- row per source, the same rows across an entry's variants only once.
+local function SourceRows(e)
+	local rows, seen = {}, {}
+	for _, id in ipairs(e.items or {}) do
+		for _, s in ipairs(ns.ITEM_SOURCES and ns.ITEM_SOURCES[id] or {}) do
+			local row = ns.SourceRow and ns.SourceRow(s)
+			if row and not seen[row.text] then seen[row.text] = true; rows[#rows + 1] = row end
+		end
+	end
+	return rows
+end
+
+local TOOLTIP_SOURCES = 3
 local function ItemTooltip(owner, e)
 	local id = EntryItems(e)[1]
 	if not id then return end
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
 	GameTooltip:SetItemByID(id)
 	if e.note then GameTooltip:AddLine(L[e.note], 0.4, 1, 0.8, true) end
+	local sources = e.items and SourceRows(e) or {}
+	if sources[1] then
+		GameTooltip:AddLine(" ")
+		GameTooltip:AddLine(L["Where to get it"], 1, 0.82, 0)
+		for i, row in ipairs(sources) do
+			if i > TOOLTIP_SOURCES then
+				GameTooltip:AddLine(GRAY_FONT_COLOR:WrapTextInColorCode((L["...and %d more"]):format(#sources - TOOLTIP_SOURCES)))
+				break
+			end
+			GameTooltip:AddLine(row.text, 1, 1, 1, true)
+		end
+	end
 	GameTooltip:Show()
 end
 
@@ -502,6 +528,7 @@ function Prep:RefreshDetail()
 		rows[#rows + 1] = { header = L["How to use"] }
 		rows[#rows + 1] = { text = L["Click a consumable or item to see who"] }
 		rows[#rows + 1] = { text = L["has it and who can craft it."] }
+		rows[#rows + 1] = { text = L["Items also show where to get them."] }
 		rows[#rows + 1] = { text = L["Hover a boss marked (?) for its abilities."] }
 	else
 		d.icon:SetTexture(EntryIcon(e))
@@ -529,6 +556,14 @@ function Prep:RefreshDetail()
 				end
 				local what = #e.r > 1 and GRAY_FONT_COLOR:WrapTextInColorCode("  " .. table.concat(known, ", ")) or ""
 				rows[#rows + 1] = { text = ns.ColoredName(name, true) .. what }
+			end
+		end
+		if e.items then
+			rows[#rows + 1] = { header = L["Where to get it"] }
+			local sources = SourceRows(e)
+			for _, row in ipairs(sources) do rows[#rows + 1] = row end
+			if not sources[1] then
+				rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Not in ForeverDB yet."]) }
 			end
 		end
 		rows[#rows + 1] = { header = "" }

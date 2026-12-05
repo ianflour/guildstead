@@ -657,6 +657,10 @@ T["World drop from level %d"] = "Saque do mundo a partir do nível %d"
 T["...and %d more"] = "...e mais %d"
 T["Source not in ForeverDB yet. Try the Auction House."] = "Origem ainda não está no ForeverDB. Tente a Casa de Leilões."
 T["Not in ForeverDB yet."] = "Ainda não está no ForeverDB."
+T["Where to get it"] = "Onde conseguir"
+T["Crafted: %s"] = "Fabricado: %s"
+T["Given by %s"] = "Dada por %s"
+T["Items also show where to get them."] = "Os itens também mostram onde consegui-los."
 
 -- Mini-games: battleships, rock paper scissors
 T["Mini-games"] = "Minijogos"

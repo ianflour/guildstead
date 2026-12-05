@@ -1,5 +1,10 @@
 # Starhall
 
+## 2.5.0
+
+- **Raid Prep: where to get the gear.** Click an item in Useful equipment, or any consumable that is an item, to see where it comes from: the quest (with who gives it and where), the dungeon boss that drops it (with the drop chance), the vendor, or the container. Hovering an item shows its top sources too.
+- **Professions:** recipe quests now also show who gives the quest and where.
+
 ## 2.4.2
 
 - **Raid Prep:** boss notes now come from the game files themselves (client build 1.60.1.71309 plus the server's latest hotfixes), not only community sites.

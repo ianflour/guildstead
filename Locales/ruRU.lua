@@ -688,6 +688,10 @@ T["...and %d more"] = "...и ещё %d"
 T["Source not in ForeverDB yet. Try the Auction House."] =
 	"Источника пока нет в ForeverDB. Загляните на аукцион."
 T["Not in ForeverDB yet."] = "Пока нет в ForeverDB."
+T["Where to get it"] = "Где добыть"
+T["Crafted: %s"] = "Изготовление: %s"
+T["Given by %s"] = "Выдаёт: %s"
+T["Items also show where to get them."] = "Для предметов также указано, где их добыть."
 
 -- Mini-games: battleships, rock paper scissors
 T["Mini-games"] = "Мини-игры"
