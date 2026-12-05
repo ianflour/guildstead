@@ -269,6 +269,7 @@ end
 --   onotes[name]   = { text, u, by }                (officers only)
 --   chars[name]    = { level, ilvl, profs, att, prog, lock, u, by }  (self-reported; lock = raid IDs)
 --   polls, votes, debts: see the Polls and Gambling sections below
+--   requests, trades: see the Trade section below
 -- Events come from the Blizzard calendar and are not stored here.
 ---------------------------------------------------------------------------
 local function Newer(a, b)
@@ -298,6 +299,8 @@ function ns.LoadGuild()
 	store.polls = store.polls or {}
 	store.votes = store.votes or {}
 	store.debts = store.debts or {}
+	store.requests = store.requests or {}
+	store.trades = store.trades or {}
 	ns.db.guilds[key] = store
 	ns.g, ns.gKey = store, key
 	ns.PurgeOld()
@@ -530,6 +533,70 @@ function ns.ApplyDebt(key, rec)
 	if Newer(rec, cur) then ns.g.debts[key] = rec; return true end
 end
 
+-- Trade --------------------------------------------------------------------------
+--   requests[id] = { from, to, spell, qty, note, state, reply, created, u, by }   crafting request
+--   trades[id]   = { owner, kind, item, text, qty, note, closed, created, u, by }  trade board post
+-- A request is created by its requester ("from") and answered by the crafter ("to"):
+-- open -> accepted / declined, accepted -> done / declined. The requester can cancel it
+-- while it isn't finished. A post belongs to its owner; the owner or an officer closes it.
+ns.REQUEST_STATES = { open = true, accepted = true, declined = true, done = true, cancelled = true }
+ns.REQUEST_FINISHED = { declined = true, done = true, cancelled = true }
+ns.TRADE_KINDS = { offer = true, want = true }
+ns.TRADE_DONE_KEEP = 7 * DAY   -- finished requests and closed posts are dropped after this
+ns.TRADE_KEEP = 30 * DAY       -- anything older than this (unanswered requests, forgotten posts)
+ns.MAX_QTY = 1000
+
+local function TradeExpired(rec, now)
+	now = now or ns.Now()
+	local done = rec.closed or ns.REQUEST_FINISHED[rec.state or ""]
+	return (done and rec.u < now - ns.TRADE_DONE_KEEP) or rec.created < now - ns.TRADE_KEEP
+end
+ns.TradeExpired = TradeExpired
+
+-- Who may move a request from one state to the next.
+local function RequestStepOK(cur, rec)
+	local by, from, to = rec.by, rec.from, rec.to
+	if not cur then return rec.state == "open" and by == from end
+	if cur.state == rec.state then return by == from or by == to or ns.IsOfficer(by) end -- edits, same state
+	if ns.REQUEST_FINISHED[cur.state] then return false end
+	if rec.state == "cancelled" then return by == from or ns.IsOfficer(by) end
+	if rec.state == "accepted" then return by == to and cur.state == "open" end
+	if rec.state == "declined" or rec.state == "done" then return by == to end
+	return false
+end
+
+function ns.ApplyRequest(id, rec)
+	if not id or id == "" or #id > 48 or not rec.by then return end
+	rec.from, rec.to, rec.note, rec.reply = Str(rec.from, 64), Str(rec.to, 64), Str(rec.note, 80), Str(rec.reply, 80)
+	rec.spell, rec.created = Num(rec.spell), Num(rec.created)
+	rec.qty = math.max(1, math.min(math.floor(Num(rec.qty)), ns.MAX_QTY))
+	rec.state = ns.REQUEST_STATES[rec.state] and rec.state or nil
+	if not rec.state or rec.from == "" or rec.to == "" or rec.from == rec.to or rec.spell <= 0 then return end
+	local cur = ns.g.requests[id]
+	if cur and (cur.from ~= rec.from or cur.to ~= rec.to or cur.spell ~= rec.spell or cur.created ~= rec.created) then return end
+	if TradeExpired(rec) then return end
+	if not Newer(rec, cur) or not RequestStepOK(cur, rec) then return end
+	ns.g.requests[id] = rec
+	local me = ns.Me()
+	if not cur and rec.to == me then ns.Fire("REQUEST", id, "new")
+	elseif cur and cur.state ~= rec.state and rec.from == me and rec.by ~= me then ns.Fire("REQUEST", id, "answered") end
+	return true
+end
+
+function ns.ApplyTrade(id, rec)
+	if not id or id == "" or #id > 48 or not rec.by then return end
+	rec.owner, rec.text, rec.note = Str(rec.owner, 64), Str(rec.text, 60), Str(rec.note, 80)
+	rec.kind = ns.TRADE_KINDS[rec.kind] and rec.kind or nil
+	rec.item, rec.created, rec.closed = math.max(0, math.floor(Num(rec.item))), Num(rec.created), rec.closed == true
+	rec.qty = math.max(1, math.min(math.floor(Num(rec.qty)), ns.MAX_QTY))
+	if not rec.kind or rec.owner == "" or (rec.item == 0 and rec.text == "") then return end
+	local cur = ns.g.trades[id]
+	if cur and (cur.owner ~= rec.owner or cur.created ~= rec.created) then return end
+	if not (rec.by == rec.owner or ns.IsOfficer(rec.by)) then return end
+	if TradeExpired(rec) then return end
+	if Newer(rec, cur) then ns.g.trades[id] = rec; return true end
+end
+
 -- Old polls, votes and settled debts are dropped by every client by the same rule,
 -- so they disappear everywhere (and Apply* refuses them if an old client resends).
 function ns.PurgeOld()
@@ -544,6 +611,8 @@ function ns.PurgeOld()
 	for key, d in pairs(g.debts) do
 		if d.paid and d.t < now - ns.DEBT_KEEP then g.debts[key] = nil end
 	end
+	for id, r in pairs(g.requests) do if TradeExpired(r, now) then g.requests[id] = nil end end
+	for id, t in pairs(g.trades) do if TradeExpired(t, now) then g.trades[id] = nil end end
 end
 
 ---------------------------------------------------------------------------
@@ -600,6 +669,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		ns.InitOptions()
 		if ns.Chars then ns.Chars.Init() end
 		if ns.Polls then ns.Polls.Init() end
+		if ns.Trade then ns.Trade.Init() end
 		if ns.Gamble then ns.Gamble.Init() end
 		if ns.TTT then ns.TTT.Init() end
 		if ns.Ships then ns.Ships.Init() end

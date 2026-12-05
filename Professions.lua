@@ -522,10 +522,24 @@ function Profs:InitDetailRow(row, data)
 	row.text:SetFontObject(GameFontHighlightSmall)
 	row.text:SetText(data.text)
 	row.Stripe:SetShown(data.idx % 2 == 0)
-	if data.item then
+	if data.request and ns.Trade then
+		-- A crafter under a recipe: click to ask them to craft it (Trade tab).
+		row:SetScript("OnClick", function() ns.Trade:StartRequest(data.request, data.spell) end)
+		row:SetScript("OnEnter", function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetText(ns.ColoredName(data.request), 1, 1, 1)
+			GameTooltip:AddLine(L["Click to ask them to craft it."], nil, nil, nil, true)
+			GameTooltip:Show()
+		end)
+	elseif data.item then
+		if data.want and ns.Trade then
+			-- A material: click to post it as wanted on the trade board.
+			row:SetScript("OnClick", function() ns.Trade:StartPost("want", data.item, data.want) end)
+		end
 		row:SetScript("OnEnter", function(r)
 			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(data.item)
+			if data.want and ns.Trade then GameTooltip:AddLine(L["Click to post it as wanted on the trade board."], 0.2, 1, 0.2, true) end
 			GameTooltip:Show()
 		end)
 	elseif data.tip then
@@ -738,15 +752,18 @@ function Profs:ShowRecipe(index)
 			local have = C_Item and C_Item.GetItemCount and C_Item.GetItemCount(m[1], true) or 0
 			local count = have >= m[2] and GREEN_FONT_COLOR:WrapTextInColorCode(("%d/%d"):format(have, m[2]))
 				or ("%d/%d"):format(have, m[2])
-			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(matIcon, name, count), item = m[1] }
+			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(matIcon, name, count), item = m[1],
+				want = math.max(1, m[2] - have) }
 		end
 	end
 	AddSourceRows(rows, r.id)
 	rows[#rows + 1] = { header = (L["Can craft (%d)"]):format(#crafters) }
 	if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody in the guild yet."]) } end
+	local me = ns.Me()
 	for _, name in ipairs(crafters) do
 		local online = ns.roster[name].online
-		rows[#rows + 1] = { text = ns.ColoredName(name, true) .. (online and "" or GRAY_FONT_COLOR:WrapTextInColorCode(L["  (offline)"])) }
+		rows[#rows + 1] = { text = ns.ColoredName(name, true) .. (online and "" or GRAY_FONT_COLOR:WrapTextInColorCode(L["  (offline)"])),
+			request = name ~= me and name or nil, spell = r.id }
 	end
 	-- Members with this profession whose recipes haven't been read yet.
 	local unknown, known = {}, {}

@@ -6,7 +6,9 @@ local L = ns.L
 -- Goal: every online member with the addon ends up with ALL data, at no noticeable cost.
 --   * Live edits are broadcast to the guild immediately.
 --   * Anti-entropy: each client announces a digest of its data ("H", 16 bucket hashes)
---     on login, every 15 minutes and on /starhall sync. Online clients compare it with
+--     on login, every 15 minutes and on /starhall sync. Crafting requests and trade
+--     posts (Q, X) have their own scope ("trd", the hello's 5th field), so clients from
+--     before 2.4 (which don't know them) never see a difference and never ask for them. Online clients compare it with
 --     their own; for each differing bucket the full bucket ("B") is broadcast once.
 --     Anyone who then holds a newer or missing record broadcasts just that record.
 --
@@ -29,6 +31,8 @@ local L = ns.L
 --   P id owner q opts multi raid ends closed del created u by     poll
 --   V id|voter choices note u by             a member's vote
 --   L game|n host mode from to gold paid t u by                   gambling debt
+--   Q id from to spell qty note state reply created u by          crafting request
+--   X id owner kind item text qty note closed created u by        trade board post
 --   G ...                                    live gambling game traffic (not stored, see Gamble.lua)
 
 -- Missing libraries: the file still loads (no error), the setup check (Prereq.lua)
@@ -63,12 +67,15 @@ function Comm.EncChar(name, r) return { "C", name, r.level, r.ilvl, r.profs, r.a
 function Comm.EncPoll(id, r) return { "P", id, r.owner, r.q, r.opts, r.multi, r.raid, r.ends, r.closed, r.del, r.created, r.u, r.by } end
 function Comm.EncVote(key, r) return { "V", key, r.c, r.note, r.u, r.by } end
 function Comm.EncDebt(key, r) return { "L", key, r.host, r.mode, r.from, r.to, r.gold, r.paid, r.t, r.u, r.by } end
+function Comm.EncRequest(id, r) return { "Q", id, r.from, r.to, r.spell, r.qty, r.note, r.state, r.reply, r.created, r.u, r.by } end
+function Comm.EncTrade(id, r) return { "X", id, r.owner, r.kind, r.item, r.text, r.qty, r.note, r.closed, r.created, r.u, r.by } end
 
-local ENCODE = { M = Comm.EncMember, O = Comm.EncONote, C = Comm.EncChar, P = Comm.EncPoll, V = Comm.EncVote, L = Comm.EncDebt }
-local STORE = { M = "members", O = "onotes", C = "chars", P = "polls", V = "votes", L = "debts" }
-local SCOPE_KINDS = { pub = { "M", "C", "P", "V", "L" }, off = { "O" } }
+local ENCODE = { M = Comm.EncMember, O = Comm.EncONote, C = Comm.EncChar, P = Comm.EncPoll, V = Comm.EncVote, L = Comm.EncDebt,
+	Q = Comm.EncRequest, X = Comm.EncTrade }
+local STORE = { M = "members", O = "onotes", C = "chars", P = "polls", V = "votes", L = "debts", Q = "requests", X = "trades" }
+local SCOPE_KINDS = { pub = { "M", "C", "P", "V", "L" }, off = { "O" }, trd = { "Q", "X" } }
 -- Where each record type keeps its timestamp and author on the wire.
-local STAMP = { M = { 6, 7 }, C = { 7, 8 }, O = { 4, 5 }, P = { 12, 13 }, V = { 5, 6 }, L = { 10, 11 } }
+local STAMP = { M = { 6, 7 }, C = { 7, 8 }, O = { 4, 5 }, P = { 12, 13 }, V = { 5, 6 }, L = { 10, 11 }, Q = { 11, 12 }, X = { 11, 12 } }
 
 ---------------------------------------------------------------------------
 -- Combat-safe scheduling: sync work never runs during combat.
@@ -127,9 +134,9 @@ end
 -- [scope] = { digest = {...}, keys = { [bucket] = { {kind, name}, ... } }, has = { [key] = true }, dirty = { [bucket] = true } }
 -- Built once; after that a received record only rehashes its own bucket.
 local cache = {}
-local SCOPE_OF = { M = "pub", C = "pub", O = "off", P = "pub", V = "pub", L = "pub" }
+local SCOPE_OF = { M = "pub", C = "pub", O = "off", P = "pub", V = "pub", L = "pub", Q = "trd", X = "trd" }
 
-function Comm.Invalidate() cache.pub, cache.off = nil, nil end
+function Comm.Invalidate() cache.pub, cache.off, cache.trd = nil, nil, nil end
 
 local function HashBucket(c, b)
 	local per = {}
@@ -292,7 +299,7 @@ end
 function Comm.Hello()
 	if not ns.g then return end
 	Defer(function()
-		Comm.Send("GUILD", { "H", Comm.Digest("pub"), ns.IAmOfficer() and Comm.Digest("off") or false, ns.VERSION })
+		Comm.Send("GUILD", { "H", Comm.Digest("pub"), ns.IAmOfficer() and Comm.Digest("off") or false, ns.VERSION, Comm.Digest("trd") })
 	end)
 end
 Comm.RequestSync = Comm.Hello -- /starhall sync
@@ -331,11 +338,17 @@ local function ScheduleBucket(scope, b, requester)
 	end)
 end
 
-local function OnHello(sender, pub, off, version)
+local function OnHello(sender, pub, off, version, trd)
 	NoteVersion(version, sender)
 	local mine = Comm.Digest("pub")
 	for b = 1, BUCKETS do
 		if pub[b] ~= mine[b] then ScheduleBucket("pub", b, sender) end
+	end
+	if type(trd) == "table" then -- only clients that know requests and trade posts send this
+		local mineTrd = Comm.Digest("trd")
+		for b = 1, BUCKETS do
+			if trd[b] ~= mineTrd[b] then ScheduleBucket("trd", b, sender) end
+		end
 	end
 	if type(off) == "table" and ns.IAmOfficer() and ns.IsOfficer(sender) then
 		local mineOff = Comm.Digest("off")
@@ -386,6 +399,12 @@ local function Handle(r, dist)
 	elseif kind == "L" then
 		return ns.ApplyDebt(S(r[2]), { host = r[3], mode = r[4], from = r[5], to = r[6], gold = r[7], paid = r[8],
 			t = r[9], u = N(r[10]), by = S(r[11]) })
+	elseif kind == "Q" then
+		return ns.ApplyRequest(S(r[2]), { from = r[3], to = r[4], spell = r[5], qty = r[6], note = r[7], state = r[8], reply = r[9],
+			created = r[10], u = N(r[11]), by = S(r[12]) })
+	elseif kind == "X" then
+		return ns.ApplyTrade(S(r[2]), { owner = r[3], kind = r[4], item = r[5], text = r[6], qty = r[7], note = r[8], closed = r[9],
+			created = r[10], u = N(r[11]), by = S(r[12]) })
 	end
 end
 
@@ -411,7 +430,7 @@ local function ProcessUnsafe(text, dist, sender)
 			local kind = r[1]
 			if kind == "H" then
 				if dist == "GUILD" then
-					OnHello(sender, T(r[2]), r[3], S(r[4], 16))
+					OnHello(sender, T(r[2]), r[3], S(r[4], 16), r[5])
 					ns.Fire("HELLO", sender)
 				end
 			elseif kind == "G" then
@@ -424,7 +443,7 @@ local function ProcessUnsafe(text, dist, sender)
 				if dist == "GUILD" and ns.RPS then ns.RPS.OnMessage(sender, r) end
 			elseif kind == "B" then
 				local scope, b = S(r[2], 3), N(r[3])
-				if (scope == "pub" and dist == "GUILD") or (scope == "off" and dist == "OFFICER" and ns.IAmOfficer()) then
+				if ((scope == "pub" or scope == "trd") and dist == "GUILD") or (scope == "off" and dist == "OFFICER" and ns.IAmOfficer()) then
 					bucket, theirs = { scope, b }, {}
 					local t = pending[scope .. b]
 					if t then t:Cancel(); pending[scope .. b] = nil end -- someone else covered it

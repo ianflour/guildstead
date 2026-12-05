@@ -9,16 +9,19 @@ ns.Pages.Roster = Roster
 
 local EMPTY = {}
 local COLS = {
-	{ key = "name", label = NAME or "Name", width = 132 },
-	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 36, justify = "CENTER" },
-	{ key = "role", label = ROLE or "Role", width = 44, justify = "CENTER" },
-	{ key = "main", label = L["Main"], width = 100 },
-	{ key = "note", label = LABEL_NOTE or "Note", width = 124 },
+	{ key = "name", label = NAME or "Name", width = 112 },
+	{ key = "level", label = LEVEL_ABBR or "Lvl", width = 34, justify = "CENTER" },
+	{ key = "role", label = ROLE or "Role", width = 42, justify = "CENTER" },
+	{ key = "zone", label = L["Location"], width = 104 },
+	{ key = "main", label = L["Main"], width = 80 },
+	{ key = "note", label = LABEL_NOTE or "Note", width = 76 },
 }
 local GETTERS = {
 	name = function(d) return d.short end,
 	level = function(d) return d.info.level or 0 end,
 	role = function(d) return d.rec.role or "" end,
+	-- Online members first, by zone; offline ones after, by their last known zone.
+	zone = function(d) return (d.info.online and "0" or "1") .. (d.info.zone or ""):lower() end,
 	main = function(d) return (d.rec.main or ""):lower() end,
 	note = function(d) return (d.rec.note or ""):lower() end,
 }
@@ -89,11 +92,12 @@ function Roster:InitRow(row, data)
 	row.role2Icon:SetPoint("LEFT", row.roleIcon, "RIGHT", 1, -1)
 	row.role2Icon:SetShown(atlas2 ~= nil and atlas ~= nil)
 	if atlas2 then row.role2Icon:SetAtlas(atlas2); row.role2Icon:SetAlpha(0.85) end
+	f.zone:SetText(info.zone or "")
 	f.main:SetText(rec.main or "")
 	f.note:SetText(rec.note or "")
 	local r, g, b = 1, 1, 1
 	if not info.online then r, g, b = 0.5, 0.5, 0.5 end
-	f.level:SetTextColor(r, g, b); f.main:SetTextColor(r, g, b); f.note:SetTextColor(r, g, b)
+	f.level:SetTextColor(r, g, b); f.main:SetTextColor(r, g, b); f.note:SetTextColor(r, g, b); f.zone:SetTextColor(r, g, b)
 	row.Stripe:SetShown(data.idx % 2 == 0)
 	row.Selected:SetShown(data.name == self.selected)
 	row:SetScript("OnClick", function() self:Select(data.name) end)
@@ -281,6 +285,7 @@ function Roster:Refresh()
 			local rec = ns.GetMember(info.name) or EMPTY
 			local short = ns.Short(info.name)
 			if search == "" or short:lower():find(search, 1, true)
+					or (info.zone or ""):lower():find(search, 1, true)
 				or (rec.main or ""):lower():find(search, 1, true)
 				or (rec.note or ""):lower():find(search, 1, true) then
 				list[#list + 1] = { name = info.name, short = short, info = info, rec = rec }

@@ -21,6 +21,7 @@ local TABS = {
 	{ label = L["Roster"], page = "Roster", icon = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend" },
 	{ label = L["Characters"], page = "Chars", icon = "Interface\\Icons\\INV_Helmet_03" },
 	{ label = L["Professions"], page = "Profs", icon = "Interface\\Icons\\Trade_BlackSmithing" },
+	{ label = L["Trade"], page = "Trade", icon = "Interface\\Icons\\INV_Misc_Bag_08" },
 	{ label = L["Raid Prep"], page = "Prep", icon = "Interface\\Icons\\INV_Potion_62" },
 	{ label = L["Classes & Roles"], page = "Comp", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
 	{ label = L["Raids & Events"], page = "Events", icon = "Interface\\Icons\\INV_Misc_Head_Dragon_01" },
@@ -494,6 +495,18 @@ function UI:Refresh()
 	for i, page in ipairs(self.pages) do page:SetShown(inGuild and i == self.tab) end
 	for _, tab in ipairs(self.tabs) do tab:SetShown(inGuild) end
 	if inGuild then ns.Pages[TABS[self.tab].page]:Refresh() end
+end
+
+-- Opens the window on a page ("Trade", ...), e.g. from a click on another page.
+function UI:ShowPage(key)
+	self:Build()
+	for i, def in ipairs(TABS) do
+		if def.page == key then
+			self.frame:Show()
+			self:SelectTab(i)
+			return
+		end
+	end
 end
 
 function UI:Toggle()

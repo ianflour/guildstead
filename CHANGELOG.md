@@ -1,5 +1,14 @@
 # Starhall
 
+## 2.4.0
+
+- **New Trade tab:**
+  - **Crafting requests:** in Professions, pick a recipe and click a crafter to ask them to craft it, with a quantity and a note. The crafter accepts, declines or marks it done, with an optional reply. Requests reach crafters who are offline at their next login, and both sides get a chat message when something changes.
+  - **Trade board:** post what you offer or need. Shift-click or drag an item into the box, or type it, and add a quantity and a note. Guildmates answer by whisper with one click. In Professions, click a missing material to post it as wanted.
+  - Finished requests and closed posts go after a week, everything after 30 days.
+- **Roster:** a Location column shows the zone each member is in, or was last seen in. You can sort and search by it.
+- **Raids & Events:** the Darkmoon Faire and the PvP weekends (Call to Arms) from the game calendar are listed with their dates.
+
 ## 2.3.0
 
 - **Five new languages:** French, Spanish (Spain and Latin America), Russian, Brazilian Portuguese and Simplified Chinese, alongside English and German. Starhall follows your game client's language; names of items, quests, recipes, classes and raids still come from the game itself.

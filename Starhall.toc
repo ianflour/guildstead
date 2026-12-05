@@ -56,6 +56,7 @@ RaidPrep.lua
 Composition.lua
 Events.lua
 Polls.lua
+Trade.lua
 GambleRules.lua
 Gamble.lua
 TicTacToe.lua

@@ -21,6 +21,39 @@ local SHOWN_TYPES = {
 	RAID_LOCKOUT = L["Your Lockout Ends"],
 }
 
+-- Of the game's holidays only the Darkmoon Faire and the PvP weekends ("Call to Arms")
+-- are listed. The calendar gives no kind for a holiday, only its title in the client's
+-- language, so they are recognised by words in it (every language Starhall supports).
+local HOLIDAY_WORDS = {
+	dmf = { "darkmoon", "dunkelmond", "sombrelune", "luna negra", "negraluna", "новолуни", "Новолуни", "暗月" },
+	pvp = {
+		"call to arms", "battleground", "warsong", "arathi", "alterac",
+		"ruf zu den waffen", "schlachtfeld", "kriegshymnen", "alteractal",
+		"appel aux armes", "champ de bataille", "chanteguerres",
+		"llamada a las armas", "campo de batalla", "grito de guerra",
+		"chamado às armas", "chamado as armas", "campo de batalha", "brado guerreiro",
+		"призыв к оружию", "Призыв к оружию", "поле боя", "Поле боя", "песни войны", "Песни Войны",
+		"арати", "Арати", "альтерак", "Альтерак",
+		"战斗的召唤", "战场", "战歌", "阿拉希", "奥特兰克",
+	},
+}
+local HOLIDAY_LABEL = { dmf = L["Darkmoon Faire"], pvp = L["PvP event"] }
+
+-- "dmf", "pvp" or nil for a holiday title.
+function Events.HolidayKind(title)
+	if type(title) ~= "string" or title == "" then return nil end
+	local lower = title:lower() -- ASCII only: Cyrillic words are listed with and without a capital
+	for kind, words in pairs(HOLIDAY_WORDS) do
+		for _, w in ipairs(words) do
+			if lower:find(w, 1, true) or title:find(w, 1, true) then return kind end
+		end
+	end
+end
+
+local function TypeLabel(data)
+	return data.holiday and HOLIDAY_LABEL[data.holiday] or SHOWN_TYPES[data.ctype] or ""
+end
+
 -- Enum.CalendarStatus: Invited 0, Available 1, Declined 2, Confirmed 3, Out 4,
 -- Standby 5, Signedup 6, NotSignedup 7, Tentative 8.
 local STATUS = {
@@ -96,17 +129,21 @@ local function ReadCalendar()
 				for index = 1, C_Calendar.GetNumDayEvents(offset, day) do
 					local e = C_Calendar.GetDayEvent(offset, day, index)
 					local ctype, seq = e and Readable(e) and e.calendarType, e and Readable(e) and e.sequenceType
-					if ctype and canaccessvalue(ctype) and canaccessvalue(seq) and SHOWN_TYPES[ctype]
-						and seq ~= "INFO" and seq ~= "END" then
+					local holiday = ctype == "HOLIDAY" and canaccessvalue(e.title) and Events.HolidayKind(e.title) or nil
+					-- A holiday appears on every day it runs (START, ONGOING, END) with the same
+					-- start time: listed once, while it hasn't ended.
+					if ctype and canaccessvalue(ctype) and canaccessvalue(seq) and (SHOWN_TYPES[ctype] or holiday)
+						and seq ~= "INFO" and (holiday or seq ~= "END") then
 						local t = e.startTime and Readable(e.startTime) and Epoch(e.startTime) or dayEpoch
+						local ends = holiday and e.endTime and Readable(e.endTime) and Epoch(e.endTime) or nil
 						local key = ctype .. "|" .. tostring(e.title) .. "|" .. t
-						if not seen[key] then
+						if not seen[key] and not (ends and ends < startEpoch) then
 							seen[key] = true
 							list[#list + 1] = {
 								kind = "calendar", t = t, title = e.title or "", ctype = ctype,
 								icon = e.iconTexture, status = e.inviteStatus,
 								offset = offset, day = day, index = index,
-								difficulty = e.difficultyName,
+								difficulty = e.difficultyName, holiday = holiday, ends = ends,
 							}
 						end
 					end
@@ -254,8 +291,9 @@ function Events:InitRow(row, data)
 		if data.ctype == "RAID_RESET" then title = L["Raid reset: "] .. title
 		elseif data.ctype == "RAID_LOCKOUT" then title = L["Lockout ends: "] .. title end
 		row.title:SetText(title)
-		local timed = data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT"
-		row.when:SetText(When(data.t, timed) .. "  -  " .. SHOWN_TYPES[data.ctype])
+		local timed = data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT" and not data.holiday
+		local span = data.holiday and data.ends and (When(data.t, false) .. " - " .. When(data.ends, false)) or When(data.t, timed)
+		row.when:SetText(span .. "  -  " .. TypeLabel(data))
 		row.status:SetText(StatusText(data.status))
 	end
 	row.Stripe:SetShown(data.idx % 2 == 0)
@@ -461,7 +499,7 @@ function Events:Select(data)
 	self.creating = false
 	self.selectedKey = data.key
 	if self.openedEvent then C_Calendar.CloseEvent(); self.openedEvent = nil end
-	if data.kind == "calendar" and data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT" then
+	if data.kind == "calendar" and data.ctype ~= "RAID_RESET" and data.ctype ~= "RAID_LOCKOUT" and not data.holiday then
 		self.selectedEvent = data
 		if data.demo then
 			-- demo event: details come with it, the real calendar is not opened
@@ -489,7 +527,7 @@ function Events:RenderEvent()
 
 	local info = data.demo or (self.openedEvent and C_Calendar.GetEventInfo())
 	if not (info and Readable(info)) then
-		v.by:SetText(SHOWN_TYPES[data.ctype])
+		v.by:SetText(TypeLabel(data))
 		v.desc:SetText("")
 		v.counts:SetText("")
 		v.box:SetList({})
@@ -500,7 +538,7 @@ function Events:RenderEvent()
 		return
 	end
 
-	v.by:SetText(SHOWN_TYPES[data.ctype] .. (info.creator and (L[" by "] .. info.creator) or ""))
+	v.by:SetText(TypeLabel(data) .. (info.creator and (L[" by "] .. info.creator) or ""))
 	v.desc:SetText(info.description or "")
 
 	local rows, counts = {}, { TANK = 0, HEALER = 0, DAMAGER = 0, yes = 0 }

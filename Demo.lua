@@ -133,7 +133,7 @@ end
 
 local function Store(now)
 	seed = 7
-	local g = { members = {}, onotes = {}, chars = {}, polls = {}, votes = {}, debts = {} }
+	local g = { members = {}, onotes = {}, chars = {}, polls = {}, votes = {}, debts = {}, requests = {}, trades = {} }
 	local prepItems = PrepItems()
 	local me = MEMBERS[1][1]
 	for k, m in ipairs(MEMBERS) do
@@ -208,6 +208,29 @@ local function Store(now)
 		g.debts[("demo-%d|1"):format(i)] = { host = host, mode = d[1], from = MEMBERS[d[2]][1], to = MEMBERS[d[3]][1],
 			gold = d[4], paid = i < 7, t = t, u = t, by = host }
 	end
+	-- Crafting requests (two for me) and trade board posts.
+	local recipes = ns.RECIPES or {}
+	local asks = {
+		{ 4, 1, 1, 5, "open", "for Sunday's raid", "" }, { 9, 1, 2, 1, "accepted", "", "" },
+		{ 1, 6, 3, 10, "open", "", "" }, { 7, 3, 4, 2, "done", "", "here you go" },
+	}
+	for i, a in ipairs(asks) do
+		local rec = recipes[a[3]]
+		if rec then
+			local t = now - i * 5400
+			g.requests["demo-q" .. i] = { from = MEMBERS[a[1]][1], to = MEMBERS[a[2]][1], spell = rec[1], qty = a[4], note = a[6],
+				state = a[5], reply = a[7], created = t, u = t + 600, by = MEMBERS[a[2]][1] }
+		end
+	end
+	local posts = {
+		{ 3, "offer", 12360, 4, "cheap for guildies" }, { 5, "want", 7076, 10, "" }, { 8, "offer", 14047, 20, "" },
+		{ 1, "want", 12811, 2, "for an enchant" },
+	}
+	for i, p in ipairs(posts) do
+		local t = now - i * 7200
+		g.trades["demo-x" .. i] = { owner = MEMBERS[p[1]][1], kind = p[2], item = p[3], text = ns.ItemName(p[3]) or "", qty = p[4],
+			note = p[5], closed = false, created = t, u = t, by = MEMBERS[p[1]][1] }
+	end
 	return g
 end
 
@@ -249,6 +272,10 @@ function Demo.Calendar()
 		{ kind = "calendar", t = base + 6 * day + 18 * 3600, title = "Tier 0.5 group run", ctype = "GUILD_ANNOUNCEMENT",
 			icon = "Interface\\Icons\\INV_Chest_Plate03", status = 6,
 			demo = { creator = MEMBERS[5][1], description = "Stratholme and Scholomance for the Dungeon Set 2 quests.", invites = Invites(8) } },
+		{ kind = "calendar", t = base - 2 * day, ends = base + 5 * day, title = "Darkmoon Faire: Mulgore", ctype = "HOLIDAY",
+			holiday = "dmf", icon = "Interface\\Icons\\INV_Misc_Ticket_Darkmoon_01" },
+		{ kind = "calendar", t = base + 3 * day, ends = base + 7 * day, title = "Call to Arms: Warsong Gulch", ctype = "HOLIDAY",
+			holiday = "pvp", icon = "Interface\\Icons\\INV_Misc_Rune_07" },
 	}
 end
 
