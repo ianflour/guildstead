@@ -62,7 +62,7 @@ function W.ScrollList(parent, extent, initializer)
 	bar:SetPoint("BOTTOMLEFT", box, "BOTTOMRIGHT", 6, 0)
 	local view = CreateScrollBoxListLinearView()
 	view:SetElementExtent(extent)
-	view:SetElementInitializer("GuildsteadListRowTemplate", initializer)
+	view:SetElementInitializer("StarhallListRowTemplate", initializer)
 	ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
 	if ScrollUtil.AddManagedScrollBarVisibilityBehavior then
 		ScrollUtil.AddManagedScrollBarVisibilityBehavior(box, bar)
@@ -83,7 +83,7 @@ W.LIST_TOP = 82 -- list inset top; the headers above it start where the detail p
 function W.Headers(list, cols, onSort)
 	local headers, x = {}, 3
 	for _, col in ipairs(cols) do
-		local h = CreateFrame("Button", nil, list, "GuildsteadColumnHeaderTemplate")
+		local h = CreateFrame("Button", nil, list, "StarhallColumnHeaderTemplate")
 		h:SetSize(col.width, 24)
 		h:SetPoint("BOTTOMLEFT", list, "TOPLEFT", x, -2)
 		h:SetText(col.label)

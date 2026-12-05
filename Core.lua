@@ -1,13 +1,13 @@
 local ADDON, ns = ...
 local L = ns.L
 
-ns.NAME = "Guildstead"
+ns.NAME = "Starhall"
 ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
 
-BINDING_HEADER_GUILDSTEAD = ns.NAME
-BINDING_NAME_GUILDSTEAD_TOGGLE = L["Toggle Guildstead"]
+BINDING_HEADER_STARHALL = ns.NAME
+BINDING_NAME_STARHALL_TOGGLE = L["Toggle Starhall"]
 
--- Layout version of GuildsteadDB. When the saved layout changes, bump it and add a step
+-- Layout version of StarhallDB. When the saved layout changes, bump it and add a step
 -- to MIGRATIONS that converts the previous version, so old saved data keeps working.
 local DB_VERSION = 1
 local MIGRATIONS = {
@@ -17,7 +17,7 @@ ns.DB_VERSION = DB_VERSION
 
 local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true }
 
--- Any guild can use the addon; each guild's data is kept apart (GuildsteadDB.guilds["Name-Realm"]).
+-- Any guild can use the addon; each guild's data is kept apart (StarhallDB.guilds["Name-Realm"]).
 
 ---------------------------------------------------------------------------
 -- Shared constants (stock Blizzard strings/atlases wherever they exist)
@@ -562,8 +562,8 @@ ev:RegisterEvent("PLAYER_GUILD_UPDATE")
 ev:SetScript("OnEvent", function(_, event, ...)
 	if event == "ADDON_LOADED" then
 		if ... ~= ADDON then return end
-		GuildsteadDB = GuildsteadDB or {}
-		local db = GuildsteadDB
+		StarhallDB = StarhallDB or {}
+		local db = StarhallDB
 		db.guilds = db.guilds or {}
 		for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
 		for v = (db.dbVersion or 0) + 1, DB_VERSION do
@@ -604,13 +604,13 @@ end)
 ---------------------------------------------------------------------------
 -- Slash commands + addon compartment
 ---------------------------------------------------------------------------
-SLASH_GUILDSTEAD1, SLASH_GUILDSTEAD2 = "/guildstead", "/gstead"
-SlashCmdList.GUILDSTEAD = function(msg)
+SLASH_STARHALL1, SLASH_STARHALL2 = "/starhall", "/sh"
+SlashCmdList.STARHALL = function(msg)
 	msg = strtrim((msg or ""):lower())
 	if ns.Prereq.Blocked() then
 		ns.Prereq.Show() -- every command: the addon is off until fixed
 	elseif msg == "check" or msg == "setup" then
-		if not ns.Prereq.Show() then ns.Print(L["Setup check: everything Guildstead needs is there."]) end
+		if not ns.Prereq.Show() then ns.Print(L["Setup check: everything Starhall needs is there."]) end
 	elseif msg == "" then
 		ns.UI:Toggle()
 	elseif msg == "sync" then
@@ -624,7 +624,7 @@ SlashCmdList.GUILDSTEAD = function(msg)
 	elseif msg == "minimap" then
 		local show = not ns.MinimapButton.IsShown()
 		ns.MinimapButton.SetShown(show)
-		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /guildstead minimap brings it back."])
+		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /starhall minimap brings it back."])
 	elseif msg == "key" or msg == "keybind" then
 		ns.Keybind:Show(false)
 	elseif ns.GameKit and ns.GameKit.Open(msg) then
@@ -639,17 +639,17 @@ SlashCmdList.GUILDSTEAD = function(msg)
 		ns.UI:ResetPosition()
 		ns.Print(L["Window position reset."])
 	else
-		ns.Print(L["/guildstead: open the window. /guildstead sync: full resync. /guildstead roll: roll in your gambling game. /guildstead minimap: show/hide the minimap button. /guildstead key: set the key that opens the window. /guildstead options: settings. /guildstead check: setup check. /guildstead ttt, /guildstead ships, /guildstead rps: mini-games. /guildstead reset: move the window back."])
+		ns.Print(L["/starhall: open the window. /starhall sync: full resync. /starhall roll: roll in your gambling game. /starhall minimap: show/hide the minimap button. /starhall key: set the key that opens the window. /starhall options: settings. /starhall check: setup check. /starhall ttt, /starhall ships, /starhall rps: mini-games. /starhall reset: move the window back."])
 	end
 end
 
-function Guildstead_Toggle() ns.UI:Toggle() end
+function Starhall_Toggle() ns.UI:Toggle() end
 
-function Guildstead_OnAddonCompartmentClick(_, button)
+function Starhall_OnAddonCompartmentClick(_, button)
 	if button == "RightButton" then ns.OpenOptions() else ns.UI:Toggle() end
 end
 
-function Guildstead_OnAddonCompartmentEnter(_, frame)
+function Starhall_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
 	GameTooltip:SetText(ns.NAME, 1, 1, 1)
 	GameTooltip:AddLine(L["Left-click to open"], 1, 1, 1)
@@ -657,4 +657,4 @@ function Guildstead_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:Show()
 end
 
-function Guildstead_OnAddonCompartmentLeave() GameTooltip:Hide() end
+function Starhall_OnAddonCompartmentLeave() GameTooltip:Hide() end

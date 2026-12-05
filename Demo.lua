@@ -1,12 +1,12 @@
 local _, ns = ...
 local L = ns.L
 
--- Demo mode (/guildstead demo): fills the window with an invented guild so screenshots
+-- Demo mode (/starhall demo): fills the window with an invented guild so screenshots
 -- show no real players. While it runs:
 --   * the real guild data is set aside (never changed) and a made-up store is used,
 --   * the guild roster, calendar and lockouts come from the made-up data,
 --   * nothing goes out: no sync, no guild chat, no invites, no rolls.
--- /guildstead demo again reloads the UI, which brings everything back as it was.
+-- /starhall demo again reloads the UI, which brings everything back as it was.
 local Demo = { active = false }
 ns.Demo = Demo
 
@@ -260,7 +260,7 @@ function Demo.Lockouts()
 	}
 end
 
--- Shown in the side panel ("With Guildstead: n", "Rank: ...").
+-- Shown in the side panel ("With Starhall: n", "Rank: ...").
 Demo.PEERS = 17
 Demo.RANK = RANKS[1]
 
@@ -279,7 +279,7 @@ function Demo.Start()
 	for k, v in pairs(map) do ns.roster[k] = v end
 	for i, v in ipairs(list) do ns.rosterList[i] = v end
 	if ns.Gamble and type(ns.Gamble.games) == "table" then wipe(ns.Gamble.games) end
-	ns.Print(L["Demo mode: the window shows an invented guild, and nothing is sent. Type /guildstead demo again to leave it (reloads the UI)."])
+	ns.Print(L["Demo mode: the window shows an invented guild, and nothing is sent. Type /starhall demo again to leave it (reloads the UI)."])
 	ns.Fire("DATA")
 	if ns.UI then
 		if ns.UI.UpdateGuild then ns.UI:UpdateGuild() end

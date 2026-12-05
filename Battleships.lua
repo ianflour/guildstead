@@ -12,7 +12,7 @@ local Kit = ns.GameKit
 local SIZES = { 5, 4, 3, 3, 2 }
 local N = 10
 local CELLS = N * N
----@class GuildsteadShips: GuildsteadGame
+---@class StarhallShips: StarhallGame
 local Ships = {}
 ns.Ships = Ships
 
@@ -211,11 +211,11 @@ end
 Kit.New(Ships, {
 	kind = "S",
 	stats = "shipStats",
-	frameName = "GuildsteadBattleships",
+	frameName = "StarhallBattleships",
 	title = L["Battleships"],
 	width = 2 * N * 18 + 56,
 	height = 384,
-	invitedText = L["%s challenges you to battleships. /guildstead ships to answer."],
+	invitedText = L["%s challenges you to battleships. /starhall ships to answer."],
 
 	NewGame = function(g)
 		g.n, g.target, g.myShots, g.sunk = 0, {}, {}, {}

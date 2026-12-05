@@ -1,5 +1,5 @@
 <Bindings>
-	<Binding name="GUILDSTEAD_TOGGLE" header="GUILDSTEAD" category="ADDONS">
-		Guildstead_Toggle()
+	<Binding name="STARHALL_TOGGLE" header="STARHALL" category="ADDONS">
+		Starhall_Toggle()
 	</Binding>
 </Bindings>

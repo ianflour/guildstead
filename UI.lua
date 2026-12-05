@@ -59,7 +59,7 @@ ns.PaintTabard = PaintTabard -- the minimap button wears the tabard too
 ---------------------------------------------------------------------------
 function UI:Build()
 	if self.frame then return end
-	local f = CreateFrame("Frame", "GuildsteadFrame", UIParent, "ButtonFrameTemplate")
+	local f = CreateFrame("Frame", "StarhallFrame", UIParent, "ButtonFrameTemplate")
 	f:SetSize(SIDEBAR + PAGE_WIDTH, 524)
 	f:Hide()
 	-- Above HUD addons (quest trackers etc.); menus, popups and tooltips still draw on top.
@@ -69,7 +69,7 @@ function UI:Build()
 	if f.SetPortraitToAsset then f:SetPortraitToAsset(PORTRAIT) end
 	if f.Inset then f.Inset:Hide() end -- each tab brings its own insets
 	-- A free window: drag it anywhere (title bar or any empty spot); the position is saved.
-	-- Escape closes it like other windows (a loading screen does not). /guildstead reset puts it back on the left.
+	-- Escape closes it like other windows (a loading screen does not). /starhall reset puts it back on the left.
 	f:SetMovable(true)
 	f:SetClampedToScreen(true)
 	f:EnableMouse(true)
@@ -80,7 +80,7 @@ function UI:Build()
 		w:SetUserPlaced(false) -- the addon saves the spot itself (ns.db.framePos)
 		self:SavePosition()
 	end)
-	ns.SpecialFrame("GuildsteadFrame")
+	ns.SpecialFrame("StarhallFrame")
 	self.frame = f
 	self:RestorePosition()
 
@@ -112,7 +112,7 @@ function UI:Build()
 		ns.Pages[def.page]:Build(page)
 		self.pages[i] = page
 
-		local tab = CreateFrame("CheckButton", "GuildsteadFrameTab" .. i, f, "GuildsteadSideTabTemplate")
+		local tab = CreateFrame("CheckButton", "StarhallFrameTab" .. i, f, "StarhallSideTabTemplate")
 		tab:SetID(i)
 		tab.Icon:SetTexture(def.icon)
 		if i == 1 then
@@ -277,7 +277,7 @@ function UI:UpdateGuild()
 end
 
 ---------------------------------------------------------------------------
--- /guildstead tabard: draws the guild tabard large (round portrait left, list banner
+-- /starhall tabard: draws the guild tabard large (round portrait left, list banner
 -- right) in the middle of the screen and takes two PNG screenshots, on black and
 -- on white. tools/tabard_images.ps1 turns the pair into transparent logo images.
 -- Sizes are in physical pixels so the script knows exactly where to look.
@@ -342,7 +342,7 @@ function UI:TabardSnapshot()
 		end)
 		self.snapshot = f
 	end
-	if f.step then -- second /guildstead tabard: stop
+	if f.step then -- second /starhall tabard: stop
 		self:SnapshotStop()
 		ns.Print("Tabard snapshot stopped.")
 		return

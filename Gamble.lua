@@ -11,7 +11,7 @@ local Rules = ns.GambleRules
 --   * The host opens a game; it is announced to the guild over the addon channel
 --     (G S = full game state, sent by the host only).
 --   * Members join/leave while it is open (G J / G L to the host); the host starts it.
---   * Players roll with the stock /roll (the Roll button or /guildstead roll). The result is
+--   * Players roll with the stock /roll (the Roll button or /starhall roll). The result is
 --     read from the server's own roll line (RANDOM_ROLL_RESULT), never from typed chat.
 --     Roll lines only reach players nearby or in your group, so each player's client
 --     also relays its own roll to the host (G R). Rolls the host saw in its own chat are
@@ -119,7 +119,7 @@ function G.Open(mode, wager, start, chat)
 	G.games[id] = g
 	Broadcast(g)
 	if g.chat then
-		Chat((L["%s opened a %s: %s%s. Join in the %s window (/guildstead)."]):format(Short(me), Rules.ModeName(mode), StakeText(g),
+		Chat((L["%s opened a %s: %s%s. Join in the %s window (/starhall)."]):format(Short(me), Rules.ModeName(mode), StakeText(g),
 			mode == Rules.DEATH and (L[", start 1-"] .. s) or "", ns.NAME))
 	end
 	return g
@@ -157,7 +157,7 @@ function G.Cancel(id)
 	end
 end
 
--- Rolls for me in my current game (button, /guildstead roll).
+-- Rolls for me in my current game (button, /starhall roll).
 function G.Roll()
 	local g = G.ActiveGameOf(ns.Me())
 	local max = g and Rules.CanRoll(g, ns.Me())
@@ -238,13 +238,13 @@ function G.OnMessage(sender, r)
 		g.seen = GetTime()
 		G.games[g.id] = g
 		if not cur and g.state == "open" and ns.db.gambleNotify ~= false then
-			ns.Print((L["%s opened a %s (%s). Type /guildstead and open Games to join."]):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
+			ns.Print((L["%s opened a %s (%s). Type /starhall and open Games to join."]):format(Short(sender), Rules.ModeName(g.mode), StakeText(g)))
 		end
 		-- Nudge me when it becomes my turn.
 		local mine = Rules.CanRoll(g, me)
 		if mine and not (cur and Rules.CanRoll(cur, me)) then
 			if SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK) end
-			ns.Print((L["Your turn in the %s: roll 1-%d (button in the Games tab, or /guildstead roll)."]):format(Rules.ModeName(g.mode), mine))
+			ns.Print((L["Your turn in the %s: roll 1-%d (button in the Games tab, or /starhall roll)."]):format(Rules.ModeName(g.mode), mine))
 		end
 		Changed()
 		return

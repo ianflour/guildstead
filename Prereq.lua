@@ -67,7 +67,7 @@ function P.Check()
 	local toc = select(4, GetBuildInfo())
 	if #api > 0 or (type(toc) == "number" and math.floor(toc / 10000) ~= 1) then
 		issues[#issues + 1] = { key = "client", level = "error", title = L["Wrong game client"],
-			text = L["Guildstead is made for WoW Forever. This game client is missing what it needs"]
+			text = L["Starhall is made for WoW Forever. This game client is missing what it needs"]
 				.. (#api > 0 and (": " .. table.concat(api, ", ")) or "") .. "." }
 	end
 	local fdb = P.ForeverDBState()
@@ -101,7 +101,7 @@ end
 function P.GuildIssue()
 	if ns.access == "noguild" then
 		return { key = "guild", level = "error", title = L["Not in a guild"],
-			text = L["Guildstead works inside a guild. Join one, and it fills with your guild's members."] }
+			text = L["Starhall works inside a guild. Join one, and it fills with your guild's members."] }
 	end
 end
 
@@ -114,7 +114,7 @@ local ICON = { error = "Interface\\RAIDFRAME\\ReadyCheck-NotReady", warn = "Inte
 
 function P.Build()
 	if P.frame then return P.frame end
-	local f = CreateFrame("Frame", "GuildsteadSetupCheck", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "StarhallSetupCheck", UIParent, "BasicFrameTemplateWithInset")
 	f:SetSize(WIDTH, 200)
 	f:SetPoint("CENTER", 0, 100)
 	f:SetFrameStrata("DIALOG")
@@ -125,7 +125,7 @@ function P.Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	ns.SpecialFrame("GuildsteadSetupCheck")
+	ns.SpecialFrame("StarhallSetupCheck")
 	if type(f.TitleText) == "table" then f.TitleText:SetText(ns.NAME .. " - " .. L["Setup check"]) end
 
 	f.intro = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -184,7 +184,7 @@ function P.Show(issues)
 	P.shown = issues
 	local blocking = false
 	for _, i in ipairs(issues) do if i.level == "error" then blocking = true end end
-	f.intro:SetText(blocking and L["Guildstead can't start until this is fixed:"] or L["Guildstead works, but one part is limited:"])
+	f.intro:SetText(blocking and L["Starhall can't start until this is fixed:"] or L["Starhall works, but one part is limited:"])
 	local y = -36 - H(f.intro) - 12
 	for k, i in ipairs(issues) do
 		local r = Row(f, k)

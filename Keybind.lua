@@ -1,7 +1,7 @@
 local _, ns = ...
 local L = ns.L
 
--- Key binding for opening the window (Bindings.xml: GUILDSTEAD_TOGGLE, listed under
+-- Key binding for opening the window (Bindings.xml: STARHALL_TOGGLE, listed under
 -- Esc > Options > Key Bindings > AddOns too).
 --
 -- At login/reload, when no key is bound, a small dialog offers to bind one: press
@@ -10,7 +10,7 @@ local L = ns.L
 -- page can set or clear the key at any time.
 local KB = {}
 ns.Keybind = KB
-KB.COMMAND = "GUILDSTEAD_TOGGLE"
+KB.COMMAND = "STARHALL_TOGGLE"
 
 local MODIFIER_ONLY = {
 	LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true, LALT = true, RALT = true,
@@ -80,7 +80,7 @@ end
 ---------------------------------------------------------------------------
 function KB:Build()
 	if self.frame then return self.frame end
-	local f = CreateFrame("Frame", "GuildsteadKeybindDialog", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "StarhallKeybindDialog", UIParent, "BasicFrameTemplateWithInset")
 	f:SetSize(380, 170)
 	f:SetPoint("CENTER", 0, 120)
 	f:SetFrameStrata("DIALOG")
@@ -91,7 +91,7 @@ function KB:Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	ns.SpecialFrame("GuildsteadKeybindDialog") -- Escape closes it (when not capturing)
+	ns.SpecialFrame("StarhallKeybindDialog") -- Escape closes it (when not capturing)
 	if type(f.TitleText) == "table" then f.TitleText:SetText(ns.NAME .. " - " .. (KEY_BINDING or "Key Binding")) end
 
 	f.text = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -121,7 +121,7 @@ function KB:Build()
 	f.never:SetPoint("LEFT", f.later, "RIGHT", 6, 0)
 	f.never:SetScript("OnClick", function()
 		ns.db.keybindAsk = false
-		ns.Print(L["You won't be asked again. Settings: /guildstead options."])
+		ns.Print(L["You won't be asked again. Settings: /starhall options."])
 		f:Hide()
 	end)
 	f.clear = Button(L["Remove key"], 120)
@@ -144,14 +144,14 @@ function KB:Update()
 	local f = self.frame
 	local key = KB.KeyText()
 	if self.capturing then
-		f.text:SetText(L["Press the key (or key combination with Shift, Ctrl or Alt) that should open Guildstead. Escape cancels."])
+		f.text:SetText(L["Press the key (or key combination with Shift, Ctrl or Alt) that should open Starhall. Escape cancels."])
 		f.set:SetText(CANCEL or "Cancel")
 	elseif key then
-		f.text:SetText((L["Guildstead opens with %s."]):format(NORMAL_FONT_COLOR:WrapTextInColorCode(key))
+		f.text:SetText((L["Starhall opens with %s."]):format(NORMAL_FONT_COLOR:WrapTextInColorCode(key))
 			.. " " .. L["Set another key or remove it here."])
 		f.set:SetText(L["Set key"])
 	else
-		f.text:SetText(L["No key opens Guildstead yet. Set one now? It can be changed later in the settings (/guildstead options) or under Key Bindings."])
+		f.text:SetText(L["No key opens Starhall yet. Set one now? It can be changed later in the settings (/starhall options) or under Key Bindings."])
 		f.set:SetText(L["Set key"])
 	end
 	-- From the login check: "Don't ask again"; from the settings: "Remove key".
@@ -181,7 +181,7 @@ function KB:OnKey(key)
 	local other = ActionName(chord)
 	if other and self.pending ~= chord then
 		self.pending = chord
-		f.status:SetText((L["%s is used for '%s'. Press it again to use it for Guildstead anyway, or press another key."])
+		f.status:SetText((L["%s is used for '%s'. Press it again to use it for Starhall anyway, or press another key."])
 			:format(KB.KeyText(chord), other))
 		return
 	end
@@ -191,7 +191,7 @@ function KB:OnKey(key)
 		f.status:SetText(RED_FONT_COLOR:WrapTextInColorCode(err))
 		return
 	end
-	ns.Print((L["Guildstead opens with %s."]):format(KB.KeyText(chord)))
+	ns.Print((L["Starhall opens with %s."]):format(KB.KeyText(chord)))
 	if self.fromLogin then f:Hide() else self:Update() end
 end
 

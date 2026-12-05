@@ -13,7 +13,7 @@ local PICKS = { "r", "p", "s" }
 local BEATS = { r = "s", p = "r", s = "p" }
 local NAME = { r = "Rock", p = "Paper", s = "Scissors" }
 
----@class GuildsteadRPS: GuildsteadGame
+---@class StarhallRPS: StarhallGame
 local RPS = {}
 ns.RPS = RPS
 local function Commit(g, round, pick, salt) return Kit.Hash(g.id .. ":" .. round .. ":" .. pick .. ":" .. salt) end
@@ -50,11 +50,11 @@ end
 Kit.New(RPS, {
 	kind = "R",
 	stats = "rpsStats",
-	frameName = "GuildsteadRockPaperScissors",
+	frameName = "StarhallRockPaperScissors",
 	title = L["Rock paper scissors"],
 	width = 300,
 	height = 262,
-	invitedText = L["%s challenges you to rock paper scissors. /guildstead rps to answer."],
+	invitedText = L["%s challenges you to rock paper scissors. /starhall rps to answer."],
 
 	NewGame = function(g)
 		g.round, g.me, g.them = 1, 0, 0
