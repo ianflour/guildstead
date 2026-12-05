@@ -528,6 +528,13 @@ function Profs:InitDetailRow(row, data)
 			GameTooltip:SetItemByID(data.item)
 			GameTooltip:Show()
 		end)
+	elseif data.tip then
+		row:SetScript("OnEnter", function(r)
+			GameTooltip:SetOwner(r, "ANCHOR_RIGHT")
+			GameTooltip:SetText(data.tip[1], 1, 1, 1)
+			for i = 2, #data.tip do GameTooltip:AddLine(data.tip[i], nil, nil, nil, true) end
+			GameTooltip:Show()
+		end)
 	else
 		row:SetScript("OnEnter", data.r and function(r) RecipeTooltip(r, data.r) end or nil)
 	end
@@ -626,6 +633,80 @@ function Profs:Refresh()
 	if recipes then self:ShowRecipe(index) else self:ShowCrafter(index) end
 end
 
+---------------------------------------------------------------------------
+-- Where a recipe is learned (RecipeSources.lua, generated from ForeverDB).
+---------------------------------------------------------------------------
+local function Pct(chance)
+	if type(chance) ~= "number" or chance <= 0 then return nil end
+	local p = chance / 100
+	return p < 1 and ("%.1f%%"):format(p) or ("%d%%"):format(math.floor(p + 0.5))
+end
+
+local function FactionText(f)
+	if f == "A" then return PLAYER_FACTION_COLOR_ALLIANCE and PLAYER_FACTION_COLOR_ALLIANCE:WrapTextInColorCode(FACTION_ALLIANCE or "Alliance") or (FACTION_ALLIANCE or "Alliance") end
+	if f == "H" then return PLAYER_FACTION_COLOR_HORDE and PLAYER_FACTION_COLOR_HORDE:WrapTextInColorCode(FACTION_HORDE or "Horde") or (FACTION_HORDE or "Horde") end
+end
+
+local function Gray(s) return GRAY_FONT_COLOR:WrapTextInColorCode(s) end
+
+-- One detail row per source: a short line, the details in its tooltip.
+local function SourceRow(e)
+	local kind = e[1]
+	local label, name, extra, tip
+	if kind == "v" or kind == "t" then
+		label = kind == "v" and L["Vendor: %s"] or L["Trainer: %s"]
+		name = e[2]
+		local bits = {}
+		if e[4] then bits[#bits + 1] = e[4] end
+		if FactionText(e[5]) then bits[#bits + 1] = FactionText(e[5]) end
+		if e[6] then bits[#bits + 1] = L["limited stock"] end
+		extra = table.concat(bits, ", ")
+		tip = { e[2], e[3] and ("<" .. e[3] .. ">") or nil, e[4], FactionText(e[5]), e[6] and L["Limited stock: the vendor sells one and restocks it after a while."] or nil }
+	elseif kind == "d" or kind == "o" then
+		label = kind == "d" and L["Drop: %s"] or L["Found in: %s"]
+		name = e[2]
+		local bits = {}
+		if e[3] then bits[#bits + 1] = e[3] end
+		bits[#bits + 1] = Pct(e[4]) or L["rate unknown"]
+		extra = table.concat(bits, ", ")
+	elseif kind == "c" then
+		label, name, extra = L["Inside: %s"], e[2], Pct(e[3]) or L["rate unknown"]
+	elseif kind == "q" then
+		label, name = L["Quest: %s"], e[2]
+		extra = e[3] and e[3] > 0 and (L["level %d"]):format(e[3]) or nil
+	elseif kind == "w" then
+		return { text = (L["World drop from level %d"]):format(e[2]) }
+	elseif kind == "more" then
+		return { text = Gray((L["...and %d more"]):format(e[2])) }
+	else
+		return nil
+	end
+	local text = label:format(name) .. (extra and extra ~= "" and Gray("  " .. extra) or "")
+	local lines = {}
+	for i = 1, 5 do if tip and tip[i] then lines[#lines + 1] = tip[i] end end
+	return { text = text, tip = tip and lines or nil }
+end
+
+local function AddSourceRows(rows, spell)
+	local list = ns.RECIPE_SOURCES and ns.RECIPE_SOURCES[spell]
+	rows[#rows + 1] = { header = L["Where to get the recipe"] }
+	local found = false
+	for _, e in ipairs(list or {}) do
+		if e[1] == "i" then
+			local item = tonumber(e[2])
+			local name = ns.ItemName(item) or Gray("...") -- redrawn when loaded
+			rows[#rows + 1] = { text = (L["Recipe: %s"]):format(name), item = item }
+		else
+			local row = SourceRow(e)
+			if row then rows[#rows + 1] = row; found = true end
+		end
+	end
+	if not found then
+		rows[#rows + 1] = { text = Gray(list and list[1] and L["Source not in ForeverDB yet. Try the Auction House."]
+			or L["Not in ForeverDB yet."]) }
+	end
+end
+
 local function SetHead(d, show)
 	d.head:SetShown(show)
 	d.box:SetShown(show)
@@ -660,6 +741,7 @@ function Profs:ShowRecipe(index)
 			rows[#rows + 1] = { text = ("|T%s:14:14|t %s  %s"):format(matIcon, name, count), item = m[1] }
 		end
 	end
+	AddSourceRows(rows, r.id)
 	rows[#rows + 1] = { header = (L["Can craft (%d)"]):format(#crafters) }
 	if #crafters == 0 then rows[#rows + 1] = { text = GRAY_FONT_COLOR:WrapTextInColorCode(L["Nobody in the guild yet."]) } end
 	for _, name in ipairs(crafters) do

@@ -1,5 +1,19 @@
 # Iemon Crew
 
+## 1.11.0
+
+- **Professions: where to get each recipe.** A recipe's details now have a **Where to get the recipe** section, between the materials and who can craft it. It covers:
+  - the recipe item (hover it for the item tooltip);
+  - vendors, with their zone or dungeon, faction (Alliance/Horde) and whether the recipe is limited stock;
+  - trainers;
+  - drops, with the creature, its dungeon or zone, and the drop chance;
+  - chests and containers, quest rewards, and world drops.
+
+  Hover a vendor or trainer line for the full details. The data comes from ForeverDB.
+
+  Some recipes, such as the newest Forever-only recipes and the Argent Dawn plans, aren't in ForeverDB yet. Those show the recipe item, so you can look for it on the Auction House.
+- **Movable window:** drag the window by its title bar or any empty spot. It reopens where you left it, also after a reload. Escape still closes it. `/iemon reset` puts it back on the left side. The window no longer pushes the game's other panels aside, and it opens the same way in combat.
+
 ## 1.10.1
 
 - The **Gambling** tab is now called **Games** (German: "Spiele"). It holds the death rolls and the Mini-games menu.

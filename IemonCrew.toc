@@ -33,6 +33,7 @@ Widgets.lua
 Roster.lua
 Characters.lua
 RecipeData.lua
+RecipeSources.lua
 Professions.lua
 RaidPrep.lua
 Composition.lua

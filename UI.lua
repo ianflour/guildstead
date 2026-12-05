@@ -67,9 +67,21 @@ function UI:Build()
 	f:SetTitle(ns.NAME)
 	if f.SetPortraitToAsset then f:SetPortraitToAsset(PORTRAIT) end
 	if f.Inset then f.Inset:Hide() end -- each tab brings its own insets
-	-- extraWidth: room for the icon tabs outside the right edge, like the guild window.
-	UIPanelWindows.IemonCrewFrame = { area = "left", pushable = 1, whileDead = 1, extraWidth = 32 }
+	-- A free window: drag it anywhere (title bar or any empty spot); the position is saved.
+	-- Escape closes it like other windows. /iemon reset puts it back on the left.
+	f:SetMovable(true)
+	f:SetClampedToScreen(true)
+	f:EnableMouse(true)
+	f:RegisterForDrag("LeftButton")
+	f:SetScript("OnDragStart", f.StartMoving)
+	f:SetScript("OnDragStop", function(w)
+		w:StopMovingOrSizing()
+		w:SetUserPlaced(false) -- the addon saves the spot itself (ns.db.framePos)
+		self:SavePosition()
+	end)
+	tinsert(UISpecialFrames, "IemonCrewFrame")
 	self.frame = f
+	self:RestorePosition()
 
 	f:HookScript("OnShow", function()
 		PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
@@ -442,10 +454,38 @@ function UI:MarkDirty()
 	end)
 end
 
+-- Where the window opens: the saved spot, or the left side like the game's own panels.
+
+function UI:SavePosition()
+	local f = self.frame
+	if not (f and ns.db) then return end
+	local point, _, relPoint, x, y = f:GetPoint(1)
+	if point then ns.db.framePos = { point, relPoint, math.floor(x + 0.5), math.floor(y + 0.5) } end
+end
+
+function UI:RestorePosition()
+	local f = self.frame
+	if not f then return end
+	---@type FramePoint, FramePoint, number, number
+	local point, rel, x, y = "TOPLEFT", "TOPLEFT", 16, -116
+	local p = ns.db and ns.db.framePos
+	if type(p) == "table" and type(p[1]) == "string" and type(p[2]) == "string"
+		and type(p[3]) == "number" and type(p[4]) == "number" then
+		point, rel, x, y = p[1], p[2], p[3], p[4]
+	end
+	f:ClearAllPoints()
+	f:SetPoint(point, UIParent, rel, x, y)
+end
+
+function UI:ResetPosition()
+	if ns.db then ns.db.framePos = nil end
+	self:RestorePosition()
+end
+
 function UI:Refresh()
 	if not self.frame then return end
 	if (ns.access == "denied" or ns.access == "noguild") and self.frame:IsShown() then
-		HideUIPanel(self.frame)
+		self.frame:Hide()
 		return
 	end
 	local inGuild = ns.g ~= nil
@@ -461,13 +501,7 @@ function UI:Toggle()
 	local guild = ns.Prereq.GuildIssue()
 	if guild then ns.Prereq.Show({ guild }); return end
 	self:Build()
-	-- The panel manager (Show/HideUIPanel) moves other panels with protected calls, which
-	-- the game blocks in combat: there the window just shows/hides where it is.
-	if InCombatLockdown() then
-		self.frame:SetShown(not self.frame:IsShown())
-	elseif self.frame:IsShown() then
-		HideUIPanel(self.frame)
-	else
-		ShowUIPanel(self.frame)
-	end
+	-- A plain window (not the game's panel manager): it opens where it was left and
+	-- works the same in combat.
+	self.frame:SetShown(not self.frame:IsShown())
 end

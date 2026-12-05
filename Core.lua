@@ -589,8 +589,11 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.UI:TabardSnapshot()
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
+	elseif msg == "reset" then
+		ns.UI:ResetPosition()
+		ns.Print(L["Window position reset."])
 	else
-		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt, /iemon ships, /iemon rps: mini-games."])
+		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt, /iemon ships, /iemon rps: mini-games. /iemon reset: move the window back."])
 	end
 end
 
