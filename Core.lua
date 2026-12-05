@@ -19,8 +19,9 @@ local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gamb
 
 -- Guild lock: the addon only activates for characters in one of these guilds.
 -- `realm` is optional (nil = any realm); write it without spaces, e.g. "ArgentDawn".
+---@type { name: string, realm: string? }[]
 ns.ALLOWED_GUILDS = {
-	{ name = "Iemon Crew", realm = nil },
+	{ name = "Iemon Crew" }, -- add realm = "..." to allow the guild on one realm only
 }
 
 ---------------------------------------------------------------------------
@@ -167,8 +168,8 @@ function ns.RefreshRoster()
 	if (ns.Demo and ns.Demo.active) then return end -- the invented roster stays
 	wipe(ns.roster); wipe(ns.rosterList)
 	for i = 1, GetNumGuildMembers() do
-		local name, rankName, rankIndex, level, _, zone, note, _, online, _, classFile, _, _, isMobile = GetGuildRosterInfo(i)
-		name = ns.FullName(name)
+		local rawName, rankName, rankIndex, level, _, zone, note, _, online, _, classFile, _, _, isMobile = GetGuildRosterInfo(i)
+		local name = ns.FullName(rawName)
 		if name then
 			local y, mo, d, h = GetGuildRosterLastOnline(i)
 			local info = {
@@ -536,6 +537,8 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		if ns.Polls then ns.Polls.Init() end
 		if ns.Gamble then ns.Gamble.Init() end
 		if ns.TTT then ns.TTT.Init() end
+		if ns.Ships then ns.Ships.Init() end
+		if ns.RPS then ns.RPS.Init() end
 		if ns.Keybind and not splash then ns.Keybind.CheckAtLogin() end -- one dialog per login
 		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end
 	elseif event == "GUILD_ROSTER_UPDATE" then
@@ -578,8 +581,8 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /iemon minimap brings it back."])
 	elseif msg == "key" or msg == "keybind" then
 		ns.Keybind:Show(false)
-	elseif msg == "ttt" or msg == "tictactoe" then
-		ns.TTT.Toggle()
+	elseif ns.GameKit and ns.GameKit.Open(msg) then
+		-- ttt / tictactoe, ships / battleships, rps: a mini-game window
 	elseif msg == "demo" then
 		ns.Demo.Toggle() -- invented guild for screenshots; again: reload
 	elseif msg == "tabard" then
@@ -587,7 +590,7 @@ SlashCmdList.IEMONCREW = function(msg)
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	else
-		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt: tic-tac-toe."])
+		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt, /iemon ships, /iemon rps: mini-games."])
 	end
 end
 

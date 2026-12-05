@@ -401,7 +401,7 @@ function TTT.Init()
 		C_Timer.After(1, function()
 			if TTT.hinted or ns.db.tttFlightHint == false or not (UnitOnTaxi and UnitOnTaxi("player")) then return end
 			TTT.hinted = true
-			ns.Print(L["Long flight? /iemon ttt for a round of tic-tac-toe."])
+			ns.Print(L["Long flight? /iemon ttt, /iemon ships or /iemon rps for a quick game."])
 		end)
 	end)
 	ns.On("DATA", TTT.CheckOpponent) -- roster changes (someone went offline)

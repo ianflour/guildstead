@@ -1,5 +1,16 @@
 # Iemon Crew
 
+## 1.10.0
+
+- **Battleships:** a new game for two players. Each side has a 10x10 grid and five ships (5, 4, 3, 3 and 2 squares). Press **Shuffle** until you like where your fleet is, then **Ready**. Players take turns firing one shot each and see a hit, miss or sunk ship. The first to sink the whole enemy fleet wins.
+  - Play the computer, which hunts around its hits, or challenge a guild member who has the addon.
+  - **Fair play:** your fleet stays hidden until the game ends. At the start, each side sends a sealed code of its layout. At the end, both fleets are revealed and every hit-or-miss answer is checked against that code. If an answer was false, the result doesn't count.
+  - Open it with `/iemon ships`.
+- **Rock paper scissors:** best of three, and a round where both pick the same is replayed. Play the computer or a guild member. Each pick stays sealed until both players have chosen, so nobody can wait to see the other's pick. Open it with `/iemon rps`.
+- **Mini-games menu:** the Gambling tab's tic-tac-toe button is now a **Mini-games** menu with all three games. Each game keeps its own won/lost/drawn record against each opponent.
+- **Flight hint:** the hint on long flights now names all three games (`/iemon ttt`, `/iemon ships`, `/iemon rps`).
+- German texts for everything new ("Schiffe versenken", "Schere, Stein, Papier").
+
 ## 1.9.2
 
 - **Spell checks:** known recipes and spells are now checked with the current spellbook API. The old call is only used as a fallback on clients that lack the new one.

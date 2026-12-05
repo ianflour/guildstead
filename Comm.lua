@@ -418,6 +418,10 @@ local function ProcessUnsafe(text, dist, sender)
 				if dist == "GUILD" and ns.Gamble then ns.Gamble.OnMessage(sender, r) end
 			elseif kind == "T" then
 				if dist == "GUILD" and ns.TTT then ns.TTT.OnMessage(sender, r) end
+			elseif kind == "S" then
+				if dist == "GUILD" and ns.Ships then ns.Ships.OnMessage(sender, r) end
+			elseif kind == "R" then
+				if dist == "GUILD" and ns.RPS then ns.RPS.OnMessage(sender, r) end
 			elseif kind == "B" then
 				local scope, b = S(r[2], 3), N(r[3])
 				if (scope == "pub" and dist == "GUILD") or (scope == "off" and dist == "OFFICER" and ns.IAmOfficer()) then

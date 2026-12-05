@@ -37,8 +37,8 @@ function ns.InitOptions()
 		Settings.VarType.Boolean, L["Announce new gambling games in chat"], true)
 	Settings.CreateCheckbox(category, gamble, L["Print a chat line when a guild member opens a death roll or cross roll."])
 	local ttt = Settings.RegisterAddOnSetting(category, "IEMONCREW_TTT_HINT", "tttFlightHint", ns.db,
-		Settings.VarType.Boolean, L["Suggest tic-tac-toe on flights"], true)
-	Settings.CreateCheckbox(category, ttt, L["On the first flight of a session, print a hint that /iemon ttt opens tic-tac-toe."])
+		Settings.VarType.Boolean, L["Suggest mini-games on flights"], true)
+	Settings.CreateCheckbox(category, ttt, L["On the first flight of a session, print a hint about the mini-games (/iemon ttt, /iemon ships, /iemon rps)."])
 
 	-- Key binding: the game's own binding row when this client has it, else a button that
 	-- opens the addon's "press a key" dialog. Both write the same binding as Esc > Key Bindings.

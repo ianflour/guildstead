@@ -115,12 +115,14 @@ end
 
 -- The player's quest chain for an attunement. Cached in SavedVariables per ForeverDB
 -- version, so ForeverDB is only loaded when the cache is missing AND allowLoad is set.
+---@return number[]?
 local function ChainFor(a, allowLoad)
 	if not a.quests then return nil end
 	local ver = C_AddOns.GetAddOnMetadata("ForeverDB", "Version") -- readable without loading
 	if not ver then return nil end
 	local _, _, raceID = UnitRace("player")
 	local key = a.key .. "-" .. tostring(raceID)
+	---@type table<string, any>?
 	local cache = ns.db.chains
 	if cache and cache.ver == ver and cache[key] then return cache[key] end
 	if not allowLoad or not ns.FDB.Get() then return nil end
@@ -350,6 +352,7 @@ local function GearScore()
 end
 
 local function Fingerprint(c)
+	---@type (string|number)[]
 	local parts = { c.level, c.ilvl, c.gs or 0 }
 	for _, p in ipairs(c.profs) do parts[#parts + 1] = p[1] .. p[2] .. "/" .. p[3] end
 	for _, k in ipairs(c.att) do parts[#parts + 1] = k end
