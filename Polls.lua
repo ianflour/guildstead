@@ -295,7 +295,7 @@ function Polls.Init()
 	ns.On("NEWPOLL", function(id)
 		local p = ns.g and ns.g.polls[id]
 		if p and ns.db.pollNotify ~= false then
-			ns.Print((L["New %s by %s: %s  (/iemon, Polls)"]):format(p.raid and L["raid sign-up"] or L["poll"], ns.Short(p.owner), p.q))
+			ns.Print((L["New %s by %s: %s  (/guildstead, Polls)"]):format(p.raid and L["raid sign-up"] or L["poll"], ns.Short(p.owner), p.q))
 		end
 	end)
 end

@@ -67,7 +67,7 @@ function P.Check()
 	local toc = select(4, GetBuildInfo())
 	if #api > 0 or (type(toc) == "number" and math.floor(toc / 10000) ~= 1) then
 		issues[#issues + 1] = { key = "client", level = "error", title = L["Wrong game client"],
-			text = L["Iemon Crew is made for WoW Forever. This game client is missing what it needs"]
+			text = L["Guildstead is made for WoW Forever. This game client is missing what it needs"]
 				.. (#api > 0 and (": " .. table.concat(api, ", ")) or "") .. "." }
 	end
 	local fdb = P.ForeverDBState()
@@ -97,14 +97,11 @@ function P.Blocked()
 	return P.blocked
 end
 
--- Guild access as an issue for the splash (opening the window outside the guild).
+-- Guild access as an issue for the splash (opening the window outside a guild).
 function P.GuildIssue()
 	if ns.access == "noguild" then
 		return { key = "guild", level = "error", title = L["Not in a guild"],
-			text = L["Iemon Crew is only available to members of "] .. ns.AllowedGuildNames() .. "." }
-	elseif ns.access == "denied" then
-		return { key = "guild", level = "error", title = L["Other guild"],
-			text = L["Iemon Crew is only available to members of "] .. ns.AllowedGuildNames() .. "." }
+			text = L["Guildstead works inside a guild. Join one, and it fills with your guild's members."] }
 	end
 end
 
@@ -117,7 +114,7 @@ local ICON = { error = "Interface\\RAIDFRAME\\ReadyCheck-NotReady", warn = "Inte
 
 function P.Build()
 	if P.frame then return P.frame end
-	local f = CreateFrame("Frame", "IemonCrewSetupCheck", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "GuildsteadSetupCheck", UIParent, "BasicFrameTemplateWithInset")
 	f:SetSize(WIDTH, 200)
 	f:SetPoint("CENTER", 0, 100)
 	f:SetFrameStrata("DIALOG")
@@ -128,7 +125,7 @@ function P.Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	ns.SpecialFrame("IemonCrewSetupCheck")
+	ns.SpecialFrame("GuildsteadSetupCheck")
 	if type(f.TitleText) == "table" then f.TitleText:SetText(ns.NAME .. " - " .. L["Setup check"]) end
 
 	f.intro = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -187,7 +184,7 @@ function P.Show(issues)
 	P.shown = issues
 	local blocking = false
 	for _, i in ipairs(issues) do if i.level == "error" then blocking = true end end
-	f.intro:SetText(blocking and L["Iemon Crew can't start until this is fixed:"] or L["Iemon Crew works, but one part is limited:"])
+	f.intro:SetText(blocking and L["Guildstead can't start until this is fixed:"] or L["Guildstead works, but one part is limited:"])
 	local y = -36 - H(f.intro) - 12
 	for k, i in ipairs(issues) do
 		local r = Row(f, k)

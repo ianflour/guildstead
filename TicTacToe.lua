@@ -203,7 +203,7 @@ function TTT.OnMessage(sender, r)
 		end
 		NewGame(sender, "O", "invited", id)
 		if SOUNDKIT and SOUNDKIT.READY_CHECK then PlaySound(SOUNDKIT.READY_CHECK) end
-		ns.Print((L["%s challenges you to tic-tac-toe. /iemon ttt to answer."]):format(ns.Short(sender)))
+		ns.Print((L["%s challenges you to tic-tac-toe. /guildstead ttt to answer."]):format(ns.Short(sender)))
 		if not InCombatLockdown() then TTT.Show() end
 		local invited = TTT.game
 		C_Timer.After(INVITE_TTL, function()
@@ -256,7 +256,7 @@ end
 function TTT.Build()
 	if TTT.frame then return TTT.frame end
 	local W = ns.W
-	local f = CreateFrame("Frame", "IemonCrewTicTacToe", UIParent, "BasicFrameTemplateWithInset")
+	local f = CreateFrame("Frame", "GuildsteadTicTacToe", UIParent, "BasicFrameTemplateWithInset")
 	f:SetSize(CELL * 3 + 48, CELL * 3 + 150)
 	f:SetPoint("CENTER", 300, 0)
 	f:SetFrameStrata("MEDIUM")
@@ -268,7 +268,7 @@ function TTT.Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	ns.SpecialFrame("IemonCrewTicTacToe") -- Escape closes it, like other windows
+	ns.SpecialFrame("GuildsteadTicTacToe") -- Escape closes it, like other windows
 	if type(f.TitleText) == "table" then f.TitleText:SetText(L["Tic-tac-toe"]) end
 
 	f.status = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -401,7 +401,7 @@ function TTT.Init()
 		C_Timer.After(1, function()
 			if TTT.hinted or ns.db.tttFlightHint == false or not (UnitOnTaxi and UnitOnTaxi("player")) then return end
 			TTT.hinted = true
-			ns.Print(L["Long flight? /iemon ttt, /iemon ships or /iemon rps for a quick game."])
+			ns.Print(L["Long flight? /guildstead ttt, /guildstead ships or /guildstead rps for a quick game."])
 		end)
 	end)
 	ns.On("DATA", TTT.CheckOpponent) -- roster changes (someone went offline)

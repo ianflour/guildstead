@@ -52,7 +52,7 @@ end
 --   Draw(f, g),                 draw them
 --   ActiveText(g),              status line while playing
 -- }
----@class IemonCrewGame
+---@class GuildsteadGame
 ---@field def table
 ---@field game table?
 ---@field frame table?
@@ -78,7 +78,7 @@ end
 ---@field Toggle fun()
 
 -- Fills in the shared methods of game table M.
----@param M IemonCrewGame
+---@param M GuildsteadGame
 function Kit.New(M, def)
 	M.def, M.game = def, nil
 	local counter = 0

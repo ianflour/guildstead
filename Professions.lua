@@ -40,7 +40,7 @@ for line, p in pairs(R.PROFESSIONS) do LINE_BY_NAME[p[1]] = line end
 
 -- Catalogue index (RecipeData.lua).
 local byID, byLine, all = {}, {}, {}
----@class IemonCrewRecipe
+---@class GuildsteadRecipe
 ---@field id number recipe spell ID
 ---@field cat string category key
 ---@field line number profession skill line
@@ -50,7 +50,7 @@ local byID, byLine, all = {}, {}, {}
 
 for _, e in ipairs(ns.RECIPES) do
 	---@cast e any[] { id, category, skill line, skill, item, English name }
-	---@type IemonCrewRecipe
+	---@type GuildsteadRecipe
 	local r = { id = e[1], cat = e[2], line = e[3], learn = e[4], item = e[5] ~= 0 and e[5] or nil, en = e[6] }
 	byID[r.id] = r
 	byLine[r.line] = byLine[r.line] or {}
@@ -429,7 +429,7 @@ end
 local PLUS = "|TInterface\\Buttons\\UI-PlusButton-Up:14:14|t "
 local MINUS = "|TInterface\\Buttons\\UI-MinusButton-Up:14:14|t "
 
--- Closed categories, kept between sessions: IemonCrewDB.profsCollapsed[key] = true.
+-- Closed categories, kept between sessions: GuildsteadDB.profsCollapsed[key] = true.
 function Profs:Collapsed()
 	ns.db.profsCollapsed = ns.db.profsCollapsed or {}
 	return ns.db.profsCollapsed

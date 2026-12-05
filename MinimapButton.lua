@@ -2,17 +2,17 @@ local _, ns = ...
 local L = ns.L
 
 -- Minimap button through LibDataBroker-1.1 + LibDBIcon-1.0, the standard way: it is a
--- regular LibDBIcon button ("LibDBIcon10_IemonCrew"), so minimap/button addons such as
+-- regular LibDBIcon button ("LibDBIcon10_Guildstead"), so minimap/button addons such as
 -- Leatrix Plus, MinimapButtonButton, SexyMap or ElvUI can collect, hide or move it.
--- Its position and visibility are saved in IemonCrewDB.minimap (LibDBIcon's format).
+-- Its position and visibility are saved in GuildsteadDB.minimap (LibDBIcon's format).
 -- The launcher is also a plain LDB object, so broker bars (Titan Panel, ChocolateBar...)
 -- can show it too.
 local MB = {}
 ns.MinimapButton = MB
 
-local NAME = "IemonCrew"
--- The guild tabard (round portrait), made by tools/tabard_images.ps1 from media/tabard-round.png.
-local ICON = "Interface\\AddOns\\IemonCrew\\Textures\\Minimap"
+local NAME = "Guildstead"
+-- The same guild icon as the window portrait.
+local ICON = "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend"
 
 local function Libs()
 	if not LibStub then return end

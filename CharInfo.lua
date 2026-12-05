@@ -4,7 +4,7 @@ local L = ns.L
 -- "Character details": values about the current character that the game knows but the
 -- character pane doesn't show (or shows only in tooltips): hit, weapon skill, defense,
 -- armor reduction, resistances, regen while casting, run speed... Shown as a page in the
--- addon's settings (Esc > Options > AddOns > Iemon Crew > Character details).
+-- addon's settings (Esc > Options > AddOns > Guildstead > Character details).
 --
 -- Every value is read with pcall and skipped when this client lacks the function, so the
 -- page only lists what WoW Forever really provides.
@@ -162,7 +162,7 @@ function CI.BuildPanel()
 	local function Line(i)
 		local l = f.lines[i]
 		if l then return l end
-		---@class IemonCrewInfoLine: Frame
+		---@class GuildsteadInfoLine: Frame
 		---@field tip string? tooltip text
 		l = CreateFrame("Frame", nil, f)
 		l:SetHeight(LINE)

@@ -6,7 +6,7 @@ local L = ns.L
 -- Goal: every online member with the addon ends up with ALL data, at no noticeable cost.
 --   * Live edits are broadcast to the guild immediately.
 --   * Anti-entropy: each client announces a digest of its data ("H", 16 bucket hashes)
---     on login, every 15 minutes and on /iemon sync. Online clients compare it with
+--     on login, every 15 minutes and on /guildstead sync. Online clients compare it with
 --     their own; for each differing bucket the full bucket ("B") is broadcast once.
 --     Anyone who then holds a newer or missing record broadcasts just that record.
 --
@@ -40,7 +40,7 @@ local Comm = {}
 if AceComm then AceComm:Embed(Comm) end
 ns.Comm = Comm
 
-local PREFIX = "IemonCrew"
+local PREFIX = "Guildstead"
 local BUCKETS = 16
 local HELLO_INTERVAL = 900
 local MAX_RESPONDERS = 3
@@ -295,7 +295,7 @@ function Comm.Hello()
 		Comm.Send("GUILD", { "H", Comm.Digest("pub"), ns.IAmOfficer() and Comm.Digest("off") or false, ns.VERSION })
 	end)
 end
-Comm.RequestSync = Comm.Hello -- /iemon sync
+Comm.RequestSync = Comm.Hello -- /guildstead sync
 
 -- Encoded records of one bucket. With `since`, skip any whose current version was
 -- already seen on the wire after that time (someone else sent it in the meantime).
@@ -453,7 +453,7 @@ local function ProcessUnsafe(text, dist, sender)
 end
 
 -- Data from other clients (maybe a newer or broken version) must never raise a Lua
--- error on this one: a failing message is dropped and counted (/iemon sync shows it).
+-- error on this one: a failing message is dropped and counted (/guildstead sync shows it).
 Comm.badMessages = 0
 local function Process(text, dist, sender)
 	local ok, err = pcall(ProcessUnsafe, text, dist, sender)

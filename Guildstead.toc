@@ -1,17 +1,16 @@
 ## Interface: 16001
-## Title: Iemon Crew
-## Notes: Guild roster notes, mains/alts, specs, professions and raid recipes, attunements, raid prep, polls and raid sign-ups, guild death rolls and mini-games (tic-tac-toe, battleships, rock paper scissors) for the Iemon Crew.
-## Notes-deDE: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und Raidrezepte, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen, Death Rolls und Minispiele (Tic-Tac-Toe, Schiffe versenken, Schere, Stein, Papier) für die Iemon Crew.
-## Author: Iemon Crew
+## Title: Guildstead
+## Notes: Your guild's home: roster notes, mains/alts, specs, professions and where to get recipes, attunements, raid prep, polls and raid sign-ups, death rolls and mini-games (tic-tac-toe, battleships, rock paper scissors). Works for any guild.
+## Notes-deDE: Das Zuhause deiner Gilde: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und wo es die Rezepte gibt, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen, Death Rolls und Minispiele (Tic-Tac-Toe, Schiffe versenken, Schere, Stein, Papier). Für jede Gilde.
 ## Category: Guild
 ## Category-deDE: Gilde
-## X-Website: https://github.com/ianflour/iemon-crew
+## X-Website: https://github.com/ianflour/guildstead
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
-## SavedVariables: IemonCrewDB
-## AddonCompartmentFunc: IemonCrew_OnAddonCompartmentClick
-## AddonCompartmentFuncOnEnter: IemonCrew_OnAddonCompartmentEnter
-## AddonCompartmentFuncOnLeave: IemonCrew_OnAddonCompartmentLeave
+## SavedVariables: GuildsteadDB
+## AddonCompartmentFunc: Guildstead_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: Guildstead_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: Guildstead_OnAddonCompartmentLeave
 ## X-Embeds: LibStub, CallbackHandler-1.0, AceComm-3.0, AceSerializer-3.0, LibDataBroker-1.1, LibDBIcon-1.0
 ## X-Curse-Project-ID: 1850230
 

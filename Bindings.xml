@@ -1,5 +1,5 @@
 <Bindings>
-	<Binding name="IEMONCREW_TOGGLE" header="IEMONCREW" category="ADDONS">
-		IemonCrew_Toggle()
+	<Binding name="GUILDSTEAD_TOGGLE" header="GUILDSTEAD" category="ADDONS">
+		Guildstead_Toggle()
 	</Binding>
 </Bindings>

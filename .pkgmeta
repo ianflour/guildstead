@@ -1,4 +1,4 @@
-package-as: IemonCrew
+package-as: Guildstead
 
 # Ace3 libraries are fetched at packaging time and embedded under Libs/ (not in git).
 externals:

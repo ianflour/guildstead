@@ -1,13 +1,13 @@
 local ADDON, ns = ...
 local L = ns.L
 
-ns.NAME = "Iemon Crew"
+ns.NAME = "Guildstead"
 ns.VERSION = C_AddOns.GetAddOnMetadata(ADDON, "Version") or "dev"
 
-BINDING_HEADER_IEMONCREW = ns.NAME
-BINDING_NAME_IEMONCREW_TOGGLE = L["Toggle Iemon Crew"]
+BINDING_HEADER_GUILDSTEAD = ns.NAME
+BINDING_NAME_GUILDSTEAD_TOGGLE = L["Toggle Guildstead"]
 
--- Layout version of IemonCrewDB. When the saved layout changes, bump it and add a step
+-- Layout version of GuildsteadDB. When the saved layout changes, bump it and add a step
 -- to MIGRATIONS that converts the previous version, so old saved data keeps working.
 local DB_VERSION = 1
 local MIGRATIONS = {
@@ -17,12 +17,7 @@ ns.DB_VERSION = DB_VERSION
 
 local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true }
 
--- Guild lock: the addon only activates for characters in one of these guilds.
--- `realm` is optional (nil = any realm); write it without spaces, e.g. "ArgentDawn".
----@type { name: string, realm: string? }[]
-ns.ALLOWED_GUILDS = {
-	{ name = "Iemon Crew" }, -- add realm = "..." to allow the guild on one realm only
-}
+-- Any guild can use the addon; each guild's data is kept apart (GuildsteadDB.guilds["Name-Realm"]).
 
 ---------------------------------------------------------------------------
 -- Shared constants (stock Blizzard strings/atlases wherever they exist)
@@ -244,15 +239,23 @@ function ns.RefreshRoster()
 	end
 end
 
+-- Officer ranks are a setting per guild (ranks differ between guilds); 1 = guild master and rank 1.
+function ns.OfficerRank()
+	return (ns.g and tonumber(ns.g.officerRank)) or ns.db.officerRank or 1
+end
+function ns.SetOfficerRank(rank)
+	if ns.g then ns.g.officerRank = rank else ns.db.officerRank = rank end
+end
+
 function ns.IsOfficer(name)
 	local info = name and ns.roster[name]
-	return info ~= nil and info.rankIndex <= ns.db.officerRank
+	return info ~= nil and info.rankIndex <= ns.OfficerRank()
 end
 
 function ns.IAmOfficer()
 	local info = ns.roster[ns.Me()]
 	local rank = info and info.rankIndex or select(3, GetGuildInfo("player"))
-	return rank ~= nil and rank <= ns.db.officerRank
+	return rank ~= nil and rank <= ns.OfficerRank()
 end
 
 function ns.CanEditMember(name)
@@ -273,39 +276,20 @@ local function Newer(a, b)
 	return (a.by or "") > (b.by or "")
 end
 
--- ns.access: "pending" (guild info not loaded yet), "noguild", "denied" or "ok".
+-- ns.access: "pending" (guild info not loaded yet), "noguild" or "ok".
 ns.access = "pending"
 
-local function GuildAllowed(gname, realm)
-	for _, g in ipairs(ns.ALLOWED_GUILDS) do
-		if g.name:lower() == gname:lower() and (not g.realm or g.realm:lower() == realm:lower()) then
-			return true
-		end
-	end
-	return false
-end
-
-function ns.AllowedGuildNames()
-	local names = {}
-	for _, g in ipairs(ns.ALLOWED_GUILDS) do names[#names + 1] = "<" .. g.name .. ">" end
-	return table.concat(names, ", ")
+-- "Guild Name-Realm" of the player's guild, or nil (not in one, or not loaded yet).
+function ns.GuildKey()
+	local gname, _, _, realm = GetGuildInfo("player")
+	if not gname then return nil end
+	return gname .. "-" .. (realm or GetNormalizedRealmName() or "")
 end
 
 function ns.LoadGuild()
-	local gname, _, _, realm = GetGuildInfo("player")
-	if not gname then return false end
-	realm = realm or GetNormalizedRealmName() or ""
-	if not GuildAllowed(gname, realm) then
-		ns.access = "denied"
-		return false
-	end
+	local key = ns.GuildKey()
+	if not key then return false end
 	ns.access = "ok"
-	-- Drop anything stored for guilds that are no longer allowed.
-	for k in pairs(ns.db.guilds) do
-		local n, r = k:match("^(.-)%-([^-]*)$")
-		if not (n and GuildAllowed(n, r)) then ns.db.guilds[k] = nil end
-	end
-	local key = gname .. "-" .. realm
 	local store = ns.db.guilds[key] or {}
 	store.members = store.members or {}
 	store.onotes = store.onotes or {}
@@ -313,9 +297,8 @@ function ns.LoadGuild()
 	store.polls = store.polls or {}
 	store.votes = store.votes or {}
 	store.debts = store.debts or {}
-	store.events = nil -- pre-calendar versions kept their own events
 	ns.db.guilds[key] = store
-	ns.g = store
+	ns.g, ns.gKey = store, key
 	ns.PurgeOld()
 	return true
 end
@@ -554,10 +537,12 @@ local function OnRosterUpdate()
 	C_Timer.After(0.5, function()
 		rosterPending = false
 		if not IsInGuild() then return end
+		if ns.g and ns.GuildKey() and ns.GuildKey() ~= ns.gKey and not (ns.Demo and ns.Demo.active) then
+			ns.g, ns.synced = nil, nil -- moved to another guild: switch to its data
+		end
 		if not ns.g and not ns.LoadGuild() then
-			if ns.access == "denied" then wipe(ns.roster); wipe(ns.rosterList) end
 			ns.Fire("DATA")
-			return -- other guild: stay dormant, no roster, no sync
+			return -- guild info not loaded yet; the next roster update tries again
 		end
 		ns.RefreshRoster()
 		if ns.g and not ns.synced then
@@ -577,8 +562,8 @@ ev:RegisterEvent("PLAYER_GUILD_UPDATE")
 ev:SetScript("OnEvent", function(_, event, ...)
 	if event == "ADDON_LOADED" then
 		if ... ~= ADDON then return end
-		IemonCrewDB = IemonCrewDB or {}
-		local db = IemonCrewDB
+		GuildsteadDB = GuildsteadDB or {}
+		local db = GuildsteadDB
 		db.guilds = db.guilds or {}
 		for k, v in pairs(DEFAULTS) do if db[k] == nil then db[k] = v end end
 		for v = (db.dbVersion or 0) + 1, DB_VERSION do
@@ -607,7 +592,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		OnRosterUpdate()
 	elseif event == "PLAYER_GUILD_UPDATE" then
 		if not IsInGuild() then
-			ns.g, ns.synced, ns.access = nil, nil, "noguild"
+			ns.g, ns.gKey, ns.synced, ns.access = nil, nil, nil, "noguild"
 			wipe(ns.roster); wipe(ns.rosterList)
 			ns.Fire("DATA")
 		else
@@ -619,13 +604,13 @@ end)
 ---------------------------------------------------------------------------
 -- Slash commands + addon compartment
 ---------------------------------------------------------------------------
-SLASH_IEMONCREW1, SLASH_IEMONCREW2 = "/iemon", "/iemoncrew"
-SlashCmdList.IEMONCREW = function(msg)
+SLASH_GUILDSTEAD1, SLASH_GUILDSTEAD2 = "/guildstead", "/gstead"
+SlashCmdList.GUILDSTEAD = function(msg)
 	msg = strtrim((msg or ""):lower())
 	if ns.Prereq.Blocked() then
 		ns.Prereq.Show() -- every command: the addon is off until fixed
 	elseif msg == "check" or msg == "setup" then
-		if not ns.Prereq.Show() then ns.Print(L["Setup check: everything Iemon Crew needs is there."]) end
+		if not ns.Prereq.Show() then ns.Print(L["Setup check: everything Guildstead needs is there."]) end
 	elseif msg == "" then
 		ns.UI:Toggle()
 	elseif msg == "sync" then
@@ -639,7 +624,7 @@ SlashCmdList.IEMONCREW = function(msg)
 	elseif msg == "minimap" then
 		local show = not ns.MinimapButton.IsShown()
 		ns.MinimapButton.SetShown(show)
-		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /iemon minimap brings it back."])
+		ns.Print(show and L["Minimap button shown."] or L["Minimap button hidden. /guildstead minimap brings it back."])
 	elseif msg == "key" or msg == "keybind" then
 		ns.Keybind:Show(false)
 	elseif ns.GameKit and ns.GameKit.Open(msg) then
@@ -654,17 +639,17 @@ SlashCmdList.IEMONCREW = function(msg)
 		ns.UI:ResetPosition()
 		ns.Print(L["Window position reset."])
 	else
-		ns.Print(L["/iemon: open the window. /iemon sync: full resync. /iemon roll: roll in your gambling game. /iemon minimap: show/hide the minimap button. /iemon key: set the key that opens the window. /iemon options: settings. /iemon check: setup check. /iemon ttt, /iemon ships, /iemon rps: mini-games. /iemon reset: move the window back."])
+		ns.Print(L["/guildstead: open the window. /guildstead sync: full resync. /guildstead roll: roll in your gambling game. /guildstead minimap: show/hide the minimap button. /guildstead key: set the key that opens the window. /guildstead options: settings. /guildstead check: setup check. /guildstead ttt, /guildstead ships, /guildstead rps: mini-games. /guildstead reset: move the window back."])
 	end
 end
 
-function IemonCrew_Toggle() ns.UI:Toggle() end
+function Guildstead_Toggle() ns.UI:Toggle() end
 
-function IemonCrew_OnAddonCompartmentClick(_, button)
+function Guildstead_OnAddonCompartmentClick(_, button)
 	if button == "RightButton" then ns.OpenOptions() else ns.UI:Toggle() end
 end
 
-function IemonCrew_OnAddonCompartmentEnter(_, frame)
+function Guildstead_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:SetOwner(frame, "ANCHOR_LEFT")
 	GameTooltip:SetText(ns.NAME, 1, 1, 1)
 	GameTooltip:AddLine(L["Left-click to open"], 1, 1, 1)
@@ -672,4 +657,4 @@ function IemonCrew_OnAddonCompartmentEnter(_, frame)
 	GameTooltip:Show()
 end
 
-function IemonCrew_OnAddonCompartmentLeave() GameTooltip:Hide() end
+function Guildstead_OnAddonCompartmentLeave() GameTooltip:Hide() end
