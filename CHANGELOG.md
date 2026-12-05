@@ -1,5 +1,9 @@
 # Guildstead
 
+## 2.0.1
+
+- **`/guildstead logo`** draws the Guildstead logo with the game's own art (an icon in the guild window's portrait ring, the name in the quest-title font) and screenshots it on black and white, for making logo images. `/guildstead logo <icon>` uses another icon from Interface\Icons, e.g. `inv_banner_03`.
+
 ## 2.0.0
 
 **Guildstead** is a guild addon for WoW Forever that works for any guild. Install it and it fills with your own guild.

@@ -632,7 +632,9 @@ SlashCmdList.GUILDSTEAD = function(msg)
 	elseif msg == "demo" then
 		ns.Demo.Toggle() -- invented guild for screenshots; again: reload
 	elseif msg == "tabard" then
-		ns.UI:TabardSnapshot()
+		ns.UI:Snapshot("tabard")
+	elseif msg == "logo" or msg:match("^logo%s") then
+		ns.UI:Snapshot("logo", msg:match("^logo%s+(%S+)"))
 	elseif msg == "roll" then
 		if ns.g then ns.Gamble.Roll() end
 	elseif msg == "reset" then
