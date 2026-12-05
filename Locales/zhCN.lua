@@ -181,7 +181,6 @@ T["Humanoid?"] = "人型生物？"
 T["Humanoid? (night elf)"] = "人型生物？（暗夜精灵）"
 T["Humanoid? Elemental?"] = "人型生物？元素生物？"
 T["Undead?"] = "亡灵？"
-T["Demon?"] = "恶魔？"
 T["Dragonkin"] = "龙类"
 T["Dragonkin?"] = "龙类？"
 T["AoE damage to undead"] = "对亡灵的范围伤害"
@@ -568,30 +567,34 @@ T["At the summit of Mount Hyjal."] = "位于海加尔山之巅。"
 T["Route: Everlook, Darkwhisper Gorge,"] = "路线：永望镇、Darkwhisper Gorge，"
 T["then the Summit of Eternity flight point."] = "然后到 Summit of Eternity 飞行点。"
 T["13 bosses; The Wild King likely last."] = "13 个首领；The Wild King 可能是最后一个。"
+T["Opens with a guardian, then paths split."] = "先是一名守护者，然后分为多条路线。"
 T["Fear answers: Fear Ward, Tremor Totem."] = "应对恐惧：防护恐惧结界、战栗图腾。"
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"一位腐朽古树：预计会有疾病或自然伤害（尚未解析出技能）。"
 T["Datamined: Time-Lost Arrow."] = "解析：Time-Lost Arrow。"
-T["Datamined: Everlasting Bond (shared health), Elune's Grace."] = "解析：Everlasting Bond（共享生命值）、Elune's Grace。"
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
+	"解析：Everlasting Bond（与 Stormwraith 共享生命值）、Elune's Grace（受到的伤害降低99%）。"
 T["Datamined: Renewing Fog."] = "解析：Renewing Fog。"
-T["Datamined: Rotting Spit (nature damage over time), Unstable Possession."] =
-	"解析：Rotting Spit（持续自然伤害）、Unstable Possession。"
+T["Undead? (crocolisk)"] = "亡灵？（鳄鱼）"
+T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
+	"解析：Rotting Spit（持续自然伤害）、Unstable Possession（造成的伤害+5%，受到的伤害+20%）。"
 T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
 	"解析：Soul Tether、造成暗影伤害的灵魂、Aura of Fear。"
-T["Datamined: Lunar and Umbral Mark (collapse when they expire), Starfall, Lunar Cascade (knockback), Singularity (pull). Spread out."] =
-	"解析：Lunar 和 Umbral Mark（到期时坍缩）、Starfall、Lunar Cascade（击退）、Singularity（牵引）。请分散站位。"
-T["Datamined: Crystallize, which makes him take extra fire damage."] = "解析：Crystallize，使他受到额外火焰伤害。"
-T["Datamined: Unstable Dream, Emerald Stasis, Dreamless Waking (stun)."] =
-	"解析：Unstable Dream、Emerald Stasis、Dreamless Waking（昏迷）。"
-T["Likely the final boss (only kill statistic). Datamined: Dreadful Screech (area fear), Dire Laceration (bleed, less healing taken), Wild Form, Convoke the Spirits."] =
-	"可能是最终首领（唯一的击杀统计）。解析：Dreadful Screech（范围恐惧）、Dire Laceration（流血，受到的治疗降低）、Wild Form、Convoke the Spirits。"
+T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
+	"解析：Lunar 和 Umbral Mark（Umbral 会留下触之即死的虚空）、Starfall、Lunar Cascade（击退）、Singularity（持续15秒的致命引力井）。请分散站位。"
+T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
+	"解析：Crystallize（昏迷10秒）；冰冻期间他受到的火焰伤害提高25%。"
+T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
+	"解析：Unstable Dream（团队获得法力回复和急速，但受到的伤害提高15%）、Emerald Stasis、Dreamless Waking（昏迷10秒，他受到双倍伤害）。"
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
+	"可能是最终首领（唯一有击杀统计）。解析：Kingly Conviction（免疫伤害）、Convoke the Spirits（每8秒召唤一个靠近并爆炸的灵魂）、Dreadful Screech（30码内恐惧）、Dire Laceration（20秒内受到的治疗降低50%）、Wild Form（15秒施法）。"
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind：Starfall（奥术）"
 T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted：暗影灵魂"
 T["Gharalis: Rotting Spit (nature)"] = "Gharalis：Rotting Spit（自然）"
 T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind？（冰霜，未确认）"
 T["disease & poison (Ancient of Decay?, Gharalis)"] = "疾病和毒药（Ancient of Decay？、Gharalis）"
 T["Nythus: Dreamless Waking (stun), roots"] = "Nythus：Dreamless Waking（昏迷）、定身"
-T["+40 fire damage: Elder Minderel takes extra fire damage"] = "+40 火焰伤害：Elder Minderel 受到额外火焰伤害"
+T["+40 fire damage: Elder Minderel takes 25% more while frozen"] = "+40火焰伤害：冰冻时 Elder Minderel 受到的伤害提高25%"
 T["Dustwallow Marsh. Every member needs the"] = "尘泥沼泽。每位成员都需要"
 T["Drakefire Amulet in their bags to enter."] = "在背包中携带龙火护符才能进入。"
 T["Three phases: fire breaths, fireballs, fear."] = "三个阶段：火焰吐息、火球、恐惧。"

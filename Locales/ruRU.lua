@@ -188,7 +188,6 @@ T["Humanoid?"] = "Гуманоид?"
 T["Humanoid? (night elf)"] = "Гуманоид? (ночной эльф)"
 T["Humanoid? Elemental?"] = "Гуманоид? Элементаль?"
 T["Undead?"] = "Нежить?"
-T["Demon?"] = "Демон?"
 T["Dragonkin"] = "Дракон"
 T["Dragonkin?"] = "Дракон?"
 T["AoE damage to undead"] = "урон по площади по нежити"
@@ -596,33 +595,35 @@ T["At the summit of Mount Hyjal."] = "На вершине Хиджала."
 T["Route: Everlook, Darkwhisper Gorge,"] = "Путь: Круговзор, Darkwhisper Gorge,"
 T["then the Summit of Eternity flight point."] = "затем точка полёта Summit of Eternity."
 T["13 bosses; The Wild King likely last."] = "13 боссов; The Wild King, вероятно, последний."
+T["Opens with a guardian, then paths split."] = "Сначала страж, затем пути расходятся."
 T["Fear answers: Fear Ward, Tremor Totem."] = "Против страха: Защита от страха, Тотем трепета."
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"Древо гниения: ждите урона от болезней или сил природы (способности пока не извлечены)."
 T["Datamined: Time-Lost Arrow."] = "Извлечено: Time-Lost Arrow."
-T["Datamined: Everlasting Bond (shared health), Elune's Grace."] =
-	"Извлечено: Everlasting Bond (общее здоровье), Elune's Grace."
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
+	"Извлечено: Everlasting Bond (общее здоровье со Stormwraith), Elune's Grace (на 99% меньше получаемого урона)."
 T["Datamined: Renewing Fog."] = "Извлечено: Renewing Fog."
-T["Datamined: Rotting Spit (nature damage over time), Unstable Possession."] =
-	"Извлечено: Rotting Spit (периодический урон от сил природы), Unstable Possession."
+T["Undead? (crocolisk)"] = "Нежить? (кроколиск)"
+T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
+	"Извлечено: Rotting Spit (периодический урон от сил природы), Unstable Possession (+5% наносимого урона, +20% получаемого урона)."
 T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
 	"Извлечено: Soul Tether, души, наносящие урон от темной магии, Aura of Fear."
-T["Datamined: Lunar and Umbral Mark (collapse when they expire), Starfall, Lunar Cascade (knockback), Singularity (pull). Spread out."] =
-	"Извлечено: Lunar и Umbral Mark (взрываются по истечении), Starfall, Lunar Cascade (отбрасывание), Singularity (притягивание). Расходитесь."
-T["Datamined: Crystallize, which makes him take extra fire damage."] =
-	"Извлечено: Crystallize, из-за которого он получает больше урона от огня."
-T["Datamined: Unstable Dream, Emerald Stasis, Dreamless Waking (stun)."] =
-	"Извлечено: Unstable Dream, Emerald Stasis, Dreamless Waking (оглушение)."
-T["Likely the final boss (only kill statistic). Datamined: Dreadful Screech (area fear), Dire Laceration (bleed, less healing taken), Wild Form, Convoke the Spirits."] =
-	"Вероятно, последний босс (единственная статистика убийств). Извлечено: Dreadful Screech (страх по площади), Dire Laceration (кровотечение, меньше получаемого исцеления), Wild Form, Convoke the Spirits."
+T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
+	"Извлечено: Lunar и Umbral Mark (Umbral оставляет пустоту, убивающую при касании), Starfall, Lunar Cascade (отбрасывание), Singularity (смертельный гравитационный колодец на 15 сек.). Рассредоточьтесь."
+T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
+	"Извлечено: Crystallize (оглушение на 10 сек.); замороженный, он получает на 25% больше урона от огня."
+T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
+	"Извлечено: Unstable Dream (рейд получает восполнение маны и скорость, но и на 15% больше урона), Emerald Stasis, Dreamless Waking (оглушение на 10 сек., он получает двойной урон)."
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
+	"Вероятно, последний босс (единственная статистика убийств). Извлечено: Kingly Conviction (неуязвим к урону), Convoke the Spirits (каждые 8 сек. дух, который подходит и взрывается), Dreadful Screech (страх в радиусе 30 м), Dire Laceration (на 50% меньше получаемого исцеления на 20 сек.), Wild Form (каст 15 сек.)."
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind: Starfall (тайная магия)"
 T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted: души тьмы"
 T["Gharalis: Rotting Spit (nature)"] = "Gharalis: Rotting Spit (силы природы)"
 T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind? (лёд, не подтверждено)"
 T["disease & poison (Ancient of Decay?, Gharalis)"] = "болезни и яды (Ancient of Decay?, Gharalis)"
 T["Nythus: Dreamless Waking (stun), roots"] = "Nythus: Dreamless Waking (оглушение), обездвиживание"
-T["+40 fire damage: Elder Minderel takes extra fire damage"] =
-	"+40 к урону от огня: Elder Minderel получает больше урона от огня"
+T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
+	"+40 к урону от огня: замороженный Elder Minderel получает на 25% больше"
 T["Dustwallow Marsh. Every member needs the"] = "Пылевые топи. Каждому участнику нужен"
 T["Drakefire Amulet in their bags to enter."] = "Амулет драконьего огня в сумках для входа."
 T["Three phases: fire breaths, fireballs, fear."] =

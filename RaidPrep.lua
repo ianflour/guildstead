@@ -73,8 +73,8 @@ local function Join(...)
 end
 
 -- Bosses: { name, creature type (short), details for the tooltip }. Names and order are the
--- game's own encounter list (client data via ForeverDB, Dec 2026); creature types and abilities
--- are datamined or guessed from previews and marked "?" where unconfirmed.
+-- game's own encounter list (client data via ForeverDB, Dec 2026); abilities are datamined
+-- (client build 71139); creature types are guessed from previews. "?" marks the unconfirmed.
 Prep.RAIDS = {
 	{
 		key = "BARROW", name = "Barrow Deeps", size = 10,
@@ -125,22 +125,23 @@ Prep.RAIDS = {
 			"Route: Everlook, Darkwhisper Gorge,",
 			"then the Summit of Eternity flight point.",
 			"13 bosses; The Wild King likely last.",
+			"Opens with a guardian, then paths split.",
 			"Fear answers: Fear Ward, Tremor Totem.",
 		},
 		bosses = {
 			{ "Bandalar", "Elemental?" },
 			{ "Ancient of Decay", "Elemental? Undead?", "An ancient of decay: expect disease or nature damage (no abilities datamined yet)." },
 			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
-			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shared health), Elune's Grace." },
+			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)." },
 			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Renewing Fog." },
-			{ "Gharalis the Abyssal", "Demon?", "Datamined: Rotting Spit (nature damage over time), Unstable Possession." },
+			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)." },
 			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear." },
-			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (collapse when they expire), Starfall, Lunar Cascade (knockback), Singularity (pull). Spread out." },
-			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize, which makes him take extra fire damage." },
+			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out." },
+			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage." },
 			{ "Tracker Stillwind", "Humanoid?" },
 			{ "Council of Thorns", "Humanoid? Elemental?" },
-			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream, Emerald Stasis, Dreamless Waking (stun)." },
-			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Dreadful Screech (area fear), Dire Laceration (bleed, less healing taken), Wild Form, Convoke the Spirits." },
+			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)." },
+			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)." },
 		},
 		consumables = Join({
 			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)" },
@@ -150,7 +151,7 @@ Prep.RAIDS = {
 		}, Rows(CLEANSE, { [17572] = "disease & poison (Ancient of Decay?, Gharalis)" }), {
 			{ r = { 6624 }, note = "Nythus: Dreamless Waking (stun), roots" },
 		}, HEAL_MANA, NATURAL_FLASKS, FLASKS,
-		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes extra fire damage" })),
+		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
 		equipment = {
 			{ items = { 19120, 270275 }, note = "AP tripled in Forest" },
 			{ items = { 270225, 270276 }, note = "Forest" },

@@ -181,7 +181,6 @@ T["Humanoid?"] = "Humanoïde ?"
 T["Humanoid? (night elf)"] = "Humanoïde ? (elfe de la nuit)"
 T["Humanoid? Elemental?"] = "Humanoïde ? Élémentaire ?"
 T["Undead?"] = "Mort-vivant ?"
-T["Demon?"] = "Démon ?"
 T["Dragonkin"] = "Draconien"
 T["Dragonkin?"] = "Draconien ?"
 T["AoE damage to undead"] = "dégâts de zone contre les morts-vivants"
@@ -574,32 +573,35 @@ T["At the summit of Mount Hyjal."] = "Au sommet du mont Hyjal."
 T["Route: Everlook, Darkwhisper Gorge,"] = "Itinéraire : Long-Guet, Darkwhisper Gorge,"
 T["then the Summit of Eternity flight point."] = "puis le point de vol Summit of Eternity."
 T["13 bosses; The Wild King likely last."] = "13 boss ; The Wild King sans doute en dernier."
+T["Opens with a guardian, then paths split."] = "D'abord un gardien, puis les chemins se séparent."
 T["Fear answers: Fear Ward, Tremor Totem."] = "Contre la peur : Gardien de peur, Totem de séisme."
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"Un ancien de la décomposition : attendez-vous à des dégâts de maladie ou de nature (aucune capacité extraite pour l'instant)."
 T["Datamined: Time-Lost Arrow."] = "Extrait : Time-Lost Arrow."
-T["Datamined: Everlasting Bond (shared health), Elune's Grace."] = "Extrait : Everlasting Bond (vie partagée), Elune's Grace."
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
+	"Extrait : Everlasting Bond (partage sa vie avec Stormwraith), Elune's Grace (99 % de dégâts subis en moins)."
 T["Datamined: Renewing Fog."] = "Extrait : Renewing Fog."
-T["Datamined: Rotting Spit (nature damage over time), Unstable Possession."] =
-	"Extrait : Rotting Spit (dégâts de nature sur la durée), Unstable Possession."
+T["Undead? (crocolisk)"] = "Mort-vivant ? (crocilisque)"
+T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
+	"Extrait : Rotting Spit (dégâts de nature sur la durée), Unstable Possession (+5 % de dégâts infligés, +20 % de dégâts subis)."
 T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
 	"Extrait : Soul Tether, âmes infligeant des dégâts d'ombre, Aura of Fear."
-T["Datamined: Lunar and Umbral Mark (collapse when they expire), Starfall, Lunar Cascade (knockback), Singularity (pull). Spread out."] =
-	"Extrait : Lunar et Umbral Mark (s'effondrent à leur expiration), Starfall, Lunar Cascade (projection), Singularity (attraction). Écartez-vous."
-T["Datamined: Crystallize, which makes him take extra fire damage."] =
-	"Extrait : Crystallize, qui lui fait subir des dégâts de feu supplémentaires."
-T["Datamined: Unstable Dream, Emerald Stasis, Dreamless Waking (stun)."] =
-	"Extrait : Unstable Dream, Emerald Stasis, Dreamless Waking (étourdissement)."
-T["Likely the final boss (only kill statistic). Datamined: Dreadful Screech (area fear), Dire Laceration (bleed, less healing taken), Wild Form, Convoke the Spirits."] =
-	"Sans doute le boss final (seule statistique de victoire). Extrait : Dreadful Screech (peur de zone), Dire Laceration (saignement, soins reçus réduits), Wild Form, Convoke the Spirits."
+T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
+	"Extrait : Lunar et Umbral Mark (Umbral laisse un vide qui tue au contact), Starfall, Lunar Cascade (repousse), Singularity (puits de gravité mortel de 15 s). Dispersez-vous."
+T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
+	"Extrait : Crystallize (étourdit 10 s) ; gelé, il subit 25 % de dégâts de feu en plus."
+T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
+	"Extrait : Unstable Dream (le raid gagne régénération de mana et hâte mais subit 15 % de dégâts en plus), Emerald Stasis, Dreamless Waking (étourdi 10 s, il subit le double de dégâts)."
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
+	"Probablement le dernier boss (seule statistique de victoire). Extrait : Kingly Conviction (insensible aux dégâts), Convoke the Spirits (un esprit toutes les 8 s qui approche et explose), Dreadful Screech (peur à 30 mètres), Dire Laceration (50 % de soins reçus en moins pendant 20 s), Wild Form (incantation de 15 s)."
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind : Starfall (arcanes)"
 T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted : âmes d'ombre"
 T["Gharalis: Rotting Spit (nature)"] = "Gharalis : Rotting Spit (nature)"
 T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind ? (givre, non confirmé)"
 T["disease & poison (Ancient of Decay?, Gharalis)"] = "maladie & poison (Ancient of Decay ?, Gharalis)"
 T["Nythus: Dreamless Waking (stun), roots"] = "Nythus : Dreamless Waking (étourdissement), immobilisations"
-T["+40 fire damage: Elder Minderel takes extra fire damage"] =
-	"+40 dégâts de feu : Elder Minderel subit des dégâts de feu supplémentaires"
+T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
+	"+40 dégâts de feu : gelé, Elder Minderel en subit 25 % de plus"
 T["Dustwallow Marsh. Every member needs the"] = "Marécage d'Âprefange. Chaque membre a besoin de"
 T["Drakefire Amulet in their bags to enter."] = "l'Amulette de feu draconique dans ses sacs pour entrer."
 T["Three phases: fire breaths, fireballs, fear."] = "Trois phases : souffles de feu, boules de feu, peur."

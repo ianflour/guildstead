@@ -1,5 +1,17 @@
 # Starhall
 
+## 2.4.1
+
+- **Raid Prep, Hyjal Summit:** boss notes updated from the latest datamined abilities (client build 71139). Raid Prep now gives:
+  - Anara Chillwind's deadly void and gravity well.
+  - Nythus' Unstable Dream, which gives the raid mana and haste but makes it take 15% more damage.
+  - The Wild King's damage immunity and exploding spirits.
+  - Sylvestris Dusksong's shared health with Stormwraith.
+  - Elder Minderel's 25% fire weakness while frozen.
+  - Gharalis' possession, now listed as a likely undead crocolisk.
+  - That the raid opens with a guardian before the paths split.
+- Barrow Deeps has no new public data yet.
+
 ## 2.4.0
 
 - **New Trade tab:**
