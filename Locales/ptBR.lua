@@ -573,28 +573,35 @@ T["Fear answers: Fear Ward, Tremor Totem."] = "Contra medo: Proteção contra Me
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"Um anciente da decomposição: espere dano de doença ou natureza (nenhuma habilidade extraída ainda)."
 T["Datamined: Time-Lost Arrow."] = "Extraído: Time-Lost Arrow."
-T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
-	"Extraído: Everlasting Bond (compartilha vida com Stormwraith), Elune's Grace (99% menos dano recebido)."
-T["Datamined: Renewing Fog."] = "Extraído: Renewing Fog."
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%."] =
+	"Extraído: Everlasting Bond (compartilha vida com Stormwraith), Elune's Grace (99% menos dano recebido). Provavelmente dela: Rain of Arrows, Ricochet, Charged Shot; o Storm Leap de Stormwraith deixa 30% mais lento."
+T["Boss data stays encrypted until launch."] = "Os dados dos chefes seguem criptografados até o lançamento."
+T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; melee attackers take nature damage), Enfeeble (curse: 25% less damage dealt after 10 sec), Bloom (poison), Wither (30% slower movement, attacks and casts), Faerie Fire. Decurse and cure poison."] =
+	"Provável (extraído): Thorns Aura (99% menos dano recebido, reflete dano; atacantes corpo a corpo sofrem dano de natureza), Enfeeble (maldição: 25% menos dano causado após 10 s), Bloom (veneno), Wither (movimento, ataques e conjurações 30% mais lentos), Faerie Fire. Removam maldições e venenos."
+T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
+	"Provavelmente dele (feitiços de caçador nos arquivos): Freezing Arrow (armadilhas armam após 3 s: atordoa 6 s, o gelo deixa 35% mais lento), Multi-Shot (cone), Aimed Shot."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
+	"Extraído: Unnerving Mist (você só vê o que está perto), Beseech the Mists (invoca Mist-Forgotten Horrors, curados em 10% por s perto dele: afaste-os), Revolting Strike (+10% de dano físico recebido, 45 s), Gruesome Wail."
 T["Undead? (crocolisk)"] = "Morto-vivo? (crocolisco)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Extraído: Rotting Spit (dano de natureza ao longo do tempo), Unstable Possession (+5% de dano causado, +20% de dano recebido)."
-T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
-	"Extraído: Soul Tether, almas que causam dano de sombra, Aura of Fear."
-T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
-	"Extraído: Lunar e Umbral Mark (Umbral deixa um vazio que mata ao toque), Starfall, Lunar Cascade (repulsão), Singularity (poço gravitacional mortal de 15 s). Espalhem-se."
+T["Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)."] =
+	"Extraído: Soul Rip (dissipá-lo envia um Fantasma até Kathris), Fractured Soul (atordoa 2 s), Soul Tether (almas que a alcançam causam dano de sombra ao redor dela), Soul Vigor (+5% de dano de sombra por alma), Aura of Fear. Provavelmente: Cause Insanity (controle mental)."
+T["Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out."] =
+	"Extraído: Lunar e Umbral Mark (ao remover: uma estrela que deixa lento, ou um vazio que mata ao toque), Lunar e Umbral Fire (explodem ao terminar), Starfall, Lunar Cascade (repulsão), Singularity (poço gravitacional mortal de 15 s). Os poços lunares fortalecem quem está dentro. Espalhem-se."
 T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
 	"Extraído: Crystallize (atordoa 10 s); congelado, ele recebe 25% mais dano de fogo."
-T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
-	"Extraído: Unstable Dream (a raide ganha regeneração de mana e aceleração, mas recebe 15% mais dano), Emerald Stasis, Dreamless Waking (atordoado 10 s, ele recebe dano dobrado)."
-T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
-	"Provavelmente o chefe final (única estatística de abate). Extraído: Kingly Conviction (imune a dano), Convoke the Spirits (um espírito a cada 8 s que se aproxima e explode), Dreadful Screech (medo a 30 metros), Dire Laceration (50% menos cura recebida por 20 s), Wild Form (conjuração de 15 s)."
+T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage). Probably: Dreamfall (raid-wide nature damage)."] =
+	"Extraído: Unstable Dream (30 s: a raide ganha regeneração de mana e aceleração, causa e recebe 15% mais dano; ele não regenera mana), Emerald Stasis (jogadores comungam para subjugá-lo), Dreamless Waking (atordoado 10 s, ele recebe dano dobrado). Provavelmente: Dreamfall (dano de natureza em toda a raide)."
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)."] =
+	"Provavelmente o chefe final (única estatística de abate). Extraído: Kingly Conviction (imune a dano), Royal Defiance (Nordrassil: +20% de dano, +10% de aceleração), Assimilation (poças que transferem sua vida para ele), Convoke the Spirits (um espírito explosivo a cada 8 s), Dreadful Screech (medo, 10 s), Dire Laceration (50% menos cura recebida, 30 s), Savage Slam (atordoa 4 s, 15 metros), Wild Form (conjuração de 15 s: formas de corvo, aranha e lagarto-trovão)."
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind: Starfall (arcano)"
-T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted: almas de sombra"
-T["Gharalis: Rotting Spit (nature)"] = "Gharalis: Rotting Spit (natureza)"
-T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind? (gelo, não confirmado)"
-T["disease & poison (Ancient of Decay?, Gharalis)"] = "doença e veneno (Ancient of Decay?, Gharalis)"
-T["Nythus: Dreamless Waking (stun), roots"] = "Nythus: Dreamless Waking (atordoamento), enraizamentos"
+T["shadow: Kathris, Anara's Umbral Mark"] = "sombra: Kathris, Umbral Mark de Anara"
+T["nature: Gharalis, Council of Thorns, Wild King's pools"] =
+	"natureza: Gharalis, Council of Thorns, poças do Wild King"
+T["Freezing Arrow traps (frost)"] = "armadilhas de Freezing Arrow (gelo)"
+T["poison & disease (Council of Thorns, Ancient of Decay?)"] = "veneno e doença (Council of Thorns, Ancient of Decay?)"
+T["stuns & roots: Savage Slam, Fractured Soul, Bloom"] = "atordoamentos e raízes: Savage Slam, Fractured Soul, Bloom"
 T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
 	"+40 de dano de fogo: congelado, Elder Minderel recebe 25% mais"
 T["Dustwallow Marsh. Every member needs the"] = "Pântano Vadeoso. Todo membro precisa do"

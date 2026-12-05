@@ -578,28 +578,37 @@ T["Fear answers: Fear Ward, Tremor Totem."] = "Contre la peur : Gardien de peur,
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"Un ancien de la décomposition : attendez-vous à des dégâts de maladie ou de nature (aucune capacité extraite pour l'instant)."
 T["Datamined: Time-Lost Arrow."] = "Extrait : Time-Lost Arrow."
-T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
-	"Extrait : Everlasting Bond (partage sa vie avec Stormwraith), Elune's Grace (99 % de dégâts subis en moins)."
-T["Datamined: Renewing Fog."] = "Extrait : Renewing Fog."
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%."] =
+	"Extrait : Everlasting Bond (partage sa vie avec Stormwraith), Elune's Grace (99 % de dégâts subis en moins). Probablement les siens : Rain of Arrows, Ricochet, Charged Shot ; le Storm Leap de Stormwraith ralentit de 30 %."
+T["Boss data stays encrypted until launch."] = "Données des boss chiffrées jusqu'au lancement."
+T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; melee attackers take nature damage), Enfeeble (curse: 25% less damage dealt after 10 sec), Bloom (poison), Wither (30% slower movement, attacks and casts), Faerie Fire. Decurse and cure poison."] =
+	"Probable (extrait) : Thorns Aura (99 % de dégâts subis en moins, renvoie les dégâts ; les attaquants au corps à corps subissent des dégâts de nature), Enfeeble (malédiction : 25 % de dégâts infligés en moins après 10 s), Bloom (poison), Wither (déplacement, attaques et incantations 30 % plus lents), Faerie Fire. Retirez malédictions et poisons."
+T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
+	"Probablement les siens (sorts de chasseur dans les fichiers) : Freezing Arrow (pièges armés après 3 s : étourdit 6 s, la glace ralentit de 35 %), Multi-Shot (cône), Aimed Shot."
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
+	"Extrait : Unnerving Mist (on ne voit que ce qui est proche), Beseech the Mists (invoque des Mist-Forgotten Horrors, soignés de 10 % par s près de lui : éloignez-les), Revolting Strike (+10 % de dégâts physiques subis, 45 s), Gruesome Wail."
 T["Undead? (crocolisk)"] = "Mort-vivant ? (crocilisque)"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"Extrait : Rotting Spit (dégâts de nature sur la durée), Unstable Possession (+5 % de dégâts infligés, +20 % de dégâts subis)."
-T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
-	"Extrait : Soul Tether, âmes infligeant des dégâts d'ombre, Aura of Fear."
-T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
-	"Extrait : Lunar et Umbral Mark (Umbral laisse un vide qui tue au contact), Starfall, Lunar Cascade (repousse), Singularity (puits de gravité mortel de 15 s). Dispersez-vous."
+T["Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)."] =
+	"Extrait : Soul Rip (le dissiper envoie un Phantasme vers Kathris), Fractured Soul (étourdit 2 s), Soul Tether (les âmes qui l'atteignent infligent des dégâts d'ombre autour d'elle), Soul Vigor (+5 % de dégâts d'ombre par âme), Aura of Fear. Probablement : Cause Insanity (contrôle mental)."
+T["Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out."] =
+	"Extrait : Lunar et Umbral Mark (à la dissipation : une étoile qui ralentit, ou un vide qui tue au contact), Lunar et Umbral Fire (explosion à la fin), Starfall, Lunar Cascade (repousse), Singularity (puits de gravité mortel de 15 s). Les puits de lune renforcent les joueurs dedans. Dispersez-vous."
 T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
 	"Extrait : Crystallize (étourdit 10 s) ; gelé, il subit 25 % de dégâts de feu en plus."
-T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
-	"Extrait : Unstable Dream (le raid gagne régénération de mana et hâte mais subit 15 % de dégâts en plus), Emerald Stasis, Dreamless Waking (étourdi 10 s, il subit le double de dégâts)."
-T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
-	"Probablement le dernier boss (seule statistique de victoire). Extrait : Kingly Conviction (insensible aux dégâts), Convoke the Spirits (un esprit toutes les 8 s qui approche et explose), Dreadful Screech (peur à 30 mètres), Dire Laceration (50 % de soins reçus en moins pendant 20 s), Wild Form (incantation de 15 s)."
+T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage). Probably: Dreamfall (raid-wide nature damage)."] =
+	"Extrait : Unstable Dream (30 s : le raid gagne régénération de mana et hâte, inflige et subit 15 % de dégâts en plus ; il ne régénère plus de mana), Emerald Stasis (les joueurs communient pour le maîtriser), Dreamless Waking (étourdi 10 s, il subit le double de dégâts). Probablement : Dreamfall (dégâts de nature sur tout le raid)."
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)."] =
+	"Probablement le dernier boss (seule statistique de victoire). Extrait : Kingly Conviction (insensible aux dégâts), Royal Defiance (Nordrassil : +20 % de dégâts, +10 % de hâte), Assimilation (zones qui lui transfèrent votre vie), Convoke the Spirits (un esprit explosif toutes les 8 s), Dreadful Screech (peur, 10 s), Dire Laceration (50 % de soins reçus en moins, 30 s), Savage Slam (étourdit 4 s, 15 mètres), Wild Form (incantation de 15 s : formes de corbeau, d'araignée et de lézard-tonnerre)."
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind : Starfall (arcanes)"
-T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted : âmes d'ombre"
-T["Gharalis: Rotting Spit (nature)"] = "Gharalis : Rotting Spit (nature)"
-T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind ? (givre, non confirmé)"
-T["disease & poison (Ancient of Decay?, Gharalis)"] = "maladie & poison (Ancient of Decay ?, Gharalis)"
-T["Nythus: Dreamless Waking (stun), roots"] = "Nythus : Dreamless Waking (étourdissement), immobilisations"
+T["shadow: Kathris, Anara's Umbral Mark"] = "ombre : Kathris, Umbral Mark d'Anara"
+T["nature: Gharalis, Council of Thorns, Wild King's pools"] =
+	"nature : Gharalis, Council of Thorns, zones du Wild King"
+T["Freezing Arrow traps (frost)"] = "pièges de Freezing Arrow (givre)"
+T["poison & disease (Council of Thorns, Ancient of Decay?)"] =
+	"poison et maladie (Council of Thorns, Ancient of Decay ?)"
+T["stuns & roots: Savage Slam, Fractured Soul, Bloom"] =
+	"étourdissements et entraves : Savage Slam, Fractured Soul, Bloom"
 T["+40 fire damage: Elder Minderel takes 25% more while frozen"] =
 	"+40 dégâts de feu : gelé, Elder Minderel en subit 25 % de plus"
 T["Dustwallow Marsh. Every member needs the"] = "Marécage d'Âprefange. Chaque membre a besoin de"

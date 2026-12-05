@@ -73,8 +73,9 @@ local function Join(...)
 end
 
 -- Bosses: { name, creature type (short), details for the tooltip }. Names and order are the
--- game's own encounter list (client data via ForeverDB, Dec 2026); abilities are datamined
--- (client build 71139); creature types are guessed from previews. "?" marks the unconfirmed.
+-- game's own encounter list (client data via ForeverDB, Dec 2026); abilities are datamined from
+-- client build 71309 and the server's hotfixes; creature types are guessed
+-- from previews. "?" marks the unconfirmed.
 Prep.RAIDS = {
 	{
 		key = "BARROW", name = "Barrow Deeps", size = 10,
@@ -83,6 +84,7 @@ Prep.RAIDS = {
 			"Entrances: Mount Hyjal, Winterspring,",
 			"Blackmaw Hold (past Varrox Bleakhoof).",
 			"8 bosses; Sonya Darkhallow likely last.",
+			"Boss data stays encrypted until launch.",
 			"Raid weapons: Holy, vs Demons & Undead.",
 		},
 		bosses = {
@@ -132,24 +134,24 @@ Prep.RAIDS = {
 			{ "Bandalar", "Elemental?" },
 			{ "Ancient of Decay", "Elemental? Undead?", "An ancient of decay: expect disease or nature damage (no abilities datamined yet)." },
 			{ "Time-Lost Battalion", "Humanoid?", "Datamined: Time-Lost Arrow." },
-			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)." },
-			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Renewing Fog." },
+			{ "Sylvestris Dusksong", "Humanoid? (night elf)", "Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%." },
+			{ "Old Gloomlurker", "Beast? Undead?", "Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail." },
 			{ "Gharalis the Abyssal", "Undead? (crocolisk)", "Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)." },
-			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear." },
-			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out." },
+			{ "Kathris the Haunted", "Undead?", "Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)." },
+			{ "Anara Chillwind", "Humanoid? (night elf)", "Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out." },
 			{ "Elder Minderel", "Elemental? Humanoid?", "Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage." },
-			{ "Tracker Stillwind", "Humanoid?" },
-			{ "Council of Thorns", "Humanoid? Elemental?" },
-			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)." },
-			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)." },
+			{ "Tracker Stillwind", "Humanoid?", "Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot." },
+			{ "Council of Thorns", "Humanoid? Elemental?", "Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; melee attackers take nature damage), Enfeeble (curse: 25% less damage dealt after 10 sec), Bloom (poison), Wither (30% slower movement, attacks and casts), Faerie Fire. Decurse and cure poison." },
+			{ "Nythus the Dreambound", "Dragonkin?", "Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage). Probably: Dreamfall (raid-wide nature damage)." },
+			{ "The Wild King", "Beast? (wild god)", "Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)." },
 		},
 		consumables = Join({
 			{ r = { 17577 }, note = "Anara Chillwind: Starfall (arcane)" },
-			{ r = { 17578 }, note = "Kathris the Haunted: shadow souls" },
-			{ r = { 17576 }, note = "Gharalis: Rotting Spit (nature)" },
-			{ r = { 17575 }, note = "Anara Chillwind? (frost, unconfirmed)" },
-		}, Rows(CLEANSE, { [17572] = "disease & poison (Ancient of Decay?, Gharalis)" }), {
-			{ r = { 6624 }, note = "Nythus: Dreamless Waking (stun), roots" },
+			{ r = { 17578 }, note = "shadow: Kathris, Anara's Umbral Mark" },
+			{ r = { 17576 }, note = "nature: Gharalis, Council of Thorns, Wild King's pools" },
+			{ r = { 17575 }, note = "Freezing Arrow traps (frost)" },
+		}, Rows(CLEANSE, { [17572] = "poison & disease (Council of Thorns, Ancient of Decay?)" }), {
+			{ r = { 6624 }, note = "stuns & roots: Savage Slam, Fractured Soul, Bloom" },
 		}, HEAL_MANA, NATURAL_FLASKS, FLASKS,
 		Rows(ELIXIRS, { [26277] = "+40 fire damage: Elder Minderel takes 25% more while frozen" })),
 		equipment = {

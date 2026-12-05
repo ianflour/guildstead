@@ -1,5 +1,20 @@
 # Starhall
 
+## 2.4.2
+
+- **Raid Prep:** boss notes now come from the game files themselves (client build 1.60.1.71309 plus the server's latest hotfixes), not only community sites.
+  - **Hyjal Summit, new details for:**
+    - The Wild King: Royal Defiance, health-draining Assimilation pools, Savage Slam, and his raven, spider and thunder lizard forms.
+    - Old Gloomlurker: mist adds that heal near him.
+    - Kathris the Haunted: Soul Rip phantasms, Soul Vigor and possible mind control.
+    - Anara Chillwind: Lunar and Umbral Fire, and moonwells that empower players.
+    - Nythus: Unstable Dream lasts 30 seconds, and players commune to subdue him.
+    - Sylvestris Dusksong: likely ranged attacks.
+    - Council of Thorns: Thorns Aura, curses and poisons.
+    - Tracker Stillwind: likely Freezing Arrow traps.
+  - **Corrections:** Dire Laceration lasts 30 seconds. Anara has no frost spells, so the frost potion now covers the Freezing Arrow traps. Free Action Potions are for Savage Slam, Fractured Soul and Bloom roots.
+  - **Barrow Deeps:** its boss data stays encrypted until the raid opens.
+
 ## 2.4.1
 
 - **Raid Prep, Hyjal Summit:** boss notes updated from the latest datamined abilities (client build 71139). Raid Prep now gives:

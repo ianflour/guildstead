@@ -572,28 +572,34 @@ T["Fear answers: Fear Ward, Tremor Totem."] = "应对恐惧：防护恐惧结界
 T["An ancient of decay: expect disease or nature damage (no abilities datamined yet)."] =
 	"一位腐朽古树：预计会有疾病或自然伤害（尚未解析出技能）。"
 T["Datamined: Time-Lost Arrow."] = "解析：Time-Lost Arrow。"
-T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken)."] =
-	"解析：Everlasting Bond（与 Stormwraith 共享生命值）、Elune's Grace（受到的伤害降低99%）。"
-T["Datamined: Renewing Fog."] = "解析：Renewing Fog。"
+T["Datamined: Everlasting Bond (shares health with Stormwraith), Elune's Grace (99% less damage taken). Likely hers: Rain of Arrows, Ricochet, Charged Shot; Stormwraith's Storm Leap slows by 30%."] =
+	"解析：Everlasting Bond（与 Stormwraith 共享生命值）、Elune's Grace（受到的伤害降低99%）。可能也是她的：Rain of Arrows、Ricochet、Charged Shot；Stormwraith 的 Storm Leap 减速30%。"
+T["Boss data stays encrypted until launch."] = "首领数据在上线前一直加密。"
+T["Likely (datamined): Thorns Aura (99% less damage taken, reflects damage; melee attackers take nature damage), Enfeeble (curse: 25% less damage dealt after 10 sec), Bloom (poison), Wither (30% slower movement, attacks and casts), Faerie Fire. Decurse and cure poison."] =
+	"可能（解析）：Thorns Aura（受到的伤害降低99%，反射伤害；近战攻击者受到自然伤害）、Enfeeble（诅咒：10秒后造成的伤害降低25%）、Bloom（毒）、Wither（移动、攻击和施法速度降低30%）、Faerie Fire。请驱散诅咒和毒。"
+T["Probably his (hunter spells in the files): Freezing Arrow (traps arm after 3 sec: 6 sec stun, ice slows by 35%), Multi-Shot (cone), Aimed Shot."] =
+	"可能是他的（文件中的猎人法术）：Freezing Arrow（陷阱3秒后激活：昏迷6秒，冰面减速35%）、Multi-Shot（锥形）、Aimed Shot。"
+T["Datamined: Unnerving Mist (you only see what is close), Beseech the Mists (summons Mist-Forgotten Horrors, healed 10% per sec near him: pull them away), Revolting Strike (+10% physical damage taken, 45 sec), Gruesome Wail."] =
+	"解析：Unnerving Mist（只能看到近处）、Beseech the Mists（召唤 Mist-Forgotten Horrors，在他附近每秒治疗10%：把它们拉开）、Revolting Strike（受到的物理伤害提高10%，45秒）、Gruesome Wail。"
 T["Undead? (crocolisk)"] = "亡灵？（鳄鱼）"
 T["Datamined: Rotting Spit (nature damage over time), Unstable Possession (+5% damage dealt, +20% damage taken)."] =
 	"解析：Rotting Spit（持续自然伤害）、Unstable Possession（造成的伤害+5%，受到的伤害+20%）。"
-T["Datamined: Soul Tether, souls that deal shadow damage, Aura of Fear."] =
-	"解析：Soul Tether、造成暗影伤害的灵魂、Aura of Fear。"
-T["Datamined: Lunar and Umbral Mark (Umbral leaves a void that kills on touch), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Spread out."] =
-	"解析：Lunar 和 Umbral Mark（Umbral 会留下触之即死的虚空）、Starfall、Lunar Cascade（击退）、Singularity（持续15秒的致命引力井）。请分散站位。"
+T["Datamined: Soul Rip (dispelling it sends a Phantasm to Kathris), Fractured Soul (2 sec stun), Soul Tether (souls that reach her deal shadow damage around her), Soul Vigor (+5% shadow damage per soul), Aura of Fear. Probably: Cause Insanity (mind control)."] =
+	"解析：Soul Rip（驱散后会有幻影飘向 Kathris）、Fractured Soul（昏迷2秒）、Soul Tether（抵达她身边的灵魂会对周围造成暗影伤害）、Soul Vigor（每个灵魂使暗影伤害提高5%）、Aura of Fear。可能还有：Cause Insanity（精神控制）。"
+T["Datamined: Lunar and Umbral Mark (on removal: a slowing star, or a void that kills on touch), Lunar and Umbral Fire (burst when they end), Starfall, Lunar Cascade (knockback), Singularity (15 sec gravity well that kills). Moonwells empower players inside. Spread out."] =
+	"解析：Lunar 和 Umbral Mark（移除时：形成减速的星辰，或触之即死的虚空）、Lunar 和 Umbral Fire（结束时爆发）、Starfall、Lunar Cascade（击退）、Singularity（持续15秒的致命引力井）。月亮井会强化井中的玩家。请分散站位。"
 T["Datamined: Crystallize (10 sec stun); while frozen he takes 25% more fire damage."] =
 	"解析：Crystallize（昏迷10秒）；冰冻期间他受到的火焰伤害提高25%。"
-T["Datamined: Unstable Dream (raid gains mana regen and haste but takes 15% more damage), Emerald Stasis, Dreamless Waking (10 sec stun, he takes double damage)."] =
-	"解析：Unstable Dream（团队获得法力回复和急速，但受到的伤害提高15%）、Emerald Stasis、Dreamless Waking（昏迷10秒，他受到双倍伤害）。"
-T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Convoke the Spirits (a spirit every 8 sec that closes in and explodes), Dreadful Screech (fear within 30 yards), Dire Laceration (50% less healing taken for 20 sec), Wild Form (15 sec cast)."] =
-	"可能是最终首领（唯一有击杀统计）。解析：Kingly Conviction（免疫伤害）、Convoke the Spirits（每8秒召唤一个靠近并爆炸的灵魂）、Dreadful Screech（30码内恐惧）、Dire Laceration（20秒内受到的治疗降低50%）、Wild Form（15秒施法）。"
+T["Datamined: Unstable Dream (30 sec: raid gains mana regeneration and haste, deals and takes 15% more damage; he regains no mana), Emerald Stasis (players commune to subdue him), Dreamless Waking (10 sec stun, he takes double damage). Probably: Dreamfall (raid-wide nature damage)."] =
+	"解析：Unstable Dream（30秒：团队获得法力回复和急速，造成和受到的伤害提高15%；他不再回复法力）、Emerald Stasis（玩家与翡翠梦境交流以压制他）、Dreamless Waking（昏迷10秒，他受到双倍伤害）。可能还有：Dreamfall（全团自然伤害）。"
+T["Likely the final boss (only kill statistic). Datamined: Kingly Conviction (immune to damage), Royal Defiance (Nordrassil: +20% damage, +10% haste), Assimilation (pools that drain your health into him), Convoke the Spirits (exploding spirit every 8 sec), Dreadful Screech (fear, 10 sec), Dire Laceration (50% less healing taken, 30 sec), Savage Slam (4 sec stun, 15 yards), Wild Form (15 sec cast: raven, spider and thunder lizard forms)."] =
+	"可能是最终首领（唯一有击杀统计）。解析：Kingly Conviction（免疫伤害）、Royal Defiance（诺达希尔：伤害+20%，急速+10%）、Assimilation（将你的生命值转移给他的水池）、Convoke the Spirits（每8秒一个会爆炸的灵魂）、Dreadful Screech（恐惧，10秒）、Dire Laceration（受到的治疗降低50%，30秒）、Savage Slam（昏迷4秒，15码）、Wild Form（15秒施法：渡鸦、蜘蛛和雷霆蜥蜴形态）。"
 T["Anara Chillwind: Starfall (arcane)"] = "Anara Chillwind：Starfall（奥术）"
-T["Kathris the Haunted: shadow souls"] = "Kathris the Haunted：暗影灵魂"
-T["Gharalis: Rotting Spit (nature)"] = "Gharalis：Rotting Spit（自然）"
-T["Anara Chillwind? (frost, unconfirmed)"] = "Anara Chillwind？（冰霜，未确认）"
-T["disease & poison (Ancient of Decay?, Gharalis)"] = "疾病和毒药（Ancient of Decay？、Gharalis）"
-T["Nythus: Dreamless Waking (stun), roots"] = "Nythus：Dreamless Waking（昏迷）、定身"
+T["shadow: Kathris, Anara's Umbral Mark"] = "暗影：Kathris、Anara 的 Umbral Mark"
+T["nature: Gharalis, Council of Thorns, Wild King's pools"] = "自然：Gharalis、Council of Thorns、Wild King 的水池"
+T["Freezing Arrow traps (frost)"] = "Freezing Arrow 陷阱（冰霜）"
+T["poison & disease (Council of Thorns, Ancient of Decay?)"] = "毒和疾病（Council of Thorns、Ancient of Decay？）"
+T["stuns & roots: Savage Slam, Fractured Soul, Bloom"] = "昏迷和定身：Savage Slam、Fractured Soul、Bloom"
 T["+40 fire damage: Elder Minderel takes 25% more while frozen"] = "+40火焰伤害：冰冻时 Elder Minderel 受到的伤害提高25%"
 T["Dustwallow Marsh. Every member needs the"] = "尘泥沼泽。每位成员都需要"
 T["Drakefire Amulet in their bags to enter."] = "在背包中携带龙火护符才能进入。"
