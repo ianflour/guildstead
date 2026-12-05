@@ -68,7 +68,7 @@ function UI:Build()
 	if f.SetPortraitToAsset then f:SetPortraitToAsset(PORTRAIT) end
 	if f.Inset then f.Inset:Hide() end -- each tab brings its own insets
 	-- A free window: drag it anywhere (title bar or any empty spot); the position is saved.
-	-- Escape closes it like other windows. /iemon reset puts it back on the left.
+	-- Escape closes it like other windows (a loading screen does not). /iemon reset puts it back on the left.
 	f:SetMovable(true)
 	f:SetClampedToScreen(true)
 	f:EnableMouse(true)
@@ -79,7 +79,7 @@ function UI:Build()
 		w:SetUserPlaced(false) -- the addon saves the spot itself (ns.db.framePos)
 		self:SavePosition()
 	end)
-	tinsert(UISpecialFrames, "IemonCrewFrame")
+	ns.SpecialFrame("IemonCrewFrame")
 	self.frame = f
 	self:RestorePosition()
 

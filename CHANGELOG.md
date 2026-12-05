@@ -1,5 +1,9 @@
 # Iemon Crew
 
+## 1.11.1
+
+- **Windows stay open through loading screens.** Zoning or entering an instance no longer closes the Iemon Crew window or an open mini-game. Escape still closes them as before.
+
 ## 1.11.0
 
 - **Professions: where to get each recipe.** A recipe's details now have a **Where to get the recipe** section, between the materials and who can craft it. It covers:

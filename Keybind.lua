@@ -91,7 +91,7 @@ function KB:Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	tinsert(UISpecialFrames, "IemonCrewKeybindDialog") -- Escape closes it (when not capturing)
+	ns.SpecialFrame("IemonCrewKeybindDialog") -- Escape closes it (when not capturing)
 	if type(f.TitleText) == "table" then f.TitleText:SetText(ns.NAME .. " - " .. (KEY_BINDING or "Key Binding")) end
 
 	f.text = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

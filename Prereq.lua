@@ -128,7 +128,7 @@ function P.Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	tinsert(UISpecialFrames, "IemonCrewSetupCheck")
+	ns.SpecialFrame("IemonCrewSetupCheck")
 	if type(f.TitleText) == "table" then f.TitleText:SetText(ns.NAME .. " - " .. L["Setup check"]) end
 
 	f.intro = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

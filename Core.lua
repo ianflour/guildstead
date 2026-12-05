@@ -160,6 +160,67 @@ function ns.Fire(evt, ...)
 end
 
 ---------------------------------------------------------------------------
+-- Windows: Escape closes them, a loading screen doesn't
+---------------------------------------------------------------------------
+-- UISpecialFrames lets Escape close a window, but the game also closes every window on that
+-- list around a loading screen (zoning, entering an instance). While the world loads, the
+-- addon's windows are taken off the list, and any that got closed anyway open again after.
+local keepNames, reopen, loading = {}, {}, false
+
+local function SetSpecial(on)
+	for _, name in ipairs(keepNames) do
+		local at
+		for i = #UISpecialFrames, 1, -1 do if UISpecialFrames[i] == name then at = i end end
+		if on and not at then tinsert(UISpecialFrames, name)
+		elseif not on and at then tremove(UISpecialFrames, at) end
+	end
+end
+
+---@param name string global name of a window that Escape should close
+function ns.SpecialFrame(name)
+	keepNames[#keepNames + 1] = name
+	if not loading then tinsert(UISpecialFrames, name) end
+end
+
+local function LoadingStarts()
+	if loading then return end
+	loading = true
+	wipe(reopen)
+	for _, name in ipairs(keepNames) do
+		local f = _G[name]
+		if f and f:IsShown() then reopen[#reopen + 1] = f end
+	end
+	SetSpecial(false)
+end
+
+local function LoadingEnds()
+	if not loading then return end
+	loading = false
+	SetSpecial(true)
+	for _, f in ipairs(reopen) do
+		if not f:IsShown() then f:Show() end
+	end
+	wipe(reopen)
+end
+ns.LoadingStarts, ns.LoadingEnds = LoadingStarts, LoadingEnds
+
+local loadEv = CreateFrame("Frame")
+loadEv:RegisterEvent("PLAYER_LEAVING_WORLD")
+loadEv:RegisterEvent("PLAYER_ENTERING_WORLD")
+pcall(loadEv.RegisterEvent, loadEv, "LOADING_SCREEN_ENABLED")
+pcall(loadEv.RegisterEvent, loadEv, "LOADING_SCREEN_DISABLED")
+loadEv:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_LEAVING_WORLD" or event == "LOADING_SCREEN_ENABLED" then
+		LoadingStarts()
+	elseif event == "LOADING_SCREEN_DISABLED" then
+		C_Timer.After(0, LoadingEnds)
+	elseif loading then
+		-- Entering the world without a loading screen (or the client never said it ended).
+		C_Timer.After(3, LoadingEnds)
+	end
+end)
+
+---------------------------------------------------------------------------
 -- Guild roster cache
 ---------------------------------------------------------------------------
 ns.roster, ns.rosterList = {}, {}

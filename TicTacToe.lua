@@ -268,7 +268,7 @@ function TTT.Build()
 	f:SetScript("OnDragStart", f.StartMoving)
 	f:SetScript("OnDragStop", f.StopMovingOrSizing)
 	f:Hide()
-	tinsert(UISpecialFrames, "IemonCrewTicTacToe") -- Escape closes it, like other windows
+	ns.SpecialFrame("IemonCrewTicTacToe") -- Escape closes it, like other windows
 	if type(f.TitleText) == "table" then f.TitleText:SetText(L["Tic-tac-toe"]) end
 
 	f.status = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")

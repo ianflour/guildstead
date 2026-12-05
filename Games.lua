@@ -280,7 +280,7 @@ function Kit.New(M, def)
 		f:SetScript("OnDragStart", f.StartMoving)
 		f:SetScript("OnDragStop", f.StopMovingOrSizing)
 		f:Hide()
-		tinsert(UISpecialFrames, def.frameName) -- Escape closes it, like other windows
+		ns.SpecialFrame(def.frameName) -- Escape closes it, like other windows
 		if type(f.TitleText) == "table" then f.TitleText:SetText(def.title) end
 
 		f.status = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
