@@ -351,6 +351,32 @@ local function GearScore()
 	return total, complete
 end
 
+-- Raid IDs I'm saved to (raids only), for the guild's raid ID overview in the Raids &
+-- Events tab: { raid, lockout ID, bosses killed, bosses, expires (server epoch),
+-- difficulty, size, { killed boss names } }. The ID is the same for everyone saved together.
+local readable = canaccessvalue or function(v) return not (issecretvalue and issecretvalue(v)) end
+function Chars.CollectLockouts()
+	local out = {}
+	if not (GetNumSavedInstances and GetSavedInstanceInfo) then return out end
+	local now = ns.Now()
+	for i = 1, GetNumSavedInstances() do
+		local name, id, reset, _, locked, extended, _, isRaid, size, diff, total, killed = GetSavedInstanceInfo(i)
+		if readable(name) and readable(id) and readable(reset) and type(name) == "string" and type(id) == "number"
+			and isRaid and (locked or extended) and type(reset) == "number" and reset > 0 then
+			local dead = {}
+			if GetSavedInstanceEncounterInfo then
+				for j = 1, tonumber(total) or 0 do
+					local boss, _, isKilled = GetSavedInstanceEncounterInfo(i, j)
+					if isKilled and type(boss) == "string" and readable(boss) then dead[#dead + 1] = boss end
+				end
+			end
+			out[#out + 1] = { name, id, tonumber(killed) or 0, tonumber(total) or 0, now + reset, diff or "", tonumber(size) or 0, dead }
+		end
+	end
+	table.sort(out, function(a, b) return a[1] < b[1] end)
+	return out
+end
+
 local function Fingerprint(c)
 	---@type (string|number)[]
 	local parts = { c.level, c.ilvl, c.gs or 0 }
@@ -369,6 +395,7 @@ local function Fingerprint(c)
 		parts[#parts + 1] = "r" .. r[1] .. (r[2] and "+" or "-") .. table.concat(r, "/", 3)
 	end
 	parts[#parts + 1] = "o" .. table.concat(c.own or {}, "/")
+	for _, l in ipairs(c.lock or {}) do parts[#parts + 1] = "l" .. l[1] .. l[2] .. "/" .. l[3] end
 	return table.concat(parts, ",")
 end
 
@@ -384,7 +411,7 @@ function Chars.Broadcast(force)
 	local snap = {
 		level = UnitLevel("player"), ilvl = ItemLevel(), gs = gs, profs = profs,
 		att = att, prog = prog, spec = CollectSpecs(), rcp = ns.Recipes.Collect(profs),
-		own = ns.Prep.Collect(cur and cur.own), u = ns.Now(), by = me,
+		own = ns.Prep.Collect(cur and cur.own), lock = Chars.CollectLockouts(), u = ns.Now(), by = me,
 	}
 	if not force and cur and Fingerprint(cur) == Fingerprint(snap) then return end
 	ns.g.chars[me] = snap
@@ -420,12 +447,16 @@ function Chars.Init()
 	local f = CreateFrame("Frame")
 	for _, e in ipairs({ "PLAYER_EQUIPMENT_CHANGED", "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "QUEST_TURNED_IN",
 		"BAG_UPDATE_DELAYED", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_LOG_UPDATE",
-		"TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE" }) do
+		"TRAIT_CONFIG_UPDATED", "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_TALENT_UPDATE",
+		"UPDATE_INSTANCE_INFO", "BOSS_KILL" }) do
 		pcall(f.RegisterEvent, f, e) -- tolerate events a client build doesn't have
 	end
 	f:RegisterEvent("PLAYER_REGEN_ENABLED")
+	if RequestRaidInfo then RequestRaidInfo() end -- my raid IDs, for the guild overview
 	f:SetScript("OnEvent", function(_, event)
-		if event ~= "PLAYER_REGEN_ENABLED" then Schedule()
+		if event == "BOSS_KILL" then
+			if RequestRaidInfo then RequestRaidInfo() end -- the new kill arrives with UPDATE_INSTANCE_INFO
+		elseif event ~= "PLAYER_REGEN_ENABLED" then Schedule()
 		elseif afterCombat then afterCombat = false; Schedule() end
 	end)
 end

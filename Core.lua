@@ -15,7 +15,8 @@ local MIGRATIONS = {
 }
 ns.DB_VERSION = DB_VERSION
 
-local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true }
+local DEFAULTS = { officerRank = 1, showOffline = false, pollNotify = true, gambleNotify = true, keybindAsk = true, tttFlightHint = true,
+	remindEvents = true, remindLead = 15 }
 
 -- Any guild can use the addon; each guild's data is kept apart (StarhallDB.guilds["Name-Realm"]).
 
@@ -266,7 +267,7 @@ end
 -- Per-guild data store (last-write-wins records)
 --   members[name]  = { role, main, note, u, by }
 --   onotes[name]   = { text, u, by }                (officers only)
---   chars[name]    = { level, ilvl, profs, att, prog, u, by }  (self-reported)
+--   chars[name]    = { level, ilvl, profs, att, prog, lock, u, by }  (self-reported; lock = raid IDs)
 --   polls, votes, debts: see the Polls and Gambling sections below
 -- Events come from the Blizzard calendar and are not stored here.
 ---------------------------------------------------------------------------
@@ -403,6 +404,23 @@ local function CleanOwn(list)
 end
 
 -- Keep only well-formed fields from another client's snapshot.
+local function CleanLocks(list)
+	local out = {}
+	if type(list) ~= "table" then return out end
+	for _, l in ipairs(list) do
+		if type(l) == "table" and type(l[1]) == "string" and type(l[2]) == "number" then
+			local dead = {}
+			for _, b in ipairs(type(l[8]) == "table" and l[8] or {}) do
+				if type(b) == "string" then dead[#dead + 1] = Str(b, 40) end
+				if #dead >= 20 then break end
+			end
+			out[#out + 1] = { Str(l[1], 60), l[2], Num(l[3]), Num(l[4]), Num(l[5]), Str(l[6], 30), Num(l[7]), dead }
+		end
+		if #out >= 12 then break end
+	end
+	return out
+end
+
 local function CleanChar(rec)
 	local profs = {}
 	for _, p in ipairs(rec.profs) do
@@ -424,6 +442,7 @@ local function CleanChar(rec)
 	rec.spec = CleanSpec(rec.spec)
 	rec.rcp = CleanRecipes(rec.rcp)
 	rec.own = CleanOwn(rec.own)
+	rec.lock = CleanLocks(rec.lock)
 	return rec
 end
 
@@ -585,6 +604,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
 		if ns.TTT then ns.TTT.Init() end
 		if ns.Ships then ns.Ships.Init() end
 		if ns.RPS then ns.RPS.Init() end
+		if ns.Pages.Events then ns.Pages.Events.InitReminders() end
 		if ns.Keybind and not splash then ns.Keybind.CheckAtLogin() end -- one dialog per login
 		if IsInGuild() then C_GuildInfo.GuildRoster() else ns.access = "noguild" end
 	elseif event == "GUILD_ROSTER_UPDATE" then

@@ -43,6 +43,18 @@ function ns.InitOptions()
 	local gamble = Settings.RegisterAddOnSetting(category, "STARHALL_GAMBLE_NOTIFY", "gambleNotify", ns.db,
 		Settings.VarType.Boolean, L["Announce new gambling games in chat"], true)
 	Settings.CreateCheckbox(category, gamble, L["Print a chat line when a guild member opens a death roll or cross roll."])
+	local remind = Settings.RegisterAddOnSetting(category, "STARHALL_REMIND_EVENTS", "remindEvents", ns.db,
+		Settings.VarType.Boolean, L["Remind me of calendar events"], true)
+	Settings.CreateCheckbox(category, remind, L["Before a guild or calendar event starts, and when it starts: a chat line, a banner and a sound. Not for events you declined."])
+	local lead = Settings.RegisterAddOnSetting(category, "STARHALL_REMIND_LEAD", "remindLead", ns.db,
+		Settings.VarType.Number, L["Remind me before an event"], 15)
+	Settings.CreateDropdown(category, lead, function()
+		local container = Settings.CreateControlTextContainer()
+		for _, m in ipairs(ns.Pages.Events and ns.Pages.Events.REMIND_LEADS or { 15 }) do
+			container:Add(m, (L["%d minutes"]):format(m))
+		end
+		return container:GetData()
+	end, L["How long before an event the first reminder comes. A second one comes when it starts."])
 	local ttt = Settings.RegisterAddOnSetting(category, "STARHALL_TTT_HINT", "tttFlightHint", ns.db,
 		Settings.VarType.Boolean, L["Suggest mini-games on flights"], true)
 	Settings.CreateCheckbox(category, ttt, L["On the first flight of a session, print a hint about the mini-games (/starhall ttt, /starhall ships, /starhall rps)."])

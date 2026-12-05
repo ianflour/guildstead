@@ -1,5 +1,11 @@
 # Starhall
 
+## 2.2.0
+
+- **New event** in Raids & Events: members who may edit the guild calendar create a guild event or guild announcement (title, type, day, time, description) right in the tab. It is saved in the Blizzard calendar, so the whole guild sees it, with or without the addon.
+- **Event reminders:** a chat line, a raid-warning banner and a sound before a guild or calendar event starts, and again when it starts. Not for events you declined. Choose the lead time (5 to 60 minutes) or turn them off under Esc > Options > AddOns > Starhall.
+- **Guild raid IDs:** the tab lists every active raid ID in the guild, grouped by raid and ID, with who is saved to it and how far it is (bosses killed, which ones, when it expires). Each member's addon shares their own raid IDs with the guild.
+
 ## 2.1.0
 
 **Starhall** is a guild addon for WoW Forever that works for any guild. Install it and it fills with your own guild.
