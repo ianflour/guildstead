@@ -667,6 +667,8 @@ T["Not in ForeverDB yet."] = "Pas encore dans ForeverDB."
 T["Where to get it"] = "Où l'obtenir"
 T["Crafted: %s"] = "Fabriqué : %s"
 T["Given by %s"] = "Donnée par %s"
+T["Completed"] = "Terminée"
+T["You completed this quest on this character."] = "Vous avez terminé cette quête avec ce personnage."
 T["Items also show where to get them."] = "Les objets indiquent aussi où les obtenir."
 
 -- Mini-games: battleships, rock paper scissors

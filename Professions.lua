@@ -662,6 +662,7 @@ local function FactionText(f)
 end
 
 local function Gray(s) return GRAY_FONT_COLOR:WrapTextInColorCode(s) end
+local QUEST_DONE_ICON = "|TInterface\\RaidFrame\\ReadyCheck-Ready:14:14|t"
 
 -- One detail row per source: a short line, the details in its tooltip.
 local function SourceRow(e)
@@ -693,6 +694,12 @@ local function SourceRow(e)
 		if FactionText(e[6]) then bits[#bits + 1] = FactionText(e[6]) end
 		extra = table.concat(bits, ", ")
 		tip = { e[2], e[4] and (L["Given by %s"]):format(e[4]) or nil, e[5], FactionText(e[6]) }
+		-- Already done on this character (the game only knows the player's own quests).
+		if e[7] and ns.QuestDone and ns.QuestDone(e[7]) then
+			label = QUEST_DONE_ICON .. " " .. label
+			extra = GREEN_FONT_COLOR:WrapTextInColorCode(L["Completed"]) .. (extra ~= "" and ("  " .. extra) or "")
+			tip[6] = GREEN_FONT_COLOR:WrapTextInColorCode(L["You completed this quest on this character."])
+		end
 	elseif kind == "r" then
 		local r = byID[e[2]]
 		if not r then return nil end
@@ -706,7 +713,7 @@ local function SourceRow(e)
 	end
 	local text = label:format(name) .. (extra and extra ~= "" and Gray("  " .. extra) or "")
 	local lines = {}
-	for i = 1, 5 do if tip and tip[i] then lines[#lines + 1] = tip[i] end end
+	for i = 1, 6 do if tip and tip[i] then lines[#lines + 1] = tip[i] end end
 	return { text = text, tip = tip and lines or nil }
 end
 ns.SourceRow = SourceRow

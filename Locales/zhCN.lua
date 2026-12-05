@@ -657,6 +657,8 @@ T["Not in ForeverDB yet."] = "ForeverDB 中尚无数据。"
 T["Where to get it"] = "获取途径"
 T["Crafted: %s"] = "制作：%s"
 T["Given by %s"] = "任务发布者：%s"
+T["Completed"] = "已完成"
+T["You completed this quest on this character."] = "你已用此角色完成该任务。"
 T["Items also show where to get them."] = "物品也会显示获取途径。"
 
 -- Mini-games: battleships, rock paper scissors

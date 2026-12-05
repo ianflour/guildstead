@@ -94,6 +94,7 @@ AttNames()
 local function QuestDone(id)
 	return C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) or false
 end
+ns.QuestDone = QuestDone
 
 local function ItemCount(id)
 	if C_Item and C_Item.GetItemCount then return C_Item.GetItemCount(id, true) or 0 end

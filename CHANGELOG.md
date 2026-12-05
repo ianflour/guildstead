@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.5.1
+
+- **Raid Prep and Professions:** a quest you have already completed on this character is marked with a green check and "Completed", so you can see at a glance which item quests are still open for you.
+
 ## 2.5.0
 
 - **Raid Prep: where to get the gear.** Click an item in Useful equipment, or any consumable that is an item, to see where it comes from: the quest (with who gives it and where), the dungeon boss that drops it (with the drop chance), the vendor, or the container. Hovering an item shows its top sources too.
