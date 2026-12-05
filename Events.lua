@@ -283,7 +283,12 @@ function Events:BuildLockouts(d)
 	v.guildTitle = W.Label(v, L["Guild raid IDs"], "GameFontNormal")
 	v.guildTitle:SetPoint("TOPLEFT", v.body, "BOTTOMLEFT", 0, -16)
 	v.guild = W.ScrollList(v, 52, function(row, data) self:InitLockRow(row, data) end)
-	v.guild:SetPoint("TOPLEFT", v.guildTitle, "BOTTOMLEFT", -6, -4)
+	v.guildNote = W.Label(v, L["Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed."],
+		"GameFontDisableSmall")
+	v.guildNote:SetPoint("TOPLEFT", v.guildTitle, "BOTTOMLEFT", 0, -4)
+	v.guildNote:SetPoint("RIGHT", -26, 0)
+	v.guildNote:SetJustifyH("LEFT")
+	v.guild:SetPoint("TOPLEFT", v.guildNote, "BOTTOMLEFT", -6, -4)
 	v.guild:SetPoint("BOTTOMRIGHT", -26, 8)
 	v.guildEmpty = W.Label(v, L["Nobody in the guild has reported a raid ID yet. Members need this addon (and to log in once)."],
 		"GameFontDisableSmall", "CENTER")

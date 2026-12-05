@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.2.1
+
+- **Guild raid IDs:** a note under the list explains where the IDs come from. Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed.
+
 ## 2.2.0
 
 - **New event** in Raids & Events: members who may edit the guild calendar create a guild event or guild announcement (title, type, day, time, description) right in the tab. It is saved in the Blizzard calendar, so the whole guild sees it, with or without the addon.
