@@ -2,8 +2,20 @@
 ## Title: Starhall
 ## Notes: Your guild's home: roster notes, mains/alts, specs, professions and where to get recipes, attunements, raid prep, polls and raid sign-ups, death rolls and mini-games (tic-tac-toe, battleships, rock paper scissors). Works for any guild.
 ## Notes-deDE: Das Zuhause deiner Gilde: Gildennotizen, Mains/Twinks, Spezialisierungen, Berufe und wo es die Rezepte gibt, Zugänge, Raidvorbereitung, Umfragen und Raidanmeldungen, Death Rolls und Minispiele (Tic-Tac-Toe, Schiffe versenken, Schere, Stein, Papier). Für jede Gilde.
+## Notes-frFR: La maison de votre guilde : notes des membres, principaux/rerolls, spécialisations, métiers et où obtenir les recettes, accès, préparation de raid, ID de raid de la guilde, rappels d'évènements, sondages et inscriptions de raid, death rolls et mini-jeux (morpion, bataille navale, pierre-feuille-ciseaux). Pour toute guilde.
+## Notes-esES: El hogar de tu hermandad: notas de miembros, principales/alters, especializaciones, profesiones y dónde conseguir las recetas, accesos, preparación de banda, ID de banda de la hermandad, recordatorios de eventos, encuestas e inscripciones de banda, death rolls y minijuegos (tres en raya, hundir la flota, piedra, papel o tijera). Para cualquier hermandad.
+## Notes-ruRU: Дом вашей гильдии: заметки о составе, основные персонажи и твинки, специализации, профессии и где взять рецепты, доступы, подготовка к рейду, рейдовые ID гильдии, напоминания о событиях, опросы и запись в рейд, death roll и мини-игры (крестики-нолики, морской бой, камень-ножницы-бумага). Для любой гильдии.
+## Notes-ptBR: A casa da sua guilda: notas dos membros, principais/alts, especializações, profissões e onde conseguir as receitas, sintonizações, preparação de raide, IDs de raide da guilda, lembretes de eventos, enquetes e inscrições de raide, death rolls e minijogos (jogo da velha, batalha naval, pedra, papel e tesoura). Para qualquer guilda.
+## Notes-zhCN: 你公会的家园：成员备注、大号/小号、专精、专业及配方获取途径、进入资格、团队准备、公会团队副本ID、活动提醒、投票和团队报名、death roll 以及小游戏（井字棋、海战棋、石头剪刀布）。适用于任何公会。
+## Notes-esMX: El hogar de tu hermandad: notas de miembros, principales/alters, especializaciones, profesiones y dónde conseguir las recetas, accesos, preparación de banda, ID de banda de la hermandad, recordatorios de eventos, encuestas e inscripciones de banda, death rolls y minijuegos (tres en raya, hundir la flota, piedra, papel o tijera). Para cualquier hermandad.
 ## Category: Guild
 ## Category-deDE: Gilde
+## Category-frFR: Guilde
+## Category-esES: Hermandad
+## Category-esMX: Hermandad
+## Category-ruRU: Гильдия
+## Category-ptBR: Guilda
+## Category-zhCN: 公会
 ## X-Website: https://github.com/ianflour/starhall
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Achievement_GuildPerk_EverybodysFriend
@@ -24,6 +36,12 @@
 embeds.xml
 Templates.xml
 Locale.lua
+Locales\deDE.lua
+Locales\frFR.lua
+Locales\esES.lua
+Locales\ruRU.lua
+Locales\ptBR.lua
+Locales\zhCN.lua
 Prereq.lua
 Core.lua
 Comm.lua

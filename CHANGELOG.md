@@ -1,5 +1,9 @@
 # Starhall
 
+## 2.3.0
+
+- **Five new languages:** French, Spanish (Spain and Latin America), Russian, Brazilian Portuguese and Simplified Chinese, alongside English and German. Starhall follows your game client's language; names of items, quests, recipes, classes and raids still come from the game itself.
+
 ## 2.2.1
 
 - **Guild raid IDs:** a note under the list explains where the IDs come from. Each member's Starhall shares their own raid IDs. The game doesn't let anyone read another player's lockouts, so members without the addon aren't listed.
